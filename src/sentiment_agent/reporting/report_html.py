@@ -441,6 +441,19 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
         <span class="kbd">⌘ K</span>
       </div>
       <div class="topbar-right">
+        <select id="langSelect" class="clean-sel" title="Translate social posts & news" style="font-size:11.5px;padding:5px 9px;border-radius:9px;">
+          <option value="en" selected>&#127760; English</option>
+          <option value="orig">Original</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="zh-TW">中文 (繁體)</option>
+          <option value="zh-CN">中文 (简体)</option>
+          <option value="ko">한국어 (Korean)</option>
+          <option value="ja">日本語 (Japanese)</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="ar">العربية</option>
+        </select>
         <div class="seg-inline" id="exSelector">
           <button class="active" data-ex="ALL">All</button>
           <button data-ex="HKEX">HKEX</button>
@@ -771,7 +784,76 @@ const state = {
   pulseTab: "trending",
   driverTab: "social",
   oosMode: "series",
+  targetLang: "en",
+  showOrigIds: new Set(),
 };
+
+const TR_CACHE_KEY = "crowdpulse_tr_v1";
+const trCache = (() => {
+  try { return JSON.parse(localStorage.getItem(TR_CACHE_KEY) || "{}"); } catch { return {}; }
+})();
+function saveTrCache() {
+  try { localStorage.setItem(TR_CACHE_KEY, JSON.stringify(trCache)); } catch {}
+}
+async function translateLive(text, target) {
+  if (!text || target === "orig") return text;
+  const key = target + "|" + text;
+  if (trCache[key]) return trCache[key];
+  const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
+    encodeURIComponent(target) + "&dt=t&q=" + encodeURIComponent(text.slice(0, 480));
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error("translate failed");
+  const data = await resp.json();
+  const out = (data[0] || []).map(p => (p && p[0]) || "").join("").trim();
+  if (out) { trCache[key] = out; saveTrCache(); return out; }
+  return text;
+}
+function getDisplayText(item, isNews = false) {
+  const orig = isNews ? item.title : item.txt;
+  const srcLang = item.lang || (/[가-힣]/.test(orig) ? "ko" : (/[\u4e00-\u9fff]/.test(orig) ? "zh" : "en"));
+  const tgt = state.targetLang;
+  if (tgt === "orig" || state.showOrigIds.has(isNews ? orig.slice(0, 32) : item.id)) {
+    return { text: orig, badge: srcLang.toUpperCase(), translated: false, srcLang };
+  }
+  if (tgt === "en" && !isNews && item.txt_en && item.txt_en !== orig) {
+    return { text: item.txt_en, badge: `${srcLang.toUpperCase()}→EN`, translated: true, srcLang };
+  }
+  if (tgt === "en" && srcLang === "en") {
+    return { text: orig, badge: "EN", translated: false, srcLang };
+  }
+  const cKey = tgt + "|" + orig;
+  if (trCache[cKey]) {
+    return { text: trCache[cKey], badge: `${srcLang.toUpperCase()}→${tgt.toUpperCase()}`, translated: true, srcLang };
+  }
+  // Fallback to pre-translated English while live translation loads
+  const fallback = (tgt !== "en" && item.txt_en) ? item.txt_en : orig;
+  return { text: fallback, badge: srcLang.toUpperCase(), translated: false, needsFetch: true, srcLang };
+}
+async function hydrateVisibleTranslations(row) {
+  const tgt = state.targetLang;
+  if (tgt === "orig") return;
+  const nodes = document.querySelectorAll("[data-tr-text]");
+  const jobs = [];
+  nodes.forEach(node => {
+    const raw = node.dataset.trText;
+    const id = node.dataset.trId;
+    if (!raw || state.showOrigIds.has(id)) return;
+    const key = tgt + "|" + raw;
+    if (trCache[key]) return;
+    // Skip English->English
+    if (tgt === "en" && !/[가-힣\u4e00-\u9fff]/.test(raw)) return;
+    jobs.push(translateLive(raw, tgt).then(tr => {
+      if (state.targetLang !== tgt || state.showOrigIds.has(id)) return;
+      node.textContent = tr;
+      const bdg = node.closest(".driver-item")?.querySelector(".tr-badge");
+      if (bdg) {
+        const sL = /[가-힣]/.test(raw) ? "KO" : (/[\u4e00-\u9fff]/.test(raw) ? "ZH" : "EN");
+        bdg.textContent = `${sL}→${tgt.toUpperCase()}`;
+      }
+    }).catch(() => {}));
+  });
+  if (jobs.length) await Promise.allSettled(jobs);
+}
 
 const tt = document.getElementById("tooltip");
 function showTip(ev, html) {
@@ -1396,30 +1478,59 @@ function renderDeepDive(rows) {
     g.addEventListener("mouseleave", hideTip);
   });
 
-  // Signal drivers tab
+  // Signal drivers tab (with built-in language translation & per-post Original toggle)
   if (state.driverTab === "social") {
     const topP = row.f_posts.slice().sort((a, b) => b.eng - a.eng).slice(0, 5);
     document.getElementById("driversList").innerHTML = topP.length
-      ? topP.map(p => `<div class="driver-item ${p.dir}">
-          <div>${esc(p.txt)}</div>
-          <div class="driver-meta">
-            <span><span class="badge ${p.dir}">${p.dir} ${p.s>=0?'+':''}${p.s.toFixed(2)}</span> <code>${SRC_LABELS[p.src]||p.src}</code></span>
-            <span>&#9829; ${p.likes} &middot; &#8635; ${p.rep} &middot; flw ${p.flw.toLocaleString()} &middot; ${p.t.slice(5,16)}Z</span>
-          </div>
-        </div>`).join("")
+      ? topP.map(p => {
+          const dt = getDisplayText(p, false);
+          const isShowingOrig = state.showOrigIds.has(p.id);
+          const showToggle = state.targetLang !== "orig" && (p.lang !== state.targetLang);
+          return `<div class="driver-item ${p.dir}">
+            <div class="tr-body" data-tr-id="${esc(p.id)}" data-tr-text="${esc(p.txt)}">${esc(dt.text)}</div>
+            <div class="driver-meta">
+              <span style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span class="badge ${p.dir}">${p.dir} ${p.s>=0?'+':''}${p.s.toFixed(2)}</span>
+                <code>${SRC_LABELS[p.src]||p.src}</code>
+                <span class="tr-badge" style="font-size:9.5px;padding:1px 6px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-weight:700;">${esc(dt.badge)}</span>
+                ${showToggle ? `<a href="#" class="tr-toggle" data-id="${esc(p.id)}" style="font-size:10px;color:var(--muted);font-weight:600;">${isShowingOrig ? 'Translate' : 'Original'}</a>` : ''}
+              </span>
+              <span>&#9829; ${p.likes} &middot; &#8635; ${p.rep} &middot; flw ${p.flw.toLocaleString()} &middot; ${p.t.slice(5,16)}Z</span>
+            </div>
+          </div>`;
+        }).join("")
       : `<div class="card-sub" style="padding:24px;text-align:center;">No matching social posts.</div>`;
   } else {
     const topN = row.f_news.slice().sort((a, b) => b.rel - a.rel).slice(0, 5);
     document.getElementById("driversList").innerHTML = topN.length
-      ? topN.map(n => `<div class="driver-item ${n.dir}">
-          <div><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a></div>
-          <div class="driver-meta">
-            <span><span class="badge ${n.dir}">${n.dir} ${n.s>=0?'+':''}${n.s.toFixed(2)}</span> <code>${esc(n.dom||n.prov)}</code></span>
-            <span>rel ${(n.rel*100).toFixed(0)}% &middot; ${n.t.slice(5,16)}Z</span>
-          </div>
-        </div>`).join("")
+      ? topN.map(n => {
+          const nid = n.title.slice(0, 32);
+          const dt = getDisplayText(n, true);
+          const isShowingOrig = state.showOrigIds.has(nid);
+          const showToggle = state.targetLang !== "orig";
+          return `<div class="driver-item ${n.dir}">
+            <div><a href="${esc(n.url)}" target="_blank" rel="noopener" class="tr-body" data-tr-id="${esc(nid)}" data-tr-text="${esc(n.title)}">${esc(dt.text)}</a></div>
+            <div class="driver-meta">
+              <span style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span class="badge ${n.dir}">${n.dir} ${n.s>=0?'+':''}${n.s.toFixed(2)}</span>
+                <code>${esc(n.dom||n.prov)}</code>
+                <span class="tr-badge" style="font-size:9.5px;padding:1px 6px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-weight:700;">${esc(dt.badge)}</span>
+                ${showToggle ? `<a href="#" class="tr-toggle" data-id="${esc(nid)}" style="font-size:10px;color:var(--muted);font-weight:600;">${isShowingOrig ? 'Translate' : 'Original'}</a>` : ''}
+              </span>
+              <span>rel ${(n.rel*100).toFixed(0)}% &middot; ${n.t.slice(5,16)}Z</span>
+            </div>
+          </div>`;
+        }).join("")
       : `<div class="card-sub" style="padding:24px;text-align:center;">No matching news articles.</div>`;
   }
+  document.querySelectorAll(".tr-toggle").forEach(a => a.addEventListener("click", ev => {
+    ev.preventDefault();
+    const id = a.dataset.id;
+    if (state.showOrigIds.has(id)) state.showOrigIds.delete(id);
+    else state.showOrigIds.add(id);
+    renderDeepDive(window.__CURRENT_ROWS__ || []);
+  }));
+  hydrateVisibleTranslations(row);
 }
 
 function renderValidation(rows) {
@@ -1591,6 +1702,11 @@ document.getElementById("jumpMarketBtn").addEventListener("click", () => navigat
 document.querySelectorAll(".info-dot[data-info]").forEach(el => {
   el.addEventListener("mousemove", ev => showTip(ev, `<div class="tip-title" style="margin-bottom:4px;">Metric Details</div><div style="color:var(--muted);line-height:1.45;">${esc(el.dataset.info)}</div>`));
   el.addEventListener("mouseleave", hideTip);
+});
+document.getElementById("langSelect").addEventListener("change", e => {
+  state.targetLang = e.target.value;
+  state.showOrigIds.clear();
+  renderDeepDive(window.__CURRENT_ROWS__ || []);
 });
 document.getElementById("themeToggle").addEventListener("click", () => { document.body.classList.toggle("dark"); renderAll(); });
 document.getElementById("sidebarCsvBtn").addEventListener("click", downloadCsv);

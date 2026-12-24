@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-24T13:04:32.852184+00:00",
+  "generated_at_utc": "2026-12-24T13:12:28.740723+00:00",
   "mode": "live",
   "lookback_days": 10,
   "bar_interval": "1h",
@@ -74,22 +74,22 @@
     {
       "model_name": "Tech + Sentiment (Ridge)",
       "n_oos_samples": 960,
-      "mae": 2023.7968,
-      "rmse": 6590.7335,
+      "mae": 2023.8156,
+      "rmse": 6590.7553,
       "mape_pct": 0.6819,
       "directional_accuracy_pct": 48.82,
-      "spearman_ic": -0.0485,
+      "spearman_ic": -0.0487,
       "mean_abs_return_pct": 0.6645,
       "strategy_hit_return_pct": -0.0813
     },
     {
       "model_name": "Tech + Sentiment (Ensemble)",
       "n_oos_samples": 960,
-      "mae": 2010.0668,
-      "rmse": 6540.4419,
-      "mape_pct": 0.6799,
+      "mae": 2009.977,
+      "rmse": 6540.449,
+      "mape_pct": 0.6798,
       "directional_accuracy_pct": 49.61,
-      "spearman_ic": -0.0214,
+      "spearman_ic": -0.0215,
       "mean_abs_return_pct": 0.6645,
       "strategy_hit_return_pct": -0.047
     }
@@ -191,11 +191,11 @@
       {
         "model_name": "Tech + Sentiment (Ensemble)",
         "n_oos_samples": 90,
-        "mae": 2721.332,
-        "rmse": 4197.8227,
+        "mae": 2721.5418,
+        "rmse": 4198.052,
         "mape_pct": 0.9521,
         "directional_accuracy_pct": 41.98,
-        "spearman_ic": -0.1531,
+        "spearman_ic": -0.1536,
         "mean_abs_return_pct": 0.908,
         "strategy_hit_return_pct": -0.2576
       }
@@ -261,11 +261,11 @@
       {
         "model_name": "Tech + Sentiment (Ensemble)",
         "n_oos_samples": 90,
-        "mae": 1076.0864,
-        "rmse": 1532.8157,
-        "mape_pct": 0.6841,
+        "mae": 1074.8378,
+        "rmse": 1532.3948,
+        "mape_pct": 0.6834,
         "directional_accuracy_pct": 40.7,
-        "spearman_ic": -0.1338,
+        "spearman_ic": -0.1429,
         "mean_abs_return_pct": 0.6629,
         "strategy_hit_return_pct": -0.208
       }
@@ -401,11 +401,11 @@
       {
         "model_name": "Tech + Sentiment (Ensemble)",
         "n_oos_samples": 90,
-        "mae": 2511.0228,
-        "rmse": 3652.4956,
-        "mape_pct": 0.7508,
+        "mae": 2511.1043,
+        "rmse": 3652.5437,
+        "mape_pct": 0.7509,
         "directional_accuracy_pct": 54.32,
-        "spearman_ic": 0.1102,
+        "spearman_ic": 0.1114,
         "mean_abs_return_pct": 0.7557,
         "strategy_hit_return_pct": 0.0705
       }
@@ -449,8 +449,8 @@
   "best_model": "Tech + Sentiment (Ensemble)",
   "horizon_note": "Walk-forward CV evaluates next 1h bar returns (strict UTC embargo) to avoid small-sample overfitting from 10 daily bars; daily n+1 prices use conservative damped projection with sqrt(time)-scaled conformal residual 90% intervals.",
   "sync_meta": {
-    "pipeline_run_utc": "2026-12-24T13:04:32.852184+00:00",
-    "apify_last_post_utc": "2026-12-24T13:03:49.356570+00:00",
+    "pipeline_run_utc": "2026-12-24T13:12:28.740723+00:00",
+    "apify_last_post_utc": "2026-12-24T13:11:44.749494+00:00",
     "news_last_item_utc": "2026-12-24T12:39:50.399890+00:00",
     "price_last_bar_utc": "2026-12-24T06:00:00+00:00",
     "available_sources": [

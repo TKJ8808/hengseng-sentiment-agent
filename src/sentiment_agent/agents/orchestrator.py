@@ -36,6 +36,7 @@ from sentiment_agent.reporting.report_charts import generate_all_charts
 from sentiment_agent.reporting.report_html import write_html_report
 from sentiment_agent.reporting.report_md import write_markdown_and_exports
 from sentiment_agent.utils.text_clean import clean_social_posts
+from sentiment_agent.utils.translator import TextTranslator
 
 logger = logging.getLogger(__name__)
 
@@ -297,6 +298,10 @@ def run_pipeline(
     ).isoformat()
 
     # Build rich per-ticker interactive dashboard payload (compact for fast single-file HTML)
+    translator = TextTranslator(
+        cache_path=settings.cache_dir / "translations.json",
+        enabled=not is_demo,
+    )
     ticker_details: Dict[str, Dict[str, Any]] = {}
     all_sources_seen: set[str] = set()
     for ex_code, ex_cfg, asset in universe.all_assets():
@@ -331,6 +336,15 @@ def run_pipeline(
         posts_list = cleaned_posts_map[asset.ticker]
         s_ext_map = social_ext_map[asset.ticker]
         recent_posts = [p for p in posts_list if p.timestamp_utc >= recent_cutoff] or posts_list
+        # Pre-translate top 10 highest-engagement non-English posts per ticker for instant offline reading
+        top_ids_for_tr = {
+            p.post_id
+            for p in sorted(
+                recent_posts,
+                key=lambda x: x.likes + 2 * x.reposts + x.replies + round(x.views * 0.02),
+                reverse=True,
+            )[:10]
+        }
         compact_posts = []
         for p in recent_posts:
             ext = s_ext_map.get(p.post_id)
@@ -338,13 +352,21 @@ def run_pipeline(
                 continue
             all_sources_seen.add(p.source)
             eng_raw = int(p.likes + 2 * p.reposts + p.replies + round(p.views * 0.02))
+            snippet = p.text[:240]
+            txt_en = (
+                translator.translate(snippet, target="en", source_lang=p.language)
+                if (p.language != "en" and p.post_id in top_ids_for_tr)
+                else (snippet if p.language == "en" else "")
+            )
             compact_posts.append(
                 {
                     "id": p.post_id,
                     "src": p.source,
+                    "lang": p.language,
                     "t": p.timestamp_utc.strftime("%Y-%m-%dT%H:%MZ"),
                     "d": p.timestamp_utc.strftime("%Y-%m-%d"),
-                    "txt": p.text[:240],
+                    "txt": snippet,
+                    "txt_en": txt_en,
                     "auth": p.author,
                     "flw": int(p.author_followers),
                     "likes": int(p.likes),
@@ -404,6 +426,8 @@ def run_pipeline(
             "oos_series": oos_series,
             "oos_metrics": [m.model_dump() for m in wf.per_ticker_metrics.get(asset.ticker, [])],
         }
+
+    translator.save()
 
     sync_meta = {
         "pipeline_run_utc": run_sync_utc,
