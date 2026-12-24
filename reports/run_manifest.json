@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-24T10:54:15.247880+00:00",
+  "generated_at_utc": "2026-12-24T11:44:11.539915+00:00",
   "mode": "demo",
   "lookback_days": 10,
   "bar_interval": "1h",
@@ -94,6 +94,371 @@
       "strategy_hit_return_pct": 0.0803
     }
   ],
+  "per_ticker_metrics": {
+    "0005.HK": [
+      {
+        "model_name": "Naive (Random Walk)",
+        "n_oos_samples": 72,
+        "mae": 0.3533,
+        "rmse": 0.4312,
+        "mape_pct": 0.5415,
+        "directional_accuracy_pct": 50.0,
+        "spearman_ic": 0.0,
+        "mean_abs_return_pct": 0.5415,
+        "strategy_hit_return_pct": 0.0
+      },
+      {
+        "model_name": "Technical Only (Ridge)",
+        "n_oos_samples": 72,
+        "mae": 0.3575,
+        "rmse": 0.4361,
+        "mape_pct": 0.5482,
+        "directional_accuracy_pct": 43.66,
+        "spearman_ic": -0.0802,
+        "mean_abs_return_pct": 0.5415,
+        "strategy_hit_return_pct": -0.0339
+      },
+      {
+        "model_name": "Tech + Sentiment (Ensemble)",
+        "n_oos_samples": 72,
+        "mae": 0.3567,
+        "rmse": 0.434,
+        "mape_pct": 0.5472,
+        "directional_accuracy_pct": 45.07,
+        "spearman_ic": 0.0269,
+        "mean_abs_return_pct": 0.5415,
+        "strategy_hit_return_pct": -0.0381
+      }
+    ],
+    "000660.KS": [
+      {
+        "model_name": "Naive (Random Walk)",
+        "n_oos_samples": 83,
+        "mae": 2429.8554,
+        "rmse": 2898.9754,
+        "mape_pct": 1.2281,
+        "directional_accuracy_pct": 50.0,
+        "spearman_ic": 0.0,
+        "mean_abs_return_pct": 1.2281,
+        "strategy_hit_return_pct": 0.0
+      },
+      {
+        "model_name": "Technical Only (Ridge)",
+        "n_oos_samples": 83,
+        "mae": 2432.6547,
+        "rmse": 2897.8672,
+        "mape_pct": 1.229,
+        "directional_accuracy_pct": 53.01,
+        "spearman_ic": 0.0074,
+        "mean_abs_return_pct": 1.2281,
+        "strategy_hit_return_pct": 0.0978
+      },
+      {
+        "model_name": "Tech + Sentiment (Ensemble)",
+        "n_oos_samples": 83,
+        "mae": 2426.4256,
+        "rmse": 2871.7874,
+        "mape_pct": 1.2252,
+        "directional_accuracy_pct": 54.22,
+        "spearman_ic": 0.1242,
+        "mean_abs_return_pct": 1.2281,
+        "strategy_hit_return_pct": 0.1937
+      }
+    ],
+    "005380.KS": [
+      {
+        "model_name": "Naive (Random Walk)",
+        "n_oos_samples": 83,
+        "mae": 1872.1446,
+        "rmse": 2329.5568,
+        "mape_pct": 0.9811,
+        "directional_accuracy_pct": 50.0,
+        "spearman_ic": 0.0,
+        "mean_abs_return_pct": 0.9811,
+        "strategy_hit_return_pct": 0.0
+      },
+      {
+        "model_name": "Technical Only (Ridge)",
+        "n_oos_samples": 83,
+        "mae": 1874.3646,
+        "rmse": 2339.5474,
+        "mape_pct": 0.9823,
+        "directional_accuracy_pct": 54.22,
+        "spearman_ic": -0.0437,
+        "mean_abs_return_pct": 0.9811,
+        "strategy_hit_return_pct": 0.0334
+      },
+      {
+        "model_name": "Tech + Sentiment (Ensemble)",
+        "n_oos_samples": 83,
+        "mae": 1857.1792,
+        "rmse": 2321.8283,
+        "mape_pct": 0.9739,
+        "directional_accuracy_pct": 61.45,
+        "spearman_ic": 0.0754,
+        "mean_abs_return_pct": 0.9811,
+        "strategy_hit_return_pct": 0.1939
+      }
+    ],
+    "005930.KS": [
+      {
+        "model_name": "Naive (Random Walk)",
+        "n_oos_samples": 83,
+        "mae": 482.6024,
+        "rmse": 577.236,
+        "mape_pct": 0.8947,
+        "directional_accuracy_pct": 50.0,
+        "spearman_ic": 0.0,
+        "mean_abs_return_pct": 0.8947,
+        "strategy_hit_return_pct": 0.0
+      },
+      {
+        "model_name": "Technical Only (Ridge)",
+        "n_oos_samples": 83,
+        "mae": 485.868,
+        "rmse": 581.0644,
+        "mape_pct": 0.9005,
+        "directional_accuracy_pct": 46.99,
+        "spearman_ic": -0.0889,
+        "mean_abs_return_pct": 0.8947,
+        "strategy_hit_return_pct": -0.0784
+      },
+      {
+        "model_name": "Tech + Sentiment (Ensemble)",
+        "n_oos_samples": 83,
+        "mae": 484.3322,
+        "rmse": 580.8409,
+        "mape_pct": 0.8985,
+        "directional_accuracy_pct": 46.99,
+        "spearman_ic": -0.0711,
+        "mean_abs_return_pct": 0.8947,
+        "strategy_hit_return_pct": -0.1144
+      }
+    ],
+    "035420.KS": [
+      {
+        "model_name": "Naive (Random Walk)",
+        "n_oos_samples": 83,
+        "mae": 2567.0964,
+        "rmse": 3105.6322,
+        "mape_pct": 1.0612,
+        "directional_accuracy_pct": 50.0,
+        "spearman_ic": 0.0,
+        "mean_abs_return_pct": 1.0612,
+        "strategy_hit_return_pct": 0.0
+      },
+      {
+        "model_name": "Technical Only (Ridge)",
+        "n_oos_samples": 83,
+        "mae": 2570.3874,
+        "rmse": 3128.0741,
+        "mape_pct": 1.0623,
+        "directional_accuracy_pct": 50.6,
+        "spearman_ic": -0.0699,
+        "mean_abs_return_pct": 1.0612,
+        "strategy_hit_return_pct": -0.0527
+      },
+      {
+        "model_name": "Tech + Sentiment (Ensemble)",
+        "n_oos_samples": 83,
+        "mae": 2560.862,
+        "rmse": 3106.552,
+        "mape_pct": 1.0589,
+        "directional_accuracy_pct": 54.22,
+        "spearman_ic": 0.0564,
+        "mean_abs_return_pct": 1.0612,
+        "strategy_hit_return_pct": 0.1417
+      }
+    ],
+    "0700.HK": [
+      {
+        "model_name": "Naive (Random Walk)",
+        "n_oos_samples": 72,
+        "mae": 3.8357,
+        "rmse": 4.7441,
+        "mape_pct": 0.8213,
+        "directional_accuracy_pct": 50.0,
+        "spearman_ic": 0.0,
+        "mean_abs_return_pct": 0.8213,
+        "strategy_hit_return_pct": 0.0
+      },
+      {
+        "model_name": "Technical Only (Ridge)",
+        "n_oos_samples": 72,
+        "mae": 3.8597,
+        "rmse": 4.7858,
+        "mape_pct": 0.8264,
+        "directional_accuracy_pct": 47.22,
+        "spearman_ic": -0.059,
+        "mean_abs_return_pct": 0.8213,
+        "strategy_hit_return_pct": -0.0839
+      },
+      {
+        "model_name": "Tech + Sentiment (Ensemble)",
+        "n_oos_samples": 72,
+        "mae": 3.8788,
+        "rmse": 4.8158,
+        "mape_pct": 0.83,
+        "directional_accuracy_pct": 50.0,
+        "spearman_ic": 0.0112,
+        "mean_abs_return_pct": 0.8213,
+        "strategy_hit_return_pct": 0.0486
+      }
+    ],
+    "1810.HK": [
+      {
+        "model_name": "Naive (Random Walk)",
+        "n_oos_samples": 72,
+        "mae": 0.465,
+        "rmse": 0.5739,
+        "mape_pct": 1.0526,
+        "directional_accuracy_pct": 50.0,
+        "spearman_ic": 0.0,
+        "mean_abs_return_pct": 1.0526,
+        "strategy_hit_return_pct": 0.0
+      },
+      {
+        "model_name": "Technical Only (Ridge)",
+        "n_oos_samples": 72,
+        "mae": 0.4635,
+        "rmse": 0.5723,
+        "mape_pct": 1.0492,
+        "directional_accuracy_pct": 56.94,
+        "spearman_ic": -0.0628,
+        "mean_abs_return_pct": 1.0526,
+        "strategy_hit_return_pct": 0.083
+      },
+      {
+        "model_name": "Tech + Sentiment (Ensemble)",
+        "n_oos_samples": 72,
+        "mae": 0.4633,
+        "rmse": 0.5675,
+        "mape_pct": 1.048,
+        "directional_accuracy_pct": 51.39,
+        "spearman_ic": 0.027,
+        "mean_abs_return_pct": 1.0526,
+        "strategy_hit_return_pct": 0.0359
+      }
+    ],
+    "3690.HK": [
+      {
+        "model_name": "Naive (Random Walk)",
+        "n_oos_samples": 72,
+        "mae": 2.0475,
+        "rmse": 2.4681,
+        "mape_pct": 1.223,
+        "directional_accuracy_pct": 50.0,
+        "spearman_ic": 0.0,
+        "mean_abs_return_pct": 1.223,
+        "strategy_hit_return_pct": 0.0
+      },
+      {
+        "model_name": "Technical Only (Ridge)",
+        "n_oos_samples": 72,
+        "mae": 2.0294,
+        "rmse": 2.4683,
+        "mape_pct": 1.2131,
+        "directional_accuracy_pct": 52.78,
+        "spearman_ic": 0.0075,
+        "mean_abs_return_pct": 1.223,
+        "strategy_hit_return_pct": -0.0571
+      },
+      {
+        "model_name": "Tech + Sentiment (Ensemble)",
+        "n_oos_samples": 72,
+        "mae": 2.0384,
+        "rmse": 2.467,
+        "mape_pct": 1.2183,
+        "directional_accuracy_pct": 59.72,
+        "spearman_ic": 0.0886,
+        "mean_abs_return_pct": 1.223,
+        "strategy_hit_return_pct": 0.2309
+      }
+    ],
+    "373220.KS": [
+      {
+        "model_name": "Naive (Random Walk)",
+        "n_oos_samples": 83,
+        "mae": 3541.0241,
+        "rmse": 4396.8923,
+        "mape_pct": 1.1712,
+        "directional_accuracy_pct": 50.0,
+        "spearman_ic": 0.0,
+        "mean_abs_return_pct": 1.1712,
+        "strategy_hit_return_pct": 0.0
+      },
+      {
+        "model_name": "Technical Only (Ridge)",
+        "n_oos_samples": 83,
+        "mae": 3613.7677,
+        "rmse": 4467.091,
+        "mape_pct": 1.1954,
+        "directional_accuracy_pct": 45.78,
+        "spearman_ic": -0.2597,
+        "mean_abs_return_pct": 1.1712,
+        "strategy_hit_return_pct": -0.2185
+      },
+      {
+        "model_name": "Tech + Sentiment (Ensemble)",
+        "n_oos_samples": 83,
+        "mae": 3678.6816,
+        "rmse": 4505.4585,
+        "mape_pct": 1.2174,
+        "directional_accuracy_pct": 43.37,
+        "spearman_ic": -0.1515,
+        "mean_abs_return_pct": 1.1712,
+        "strategy_hit_return_pct": -0.1306
+      }
+    ],
+    "9988.HK": [
+      {
+        "model_name": "Naive (Random Walk)",
+        "n_oos_samples": 72,
+        "mae": 0.7011,
+        "rmse": 0.9089,
+        "mape_pct": 1.1323,
+        "directional_accuracy_pct": 50.0,
+        "spearman_ic": 0.0,
+        "mean_abs_return_pct": 1.1323,
+        "strategy_hit_return_pct": 0.0
+      },
+      {
+        "model_name": "Technical Only (Ridge)",
+        "n_oos_samples": 72,
+        "mae": 0.7037,
+        "rmse": 0.915,
+        "mape_pct": 1.1363,
+        "directional_accuracy_pct": 46.48,
+        "spearman_ic": -0.0706,
+        "mean_abs_return_pct": 1.1323,
+        "strategy_hit_return_pct": -0.3029
+      },
+      {
+        "model_name": "Tech + Sentiment (Ensemble)",
+        "n_oos_samples": 72,
+        "mae": 0.7032,
+        "rmse": 0.8991,
+        "mape_pct": 1.1336,
+        "directional_accuracy_pct": 52.11,
+        "spearman_ic": 0.1167,
+        "mean_abs_return_pct": 1.1323,
+        "strategy_hit_return_pct": 0.2588
+      }
+    ]
+  },
   "best_model": "Technical Only (Ridge)",
-  "horizon_note": "Walk-forward CV evaluates next 1h bar returns (strict UTC embargo) to avoid small-sample overfitting from 10 daily bars; daily n+1 prices use conservative damped projection with sqrt(time)-scaled conformal residual 90% intervals."
+  "horizon_note": "Walk-forward CV evaluates next 1h bar returns (strict UTC embargo) to avoid small-sample overfitting from 10 daily bars; daily n+1 prices use conservative damped projection with sqrt(time)-scaled conformal residual 90% intervals.",
+  "sync_meta": {
+    "pipeline_run_utc": "2026-12-24T11:44:11.539915+00:00",
+    "apify_last_post_utc": "2026-12-24T07:58:00+00:00",
+    "news_last_item_utc": "2026-12-24T03:43:00+00:00",
+    "price_last_bar_utc": "2026-12-24T08:00:00+00:00",
+    "available_sources": [
+      "aastocks",
+      "daum_finance",
+      "exa_news",
+      "lihkg",
+      "naver_finance"
+    ]
+  }
 }

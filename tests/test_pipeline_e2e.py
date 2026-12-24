@@ -30,13 +30,31 @@ class TestPipelineE2E(unittest.TestCase):
             self.assertTrue((out_dir / "assets" / "sentiment_ranking.png").exists())
 
             html = (out_dir / "report.html").read_text(encoding="utf-8")
-            self.assertIn("0700.HK", html)
-            self.assertIn("005930.KS", html)
-            self.assertIn("apify/cheerio-scraper", html)
+            for marker in [
+                "0700.HK",
+                "005930.KS",
+                "apify/cheerio-scraper",
+                "exSelector",
+                "sourcePills",
+                "dateStart",
+                "bubbleChart",
+                "overlayChart",
+                "sourceDivergenceChart",
+                "baselineChart",
+                "actualVsPredChart",
+                "oosScorecardBody",
+                "exportCsvBtn",
+                "exportHtmlBtn",
+                "printPdfBtn",
+            ]:
+                self.assertIn(marker, html)
 
             manifest = json.loads((out_dir / "run_manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["mode"], "demo")
             self.assertIn("HKEX", manifest["exchanges"])
+            self.assertIn("per_ticker_metrics", manifest)
+            self.assertEqual(len(manifest["per_ticker_metrics"]), 10)
+            self.assertIn("sync_meta", manifest)
             self.assertGreaterEqual(len(manifest["exchanges"]["HKEX"]), 2)
             self.assertGreaterEqual(len(manifest["exchanges"]["KRX"]), 2)
 

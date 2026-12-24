@@ -29,6 +29,7 @@ from sentiment_agent.utils.time_align import next_trading_day_label
 @dataclass
 class WalkForwardResult:
     metrics_table: List[ModelMetrics]
+    per_ticker_metrics: Dict[str, List[ModelMetrics]]
     oos_predictions_df: pd.DataFrame
     ticker_predictions: Dict[str, TickerPrediction]
     feature_importance: List[Tuple[str, float]]
@@ -158,6 +159,17 @@ def run_walk_forward_and_predict(
     best_m = min(candidates, key=lambda m: (m.mape_pct, -m.directional_accuracy_pct))
     oos_df = pd.concat(oos_rows, ignore_index=True)
 
+    # Per-ticker OOS metrics scorecard (comparing ML ensemble vs Naive baseline per asset)
+    per_ticker_metrics: Dict[str, List[ModelMetrics]] = {}
+    for tkr, tgrp in oos_df.groupby("ticker"):
+        yt = tgrp["target_ret_next"].to_numpy(dtype=float)
+        bp = tgrp["close"].to_numpy(dtype=float)
+        per_ticker_metrics[str(tkr)] = [
+            evaluate_predictions("Naive (Random Walk)", yt, tgrp["pred_naive"].to_numpy(dtype=float), bp),
+            evaluate_predictions("Technical Only (Ridge)", yt, tgrp["pred_tech_ridge"].to_numpy(dtype=float), bp),
+            evaluate_predictions("Tech + Sentiment (Ensemble)", yt, tgrp["pred_sent_ensemble"].to_numpy(dtype=float), bp),
+        ]
+
     # Empirical residual quantiles for 90% prediction interval scaling
     ens_resid = y_true_cat - p_s_ens_cat
     q05 = float(np.percentile(ens_resid, 5))
@@ -244,6 +256,7 @@ def run_walk_forward_and_predict(
 
     return WalkForwardResult(
         metrics_table=metrics,
+        per_ticker_metrics=per_ticker_metrics,
         oos_predictions_df=oos_df,
         ticker_predictions=ticker_preds,
         feature_importance=feat_imp,

@@ -279,9 +279,140 @@ def run_pipeline(
             )
         )
 
+    run_sync_utc = datetime.now(timezone.utc).isoformat()
+    apify_last_utc = max(
+        (p.timestamp_utc for plist in cleaned_posts_map.values() for p in plist),
+        default=datetime.now(timezone.utc),
+    ).isoformat()
+    news_last_utc = max(
+        (n.timestamp_utc for nlist in news_by_ticker.values() for n in nlist),
+        default=datetime.now(timezone.utc),
+    ).isoformat()
+    price_last_utc = max(
+        (b.timestamp_utc for blist in prices_by_ticker.values() for b in blist),
+        default=datetime.now(timezone.utc),
+    ).isoformat()
+
+    # Build rich per-ticker interactive dashboard payload (compact for fast single-file HTML)
+    ticker_details: Dict[str, Dict[str, Any]] = {}
+    all_sources_seen: set[str] = set()
+    for ex_code, ex_cfg, asset in universe.all_assets():
+        if asset.ticker not in wf.ticker_predictions:
+            continue
+        digits = 0 if ex_cfg.currency == "KRW" else 2
+        bars = sorted(prices_by_ticker[asset.ticker], key=lambda b: b.timestamp_utc)
+        end_ts = bars[-1].timestamp_utc
+        recent_cutoff = end_ts - timedelta(days=universe.project.lookback_days)
+        recent_bars = [b for b in bars if b.timestamp_utc >= recent_cutoff] or bars[-55:]
+
+        # Map bar-level causal social sentiment from feature panel
+        t_panel = panel_df[panel_df["ticker"] == asset.ticker].copy()
+        bar_sent_lookup = {
+            row["timestamp_utc"].isoformat(): round(float(row["sent_social_raw"]), 3)
+            for _, row in t_panel.iterrows()
+        }
+        ohlc_series = [
+            {
+                "t": b.timestamp_utc.strftime("%Y-%m-%dT%H:%MZ"),
+                "d": b.timestamp_utc.strftime("%Y-%m-%d"),
+                "o": round(b.open, digits),
+                "h": round(b.high, digits),
+                "l": round(b.low, digits),
+                "c": round(b.close, digits),
+                "v": int(b.volume),
+                "s": bar_sent_lookup.get(b.timestamp_utc.isoformat(), 0.0),
+            }
+            for b in recent_bars
+        ]
+
+        posts_list = cleaned_posts_map[asset.ticker]
+        s_ext_map = social_ext_map[asset.ticker]
+        recent_posts = [p for p in posts_list if p.timestamp_utc >= recent_cutoff] or posts_list
+        compact_posts = []
+        for p in recent_posts:
+            ext = s_ext_map.get(p.post_id)
+            if not ext:
+                continue
+            all_sources_seen.add(p.source)
+            eng_raw = int(p.likes + 2 * p.reposts + p.replies + round(p.views * 0.02))
+            compact_posts.append(
+                {
+                    "id": p.post_id,
+                    "src": p.source,
+                    "t": p.timestamp_utc.strftime("%Y-%m-%dT%H:%MZ"),
+                    "d": p.timestamp_utc.strftime("%Y-%m-%d"),
+                    "txt": p.text[:240],
+                    "auth": p.author,
+                    "flw": int(p.author_followers),
+                    "likes": int(p.likes),
+                    "rep": int(p.reposts),
+                    "views": int(p.views),
+                    "eng": eng_raw,
+                    "w": round(float(p.engagement_weight), 3),
+                    "s": round(float(ext.sentiment_score), 3),
+                    "dir": ext.direction,
+                    "pos": ext.position,
+                    "url": p.url,
+                }
+            )
+
+        n_list = news_by_ticker.get(asset.ticker, [])
+        n_ext_by_id = {e.item_id: e for e in news_ext_map[asset.ticker]}
+        recent_news = [n for n in n_list if n.timestamp_utc >= recent_cutoff] or n_list
+        compact_news = []
+        for n in recent_news:
+            ext = n_ext_by_id.get(n.news_id)
+            sc = round(float(ext.sentiment_score), 3) if ext else 0.0
+            dr = ext.direction if ext else "NEUTRAL"
+            all_sources_seen.add("exa_news")
+            compact_news.append(
+                {
+                    "src": "exa_news",
+                    "prov": n.provider,
+                    "t": n.timestamp_utc.strftime("%Y-%m-%dT%H:%MZ"),
+                    "d": n.timestamp_utc.strftime("%Y-%m-%d"),
+                    "title": n.title[:220],
+                    "dom": n.source_domain,
+                    "url": n.url,
+                    "rel": round(float(n.relevance_score), 2),
+                    "s": sc,
+                    "dir": dr,
+                }
+            )
+
+        # Out-of-sample actual vs predicted series for zero-leakage inspection
+        t_oos = wf.oos_predictions_df[wf.oos_predictions_df["ticker"] == asset.ticker].sort_values("timestamp_utc")
+        oos_series = [
+            {
+                "t": row["timestamp_utc"].strftime("%Y-%m-%dT%H:%MZ"),
+                "act": round(float(row["close"]) * (1.0 + float(row["target_ret_next"])), digits),
+                "pred": round(float(row["close"]) * (1.0 + float(row["pred_sent_ensemble"])), digits),
+                "naive": round(float(row["close"]), digits),
+                "act_ret": round(float(row["target_ret_next"]) * 100.0, 3),
+                "pred_ret": round(float(row["pred_sent_ensemble"]) * 100.0, 3),
+            }
+            for _, row in t_oos.iterrows()
+        ]
+
+        ticker_details[asset.ticker] = {
+            "ohlc": ohlc_series,
+            "posts": compact_posts,
+            "news": compact_news,
+            "oos_series": oos_series,
+            "oos_metrics": [m.model_dump() for m in wf.per_ticker_metrics.get(asset.ticker, [])],
+        }
+
+    sync_meta = {
+        "pipeline_run_utc": run_sync_utc,
+        "apify_last_post_utc": apify_last_utc,
+        "news_last_item_utc": news_last_utc,
+        "price_last_bar_utc": price_last_utc,
+        "available_sources": sorted(all_sources_seen),
+    }
+
     actors_dict = {k: v.model_dump() for k, v in universe.actors.items()}
     run_manifest = {
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": run_sync_utc,
         "mode": mode,
         "lookback_days": universe.project.lookback_days,
         "bar_interval": universe.project.bar_interval,
@@ -291,8 +422,10 @@ def run_pipeline(
         "news_provider": "synthetic_exa" if is_demo else ("exa" if settings.has_exa else "tavily"),
         "extractor": f"llm" if (use_llm and settings.has_llm) else "lexicon-multilingual-v1",
         "walk_forward_metrics": [m.model_dump() for m in wf.metrics_table],
+        "per_ticker_metrics": {k: [m.model_dump() for m in v] for k, v in wf.per_ticker_metrics.items()},
         "best_model": wf.best_model_name,
         "horizon_note": wf.horizon_note,
+        "sync_meta": sync_meta,
     }
 
     chart_paths = generate_all_charts(summaries, wf.metrics_table, wf.feature_importance, prices_by_ticker, out_dir)
@@ -306,6 +439,9 @@ def run_pipeline(
         horizon_note=wf.horizon_note,
         lookback_days=universe.project.lookback_days,
         is_demo=is_demo,
+        ticker_details=ticker_details,
+        sync_meta=sync_meta,
+        per_ticker_metrics=wf.per_ticker_metrics,
     )
     export_paths = write_markdown_and_exports(
         output_dir=out_dir,
