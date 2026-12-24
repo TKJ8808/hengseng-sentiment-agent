@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from sentiment_agent.agents.extractor import SentimentExtractor
+from sentiment_agent.agents.macro_events import build_macro_context
 from sentiment_agent.agents.smc import compute_smc_analysis
 from sentiment_agent.agents.technicals import compute_support_resistance
 from sentiment_agent.config import RuntimeSettings, UniverseConfig
@@ -170,6 +171,14 @@ def run_pipeline(
         pred_col="pred_sent_ensemble",
         interval=universe.project.bar_interval,
         seed=universe.project.random_seed,
+    )
+    macro_ctx = build_macro_context(
+        universe=universe,
+        posts_by_ticker=cleaned_posts_map,
+        news_by_ticker=news_by_ticker,
+        tavily_api_key=settings.tavily_api_key,
+        cache_dir=settings.cache_dir,
+        live=not is_demo,
     )
 
     # Assemble per-ticker summaries (last `lookback_days` window metrics for report)
@@ -460,6 +469,12 @@ def run_pipeline(
         "best_model": wf.best_model_name,
         "horizon_note": wf.horizon_note,
         "cost_aware_backtest": backtest.model_dump(exclude={"equity_curve"}),
+        "macro_regime": {
+            "global_risk_score": macro_ctx.global_risk_score,
+            "regime": macro_ctx.regime,
+            "n_cross_assets": len(macro_ctx.cross_assets),
+            "n_events": len(macro_ctx.events),
+        },
         "sync_meta": sync_meta,
     }
 
@@ -478,6 +493,7 @@ def run_pipeline(
         sync_meta=sync_meta,
         per_ticker_metrics=wf.per_ticker_metrics,
         backtest=backtest,
+        macro_context=macro_ctx,
     )
     export_paths = write_markdown_and_exports(
         output_dir=out_dir,

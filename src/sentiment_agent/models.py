@@ -123,6 +123,53 @@ class BacktestSummary(BaseModel):
     bootstrap: Optional[BootstrapTestResult] = None
 
 
+class CrossAssetQuote(BaseModel):
+    symbol: str
+    name: str
+    group: str  # safe_haven, rates_fx, equity_index, commodity
+    last_price: float
+    change_1d_pct: float
+    change_10d_pct: float
+    risk_signal: Literal["RISK-ON", "RISK-OFF", "NEUTRAL"]
+    equity_impact: float  # -1..+1 contribution to HK/KR equities
+    sparkline: List[float] = Field(default_factory=list)
+    note: str = ""
+
+
+class EventSignal(BaseModel):
+    event_id: str
+    category: str  # BOARD_INSIDER_CEO, PRODUCT_LAUNCH, LAYOFFS_RESTRUCTURE, WAR_GEOPOLITICS, TARIFF_SANCTIONS, CENTRAL_BANK_MACRO, REGULATORY_LEGAL, EARNINGS_GUIDANCE, BUYBACK_DIVIDEND
+    ticker: str  # "MACRO" for global events or specific ticker
+    source: str
+    timestamp_utc: datetime
+    title: str
+    direction: DirectionLabel
+    impact_score: float = Field(ge=-1.0, le=1.0)
+    severity: int = Field(ge=1, le=5)
+    url: str = ""
+
+
+class TickerMacroRisk(BaseModel):
+    ticker: str
+    asset_name: str
+    exchange: str
+    geo_exposure: Dict[str, float] = Field(default_factory=dict)
+    event_shock_score: float = 0.0
+    event_count: int = 0
+    macro_fit_score: float = 0.0  # -100..+100 directional context
+    key_risk_tag: str = "Balanced"
+
+
+class MacroContext(BaseModel):
+    global_risk_score: float = 0.0  # -100 (extreme risk-off) .. +100 (extreme risk-on)
+    regime: Literal["RISK-ON", "MIXED", "RISK-OFF"] = "MIXED"
+    regime_summary: str = ""
+    cross_assets: List[CrossAssetQuote] = Field(default_factory=list)
+    events: List[EventSignal] = Field(default_factory=list)
+    ticker_macro_risk: List[TickerMacroRisk] = Field(default_factory=list)
+    is_live: bool = False
+
+
 class ModelMetrics(BaseModel):
     model_name: str
     n_oos_samples: int

@@ -410,6 +410,10 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           Model Validation
         </button>
+        <button class="nav-item" data-page="macro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          Macro &amp; Events
+        </button>
       </nav>
     </div>
 
@@ -752,6 +756,37 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
           </div>
         </footer>
       </div>
+
+      <!-- PAGE 6: MACRO, GEOPOLITICS & EVENTS -->
+      <div class="page-view" id="page-macro">
+        <div class="card" id="macroRegimeCard"></div>
+        <section style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;" id="crossAssetGrid"></section>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Country Exposure &amp; Macro Vulnerability Matrix</h3>
+              <div class="card-sub">Approximate annual-report revenue split (%) &middot; Combines global regime, tariff/FX exposure &amp; detected event shocks</div>
+            </div>
+            <div style="display:flex;gap:12px;font-size:11px;font-weight:600;color:var(--muted);">
+              <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#ef4444;margin-right:4px;"></span>China/HK</span>
+              <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#5750f1;margin-right:4px;"></span>US</span>
+              <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#10b981;margin-right:4px;"></span>Korea</span>
+              <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#94a3b8;margin-right:4px;"></span>Rest of World</span>
+            </div>
+          </div>
+          <div id="geoMatrixBody"></div>
+        </div>
+        <div class="card">
+          <div class="card-head" style="flex-wrap:wrap;gap:10px;">
+            <div>
+              <h3 class="card-title">Global Macro, Geopolitics &amp; Corporate Event Feed</h3>
+              <div class="card-sub">Signed directional inference (-1 bearish to +1 bullish) &amp; severity (1–5) from live news + social posts</div>
+            </div>
+            <div class="pill-row" id="eventFilterPills"></div>
+          </div>
+          <div class="driver-list" style="max-height:460px;" id="macroEventsList"></div>
+        </div>
+      </div>
     </main>
   </div>
 </div>
@@ -761,6 +796,7 @@ const SUMMARIES = {{ summaries_json }};
 const DETAILS = {{ details_json }};
 const GLOBAL_METRICS = {{ metrics_json }};
 const BACKTEST = {{ backtest_json }};
+const MACRO = {{ macro_json }};
 const SYNC_META = {{ sync_json }};
 const ALL_DATES = {{ dates_json }};
 
@@ -791,6 +827,7 @@ const PAGE_META = {
   compare: { title: "Buzz vs. Sentiment", sub: "Spot high-conviction crowd signals across HKEX &amp; KRX in 2 seconds." },
   deepdive: { title: "Ticker Deep Dive", sub: "Inspect source divergence, top retail posts, Exa news headlines, and price levels." },
   validation: { title: "Model Validation", sub: "Strict walk-forward out-of-sample CV, Naive baseline ablation, sync timestamps, and exports." },
+  macro: { title: "Macro, Geopolitics &amp; Events", sub: "Cross-asset safe havens (Gold, USD, Yields, VIX), central banks (Fed/BoJ/BoK/PBoC), country exposure &amp; corporate event shocks." },
 };
 
 const state = {
@@ -807,6 +844,7 @@ const state = {
   pulseTab: "trending",
   driverTab: "social",
   oosMode: "series",
+  eventCat: "ALL",
   targetLang: "en",
   showOrigIds: new Set(),
 };
@@ -1722,6 +1760,119 @@ function renderValidation(rows) {
   }).join("");
 }
 
+const EVENT_LABELS = {
+  ALL: "All Events",
+  CENTRAL_BANK_MACRO: "Central Banks",
+  WAR_GEOPOLITICS: "War / Geo",
+  TARIFF_SANCTIONS: "Tariffs",
+  BOARD_INSIDER_CEO: "Board / CEO",
+  PRODUCT_LAUNCH: "Product Launch",
+  LAYOFFS_RESTRUCTURE: "Layoffs",
+  REGULATORY_LEGAL: "Regulatory",
+  EARNINGS_GUIDANCE: "Earnings",
+  BUYBACK_DIVIDEND: "Buybacks",
+};
+
+function renderMacroPage(rows) {
+  if (!MACRO || (!MACRO.cross_assets?.length && !MACRO.events?.length && !MACRO.ticker_macro_risk?.length)) {
+    document.getElementById("macroRegimeCard").innerHTML = `<div class="card-sub">No macro context available for this run.</div>`;
+    return;
+  }
+  const rCls = MACRO.regime === "RISK-ON" ? "BULLISH" : (MACRO.regime === "RISK-OFF" ? "BEARISH" : "NEUTRAL");
+  const gaugePct = Math.max(2, Math.min(98, (MACRO.global_risk_score + 100) / 2));
+  document.getElementById("macroRegimeCard").innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+      <div>
+        <div class="card-sub">Global Cross-Asset Risk Regime (Gold &middot; DXY &middot; US 10Y &middot; VIX &middot; Oil &middot; FX &middot; Indices)</div>
+        <div style="font-size:24px;font-weight:800;margin-top:2px;">${MACRO.global_risk_score >= 0 ? '+' : ''}${MACRO.global_risk_score.toFixed(1)} <span style="font-size:13px;font-weight:500;color:var(--muted);">/ 100</span></div>
+        <div style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;">${esc(MACRO.regime_summary)}</div>
+      </div>
+      <span class="badge ${rCls}" style="font-size:13px;padding:7px 14px;">${MACRO.regime}</span>
+    </div>
+    <div style="position:relative;height:11px;border-radius:99px;background:linear-gradient(90deg, rgba(239,68,68,0.4) 0%, rgba(245,158,11,0.3) 50%, rgba(16,185,129,0.4) 100%);">
+      <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted);"></div>
+      <div style="position:absolute;left:calc(${gaugePct}% - 7px);top:-2px;width:15px;height:15px;border-radius:50%;background:var(--primary);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.25);"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:5px;">
+      <span>Risk-Off (-100: Gold/USD/VIX spike)</span><span>Neutral (0)</span><span>Risk-On (+100: Equities rally)</span>
+    </div>`;
+
+  // Cross-asset cards
+  document.getElementById("crossAssetGrid").innerHTML = (MACRO.cross_assets || []).map(c => {
+    const col = c.risk_signal === "RISK-ON" ? "#10b981" : (c.risk_signal === "RISK-OFF" ? "#ef4444" : "#f59e0b");
+    const cls = c.risk_signal === "RISK-ON" ? "BULLISH" : (c.risk_signal === "RISK-OFF" ? "BEARISH" : "NEUTRAL");
+    return `<div class="kpi-card" style="display:flex;flex-direction:column;gap:8px;" data-macro-note="${esc(c.note)}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div><div class="kpi-lbl">${esc(c.name)}</div><div style="font-size:10px;color:var(--dim);font-family:ui-monospace,monospace;">${esc(c.symbol)}</div></div>
+        <span class="badge ${cls}" style="font-size:9.5px;">${c.risk_signal}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px;">
+        <div>
+          <div style="font-size:20px;font-weight:800;">${c.last_price.toLocaleString("en-US")}</div>
+          <div style="font-size:11.5px;font-weight:600;color:${c.change_10d_pct>=0?'var(--text-secondary)':'var(--muted)'};">
+            1D: <span class="${c.change_1d_pct>=0?'pos-txt':'neg-txt'}">${c.change_1d_pct>=0?'+':''}${c.change_1d_pct.toFixed(2)}%</span> &middot;
+            10D: <span class="${c.change_10d_pct>=0?'pos-txt':'neg-txt'}">${c.change_10d_pct>=0?'+':''}${c.change_10d_pct.toFixed(2)}%</span>
+          </div>
+        </div>
+        ${miniSpark(c.sparkline, col)}
+      </div>
+    </div>`;
+  }).join("");
+  document.querySelectorAll("#crossAssetGrid [data-macro-note]").forEach(el => {
+    el.addEventListener("mousemove", ev => showTip(ev, `<div class="tip-title">${el.querySelector('.kpi-lbl').textContent}</div><div style="color:var(--muted);margin-top:4px;line-height:1.45;">${esc(el.dataset.macroNote)}</div>`));
+    el.addEventListener("mouseleave", hideTip);
+  });
+
+  // Country exposure stacked bars
+  const visibleTickers = new Set(rows.map(r => r.ticker));
+  const geoRows = (MACRO.ticker_macro_risk || []).filter(g => visibleTickers.has(g.ticker));
+  document.getElementById("geoMatrixBody").innerHTML = geoRows.map(g => {
+    const cn = g.geo_exposure.china_hk || 0, us = g.geo_exposure.us || 0, kr = g.geo_exposure.korea || 0, rw = g.geo_exposure.row || 0;
+    const fCol = g.macro_fit_score >= 10 ? "BULLISH" : (g.macro_fit_score <= -10 ? "BEARISH" : "NEUTRAL");
+    return `<div style="display:grid;grid-template-columns:165px 1fr 120px 185px;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--border-soft);font-size:12px;">
+      <div><strong>${esc(g.ticker)}</strong> <span class="card-sub">${esc(g.exchange)}</span><div class="card-sub">${esc(g.asset_name)}</div></div>
+      <div>
+        <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--chip-bg);">
+          ${cn ? `<div style="width:${cn}%;background:#ef4444;" title="China/HK ${cn}%"></div>` : ''}
+          ${us ? `<div style="width:${us}%;background:#5750f1;" title="US ${us}%"></div>` : ''}
+          ${kr ? `<div style="width:${kr}%;background:#10b981;" title="Korea ${kr}%"></div>` : ''}
+          ${rw ? `<div style="width:${rw}%;background:#94a3b8;" title="Rest of World ${rw}%"></div>` : ''}
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-top:3px;">CN/HK ${cn}% &middot; US ${us}% &middot; KR ${kr}% &middot; Global ${rw}%</div>
+      </div>
+      <div style="text-align:right;"><span class="badge ${fCol}">Fit ${g.macro_fit_score>=0?'+':''}${g.macro_fit_score.toFixed(0)}</span><div class="card-sub">${g.event_count} events (${g.event_shock_score>=0?'+':''}${g.event_shock_score.toFixed(2)})</div></div>
+      <div style="text-align:right;font-size:11px;color:var(--text-secondary);font-weight:600;">${esc(g.key_risk_tag)}</div>
+    </div>`;
+  }).join("");
+
+  // Event filter pills
+  const catsPresent = ["ALL", ...new Set((MACRO.events || []).map(e => e.category))];
+  document.getElementById("eventFilterPills").innerHTML = catsPresent.map(c =>
+    `<span class="src-pill ${state.eventCat === c ? 'active' : ''}" data-ec="${c}">${EVENT_LABELS[c] || c}</span>`
+  ).join("");
+  document.querySelectorAll("#eventFilterPills .src-pill").forEach(p => p.addEventListener("click", () => {
+    state.eventCat = p.dataset.ec; renderMacroPage(rows);
+  }));
+
+  const evs = (MACRO.events || []).filter(e => state.eventCat === "ALL" || e.category === state.eventCat);
+  document.getElementById("macroEventsList").innerHTML = evs.length
+    ? evs.map(e => `<div class="driver-item ${e.direction}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <a href="${esc(e.url || '#')}" target="_blank" rel="noopener">${esc(e.title)}</a>
+          <span class="badge ${e.direction}" style="flex-shrink:0;">Sev ${e.severity}/5</span>
+        </div>
+        <div class="driver-meta">
+          <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <code>${esc(EVENT_LABELS[e.category] || e.category)}</code>
+            <code>${esc(e.ticker)}</code>
+            <span style="font-weight:700;color:${dirColor(e.direction)};">Impact ${e.impact_score>=0?'+':''}${e.impact_score.toFixed(2)}</span>
+          </span>
+          <span>${esc(e.source)} &middot; ${String(e.timestamp_utc).slice(5, 16).replace('T', ' ')}Z</span>
+        </div>
+      </div>`).join("")
+    : `<div class="card-sub" style="padding:24px;text-align:center;">No events match this filter.</div>`;
+}
+
 function renderAll() {
   renderControls();
   const rows = sortRows(computeFilteredRows());
@@ -1734,6 +1885,7 @@ function renderAll() {
   renderComparisons(rows);
   renderDeepDive(rows);
   renderValidation(rows);
+  renderMacroPage(rows);
 }
 
 function downloadCsv() {
@@ -1830,6 +1982,7 @@ def write_html_report(
     sync_meta: Optional[Dict[str, Any]] = None,
     per_ticker_metrics: Optional[Dict[str, List[ModelMetrics]]] = None,
     backtest: Optional[Any] = None,
+    macro_context: Optional[Any] = None,
 ) -> Path:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     details = ticker_details or {}
@@ -1857,6 +2010,7 @@ def write_html_report(
         details_json=json.dumps(details, ensure_ascii=False),
         metrics_json=json.dumps([m.model_dump(mode="json") for m in metrics], ensure_ascii=False),
         backtest_json=json.dumps(backtest.model_dump(mode="json") if backtest is not None else {}, ensure_ascii=False),
+        macro_json=json.dumps(macro_context.model_dump(mode="json") if macro_context is not None else {}, ensure_ascii=False),
         sync_json=json.dumps(meta, ensure_ascii=False),
         dates_json=json.dumps(all_dates, ensure_ascii=False),
     )

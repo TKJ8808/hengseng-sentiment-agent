@@ -42,6 +42,8 @@ class AssetConfig(BaseModel):
     cashtags: List[str] = Field(default_factory=list)
     keywords: List[str] = Field(default_factory=list)
     base_price_hint: float = 100.0
+    # Approximate public annual-report revenue exposure (%) for country/tariff risk context
+    geo_exposure: Dict[str, float] = Field(default_factory=dict)
 
 
 class ExchangeConfig(BaseModel):
