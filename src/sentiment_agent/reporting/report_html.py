@@ -660,6 +660,28 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
 
       <!-- PAGE 5: MODEL PERFORMANCE & VALIDATION -->
       <div class="page-view" id="page-validation">
+        <section style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;" id="btKpiRow"></section>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Cost-Aware Equity Curve (OOS)</h3>
+                <div class="card-sub">Net after HKEX 18 bps / KRX 22 bps fees vs. Gross &amp; Buy &amp; Hold</div>
+              </div>
+              <span id="btVerdictBadge"></span>
+            </div>
+            <div id="equityCurveChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Fee Sensitivity &amp; Bootstrap 95% CI</h3>
+                <div class="card-sub">Moving-block bootstrap overfitting check (1,000 resamples)</div>
+              </div>
+            </div>
+            <div id="feeSensitivityChart"></div>
+          </div>
+        </div>
         <div class="grid-2">
           <div class="card">
             <div class="card-head">
@@ -738,6 +760,7 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
 const SUMMARIES = {{ summaries_json }};
 const DETAILS = {{ details_json }};
 const GLOBAL_METRICS = {{ metrics_json }};
+const BACKTEST = {{ backtest_json }};
 const SYNC_META = {{ sync_json }};
 const ALL_DATES = {{ dates_json }};
 
@@ -1535,6 +1558,72 @@ function renderDeepDive(rows) {
 
 function renderValidation(rows) {
   const mut = cMuted(), txt = cText(), grd = cGrid(), pri = cPrimary();
+
+  // Cost-Aware Backtest KPI strip, Equity Curve & Fee Sensitivity / Bootstrap CI
+  if (BACKTEST && BACKTEST.n_bars > 0) {
+    const boot = BACKTEST.bootstrap || {};
+    const vCls = (boot.verdict || "").includes("SIGNIFICANT (p < 0.05)") ? "BULLISH" : ((boot.verdict || "").includes("MARGINAL") ? "NEUTRAL" : "BEARISH");
+    document.getElementById("btVerdictBadge").innerHTML = `<span class="badge ${vCls}">${esc(boot.verdict || "NOT SIGNIFICANT")}</span>`;
+    document.getElementById("btKpiRow").innerHTML = `
+      <div class="kpi-card"><div class="kpi-lbl">Net Return (After Fees)</div><div class="kpi-val" style="color:${BACKTEST.net_return_pct>=0?'var(--bull-text)':'var(--bear-text)'};">${BACKTEST.net_return_pct>=0?'+':''}${BACKTEST.net_return_pct.toFixed(2)}%</div><div class="kpi-sub">Gross ${BACKTEST.gross_return_pct>=0?'+':''}${BACKTEST.gross_return_pct.toFixed(2)}% &middot; B&amp;H ${BACKTEST.buy_hold_return_pct>=0?'+':''}${BACKTEST.buy_hold_return_pct.toFixed(2)}%</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">Fee Drag / Turnover</div><div class="kpi-val" style="color:var(--neu-text);">-${BACKTEST.total_fees_pct.toFixed(2)}%</div><div class="kpi-sub">${BACKTEST.trade_count} trades &middot; Win ${BACKTEST.win_rate_pct.toFixed(1)}%</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">Max Drawdown / Sharpe</div><div class="kpi-val" style="color:var(--bear-text);">${BACKTEST.max_drawdown_pct.toFixed(2)}%</div><div class="kpi-sub">Net Sharpe ${BACKTEST.sharpe_net.toFixed(2)} (Gross ${BACKTEST.sharpe_gross.toFixed(2)})</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">Bootstrap p-value (vs 50%)</div><div class="kpi-val" style="color:var(--primary);">p = ${(boot.p_value_dir_acc ?? 1).toFixed(3)}</div><div class="kpi-sub">95% CI: ${(boot.dir_acc_ci95_low ?? 50).toFixed(1)}%–${(boot.dir_acc_ci95_high ?? 50).toFixed(1)}%</div></div>
+    `;
+
+    // Equity Curve SVG
+    const ec = BACKTEST.equity_curve || [];
+    const ew = 520, eh = 225, epl = 48, epr = 18, ept = 22, epb = 32;
+    if (ec.length >= 2) {
+      const allE = ec.flatMap(d => [d.net, d.gross, d.bh]);
+      const mnE = Math.min(...allE) * 0.996, mxE = Math.max(...allE) * 1.004;
+      const sxE = i => epl + (i / (ec.length - 1)) * (ew - epl - epr);
+      const syE = v => ept + ((mxE - v) / Math.max(1e-6, mxE - mnE)) * (eh - ept - epb);
+      const dNet = smoothPath(ec.map((d, i) => [sxE(i), syE(d.net)]));
+      const dGrs = smoothPath(ec.map((d, i) => [sxE(i), syE(d.gross)]));
+      const dBh = smoothPath(ec.map((d, i) => [sxE(i), syE(d.bh)]));
+      document.getElementById("equityCurveChart").innerHTML = `<svg viewBox="0 0 ${ew} ${eh}" width="100%" style="display:block;">
+        <line x1="${epl}" y1="${syE(100)}" x2="${ew - epr}" y2="${syE(100)}" stroke="${mut}" stroke-dasharray="3 3" opacity="0.4"/>
+        <path d="${dBh}" fill="none" stroke="#94a3b8" stroke-width="1.5" opacity="0.8"/>
+        <path d="${dGrs}" fill="none" stroke="#10b981" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <path d="${dNet}" fill="none" stroke="${pri}" stroke-width="2.2"/>
+        <text x="${epl}" y="13" fill="${mut}" font-size="9.5"><tspan fill="${pri}" font-weight="700">&#8212; Net (fees)</tspan> &middot; <tspan fill="#10b981" font-weight="600">-- Gross</tspan> &middot; <tspan fill="#94a3b8">Buy &amp; Hold</tspan></text>
+        <text x="${epl - 6}" y="${syE(mxE) + 4}" fill="${mut}" font-size="9.5" text-anchor="end">${mxE.toFixed(1)}</text>
+        <text x="${epl - 6}" y="${syE(mnE) + 4}" fill="${mut}" font-size="9.5" text-anchor="end">${mnE.toFixed(1)}</text>
+        <text x="${epl}" y="${eh - 9}" fill="${mut}" font-size="9.5">${ec[0].t.slice(5,10)} UTC</text>
+        <text x="${ew - epr}" y="${eh - 9}" fill="${mut}" font-size="9.5" text-anchor="end">${ec[ec.length-1].t.slice(5,10)} UTC</text>
+      </svg>`;
+    }
+
+    // Fee Sensitivity Sweep SVG
+    const fs = BACKTEST.fee_sensitivity || [];
+    const fw = 520, fh = 225, fpl = 46, fpr = 18, fpt = 26, fpb = 40;
+    if (fs.length) {
+      const vals = fs.map(x => x.net_return_pct);
+      const loF = Math.min(0, ...vals) - 0.5, hiF = Math.max(0.5, ...vals) + 0.5;
+      const syF = v => fpt + ((hiF - v) / Math.max(1e-6, hiF - loF)) * (fh - fpt - fpb);
+      const y0 = syF(0);
+      const bwF = 44, stF = (fw - fpl - fpr) / fs.length;
+      document.getElementById("feeSensitivityChart").innerHTML = `<svg viewBox="0 0 ${fw} ${fh}" width="100%" style="display:block;">
+        <line x1="${fpl}" y1="${y0}" x2="${fw - fpr}" y2="${y0}" stroke="${mut}" stroke-width="1"/>
+        <text x="${fpl}" y="14" fill="${mut}" font-size="9.5">Net OOS return by round-trip fee (bps) &middot; Dir. Acc 95% CI: ${(boot.dir_acc_ci95_low??50).toFixed(1)}%–${(boot.dir_acc_ci95_high??50).toFixed(1)}%</text>
+        ${fs.map((x, i) => {
+          const cx = fpl + stF * i + stF / 2;
+          const yV = syF(x.net_return_pct);
+          const top = Math.min(y0, yV), hBar = Math.max(2, Math.abs(yV - y0));
+          const col = x.net_return_pct >= 0 ? "#10b981" : "#ef4444";
+          return `<rect x="${cx - bwF/2}" y="${top}" width="${bwF}" height="${hBar}" rx="5" fill="${col}" opacity="0.86"/>
+                  <text x="${cx}" y="${x.net_return_pct >= 0 ? top - 5 : top + hBar + 12}" fill="${txt}" font-size="9.5" font-weight="700" text-anchor="middle">${x.net_return_pct>=0?'+':''}${x.net_return_pct.toFixed(1)}%</text>
+                  <text x="${cx}" y="${fh - 10}" fill="${mut}" font-size="9.5" text-anchor="middle">${x.fee_bps} bps</text>`;
+        }).join("")}
+      </svg>`;
+    }
+  } else {
+    document.getElementById("btKpiRow").innerHTML = "";
+    document.getElementById("equityCurveChart").innerHTML = `<div class="card-sub" style="padding:32px;text-align:center;">No backtest data available.</div>`;
+    document.getElementById("feeSensitivityChart").innerHTML = "";
+  }
+
   const w = 520, h = 235, pl = 46, pr = 16, pt = 26, pb = 48;
   const maxA = Math.max(62, ...GLOBAL_METRICS.map(m => m.directional_accuracy_pct)) + 6;
   const barW = 68, step = (w - pl - pr) / Math.max(1, GLOBAL_METRICS.length);
@@ -1740,6 +1829,7 @@ def write_html_report(
     ticker_details: Optional[Dict[str, Dict[str, Any]]] = None,
     sync_meta: Optional[Dict[str, Any]] = None,
     per_ticker_metrics: Optional[Dict[str, List[ModelMetrics]]] = None,
+    backtest: Optional[Any] = None,
 ) -> Path:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     details = ticker_details or {}
@@ -1766,6 +1856,7 @@ def write_html_report(
         summaries_json=json.dumps([s.model_dump(mode="json") for s in summaries], ensure_ascii=False),
         details_json=json.dumps(details, ensure_ascii=False),
         metrics_json=json.dumps([m.model_dump(mode="json") for m in metrics], ensure_ascii=False),
+        backtest_json=json.dumps(backtest.model_dump(mode="json") if backtest is not None else {}, ensure_ascii=False),
         sync_json=json.dumps(meta, ensure_ascii=False),
         dates_json=json.dumps(all_dates, ensure_ascii=False),
     )

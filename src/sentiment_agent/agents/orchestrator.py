@@ -21,6 +21,7 @@ from sentiment_agent.ingestion.krx_sources import fetch_krx_social_posts
 from sentiment_agent.ingestion.market_data import fetch_price_bars
 from sentiment_agent.ingestion.news_exa import NewsIngestor
 from sentiment_agent.ingestion.sample_data import generate_synthetic_dataset
+from sentiment_agent.modeling.backtest import run_cost_aware_backtest
 from sentiment_agent.modeling.features import build_ticker_feature_frame
 from sentiment_agent.modeling.predictor import run_walk_forward_and_predict
 from sentiment_agent.models import (
@@ -163,6 +164,12 @@ def run_pipeline(
         interval=universe.project.bar_interval,
         n_splits=5,
         random_seed=universe.project.random_seed,
+    )
+    backtest = run_cost_aware_backtest(
+        oos_df=wf.oos_predictions_df,
+        pred_col="pred_sent_ensemble",
+        interval=universe.project.bar_interval,
+        seed=universe.project.random_seed,
     )
 
     # Assemble per-ticker summaries (last `lookback_days` window metrics for report)
@@ -452,6 +459,7 @@ def run_pipeline(
         "per_ticker_metrics": {k: [m.model_dump() for m in v] for k, v in wf.per_ticker_metrics.items()},
         "best_model": wf.best_model_name,
         "horizon_note": wf.horizon_note,
+        "cost_aware_backtest": backtest.model_dump(exclude={"equity_curve"}),
         "sync_meta": sync_meta,
     }
 
@@ -469,6 +477,7 @@ def run_pipeline(
         ticker_details=ticker_details,
         sync_meta=sync_meta,
         per_ticker_metrics=wf.per_ticker_metrics,
+        backtest=backtest,
     )
     export_paths = write_markdown_and_exports(
         output_dir=out_dir,

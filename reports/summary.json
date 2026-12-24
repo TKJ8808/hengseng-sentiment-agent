@@ -16,20 +16,18 @@
     "source_breakdown": {
       "aastocks": 10
     },
-    "weighted_sentiment": 0.12,
-    "raw_sentiment": 0.12,
+    "weighted_sentiment": 0.072,
+    "raw_sentiment": 0.072,
     "news_sentiment": 0.233,
-    "combined_sentiment": 0.151,
+    "combined_sentiment": 0.117,
     "sentiment_velocity": 0.0,
-    "retail_news_divergence": -0.113,
-    "buzz_zscore": -1.0,
+    "retail_news_divergence": -0.161,
+    "buzz_zscore": -1.21,
     "direction": "BULLISH",
-    "dominant_position": "SHORT",
-    "position_breakdown": {
-      "SHORT": 1
-    },
-    "bull_bear_ratio": 5.0,
-    "euphoria_panic_index": 50.0,
+    "dominant_position": "UNKNOWN",
+    "position_breakdown": {},
+    "bull_bear_ratio": 3.0,
+    "euphoria_panic_index": 46.3,
     "sr_levels": {
       "support_levels": [
         357.3,
@@ -45,9 +43,9 @@
       "s1": 345.6,
       "r2": 381.4,
       "s2": 332.2,
-      "crowd_target_low": null,
-      "crowd_target_high": null,
-      "crowd_target_median": null,
+      "crowd_target_low": 362.0,
+      "crowd_target_high": 477.0,
+      "crowd_target_median": 419.5,
       "atr_14": 3.47,
       "rsi_14": 61.19
     },
@@ -228,16 +226,16 @@
       "ticker": "0700.HK",
       "exchange": "HKEX",
       "current_price": 359.0,
-      "predicted_close_n1": 359.55,
-      "predicted_return_pct": 0.15,
-      "lower_90_pct_price": 347.6,
-      "upper_90_pct_price": 374.83,
+      "predicted_close_n1": 359.52,
+      "predicted_return_pct": 0.14,
+      "lower_90_pct_price": 347.57,
+      "upper_90_pct_price": 374.8,
       "predicted_direction": "NEUTRAL",
       "prediction_horizon_label": "2026-12-25 (Hong_Kong close)",
       "model_used": "Tech + Sentiment (Ensemble)",
-      "confidence_note": "OOS Dir Acc: 49.6% | IC: -0.021 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
+      "confidence_note": "OOS Dir Acc: 49.9% | IC: -0.025 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
       "top_feature_drivers": [
-        "atr_pct (+0.09% impact)",
+        "atr_pct (+0.08% impact)",
         "sent_news (+0.04% impact)",
         "exchange_is_krx (-0.04% impact)"
       ]
@@ -246,8 +244,7 @@
     "sample_bearish_post": "",
     "sample_news_headline": "Tencent Holdings (0700) Financials – Income Statement, Balance Sheet & Cash Flow - TipRanks.com",
     "top_catalysts": [
-      "ai_semis",
-      "flows_technicals"
+      "ai_semis"
     ],
     "data_mode": "live"
   },
@@ -268,20 +265,18 @@
     "source_breakdown": {
       "aastocks": 10
     },
-    "weighted_sentiment": 0.12,
-    "raw_sentiment": 0.12,
+    "weighted_sentiment": 0.072,
+    "raw_sentiment": 0.072,
     "news_sentiment": 0.053,
-    "combined_sentiment": 0.101,
+    "combined_sentiment": 0.066,
     "sentiment_velocity": 0.0,
-    "retail_news_divergence": 0.067,
-    "buzz_zscore": -1.0,
-    "direction": "BULLISH",
-    "dominant_position": "SHORT",
-    "position_breakdown": {
-      "SHORT": 1
-    },
-    "bull_bear_ratio": 5.0,
-    "euphoria_panic_index": 50.0,
+    "retail_news_divergence": 0.019,
+    "buzz_zscore": -1.21,
+    "direction": "NEUTRAL",
+    "dominant_position": "UNKNOWN",
+    "position_breakdown": {},
+    "bull_bear_ratio": 3.0,
+    "euphoria_panic_index": 46.3,
     "sr_levels": {
       "support_levels": [
         83.07,
@@ -430,14 +425,14 @@
       "ticker": "9988.HK",
       "exchange": "HKEX",
       "current_price": 83.75,
-      "predicted_close_n1": 83.69,
-      "predicted_return_pct": -0.07,
-      "lower_90_pct_price": 80.9,
-      "upper_90_pct_price": 87.26,
+      "predicted_close_n1": 83.73,
+      "predicted_return_pct": -0.02,
+      "lower_90_pct_price": 80.95,
+      "upper_90_pct_price": 87.3,
       "predicted_direction": "NEUTRAL",
       "prediction_horizon_label": "2026-12-25 (Hong_Kong close)",
       "model_used": "Tech + Sentiment (Ensemble)",
-      "confidence_note": "OOS Dir Acc: 49.6% | IC: -0.021 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
+      "confidence_note": "OOS Dir Acc: 49.9% | IC: -0.025 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
       "top_feature_drivers": [
         "atr_pct (+0.08% impact)",
         "vol_6 (-0.05% impact)",
@@ -448,8 +443,7 @@
     "sample_bearish_post": "",
     "sample_news_headline": "Alibaba Group Holding Ltd. (9988) Stock Forecast & Analyst Price Targets | TipRanks",
     "top_catalysts": [
-      "ai_semis",
-      "flows_technicals"
+      "ai_semis"
     ],
     "data_mode": "live"
   },
@@ -470,20 +464,18 @@
     "source_breakdown": {
       "aastocks": 10
     },
-    "weighted_sentiment": 0.12,
-    "raw_sentiment": 0.12,
+    "weighted_sentiment": 0.072,
+    "raw_sentiment": 0.072,
     "news_sentiment": 0.075,
-    "combined_sentiment": 0.107,
+    "combined_sentiment": 0.073,
     "sentiment_velocity": 0.0,
-    "retail_news_divergence": 0.044,
-    "buzz_zscore": -1.0,
-    "direction": "BULLISH",
-    "dominant_position": "SHORT",
-    "position_breakdown": {
-      "SHORT": 1
-    },
-    "bull_bear_ratio": 5.0,
-    "euphoria_panic_index": 50.0,
+    "retail_news_divergence": -0.004,
+    "buzz_zscore": -1.21,
+    "direction": "NEUTRAL",
+    "dominant_position": "UNKNOWN",
+    "position_breakdown": {},
+    "bull_bear_ratio": 3.0,
+    "euphoria_panic_index": 46.3,
     "sr_levels": {
       "support_levels": [
         67.81,
@@ -723,23 +715,22 @@
       "predicted_close_n1": 71.29,
       "predicted_return_pct": -0.09,
       "lower_90_pct_price": 68.91,
-      "upper_90_pct_price": 74.32,
+      "upper_90_pct_price": 74.33,
       "predicted_direction": "NEUTRAL",
       "prediction_horizon_label": "2026-12-25 (Hong_Kong close)",
       "model_used": "Tech + Sentiment (Ensemble)",
-      "confidence_note": "OOS Dir Acc: 49.6% | IC: -0.021 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
+      "confidence_note": "OOS Dir Acc: 49.9% | IC: -0.025 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
       "top_feature_drivers": [
         "atr_pct (+0.06% impact)",
         "vol_6 (-0.04% impact)",
-        "exchange_is_krx (-0.04% impact)"
+        "ret_lag6 (-0.04% impact)"
       ]
     },
     "sample_bullish_post": "<Research> Citi: China Healthcare 2027 Outlook Positive on Strong Fundamentals of Pillar Industries",
     "sample_bearish_post": "",
     "sample_news_headline": "Meituan (3690) Stock Forecast & Analyst Price Targets | TipRanks",
     "top_catalysts": [
-      "ai_semis",
-      "flows_technicals"
+      "ai_semis"
     ],
     "data_mode": "live"
   },
@@ -760,20 +751,18 @@
     "source_breakdown": {
       "aastocks": 10
     },
-    "weighted_sentiment": 0.12,
-    "raw_sentiment": 0.12,
+    "weighted_sentiment": 0.072,
+    "raw_sentiment": 0.072,
     "news_sentiment": 0.096,
-    "combined_sentiment": 0.113,
+    "combined_sentiment": 0.078,
     "sentiment_velocity": 0.0,
-    "retail_news_divergence": 0.024,
-    "buzz_zscore": -1.0,
-    "direction": "BULLISH",
-    "dominant_position": "SHORT",
-    "position_breakdown": {
-      "SHORT": 1
-    },
-    "bull_bear_ratio": 5.0,
-    "euphoria_panic_index": 50.0,
+    "retail_news_divergence": -0.024,
+    "buzz_zscore": -1.21,
+    "direction": "NEUTRAL",
+    "dominant_position": "UNKNOWN",
+    "position_breakdown": {},
+    "bull_bear_ratio": 3.0,
+    "euphoria_panic_index": 46.3,
     "sr_levels": {
       "support_levels": [
         24.36
@@ -787,9 +776,9 @@
       "s1": 24.65,
       "r2": 26.11,
       "s2": 24.03,
-      "crowd_target_low": 24.0,
-      "crowd_target_high": 24.0,
-      "crowd_target_median": 24.0,
+      "crowd_target_low": null,
+      "crowd_target_high": null,
+      "crowd_target_median": null,
       "atr_14": 0.27,
       "rsi_14": 64.67
     },
@@ -990,13 +979,13 @@
       "exchange": "HKEX",
       "current_price": 25.28,
       "predicted_close_n1": 25.33,
-      "predicted_return_pct": 0.18,
-      "lower_90_pct_price": 24.48,
+      "predicted_return_pct": 0.19,
+      "lower_90_pct_price": 24.49,
       "upper_90_pct_price": 26.4,
       "predicted_direction": "NEUTRAL",
       "prediction_horizon_label": "2026-12-25 (Hong_Kong close)",
       "model_used": "Tech + Sentiment (Ensemble)",
-      "confidence_note": "OOS Dir Acc: 49.6% | IC: -0.021 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
+      "confidence_note": "OOS Dir Acc: 49.9% | IC: -0.025 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
       "top_feature_drivers": [
         "ret_lag6 (-0.12% impact)",
         "ret_lag3 (+0.10% impact)",
@@ -1007,8 +996,7 @@
     "sample_bearish_post": "",
     "sample_news_headline": "Xiaomi (HKG:1810) Stock Price, Chart & News",
     "top_catalysts": [
-      "ai_semis",
-      "flows_technicals"
+      "ai_semis"
     ],
     "data_mode": "live"
   },
@@ -1022,27 +1010,26 @@
     "sector": "Banking / Financials",
     "current_price": 123.4,
     "change_10d_pct": 0.33,
-    "social_mentions": 10,
-    "unique_posts": 10,
+    "social_mentions": 43,
+    "unique_posts": 44,
     "spam_filtered_count": 0,
     "news_count": 8,
     "source_breakdown": {
+      "lihkg": 33,
       "aastocks": 10
     },
-    "weighted_sentiment": 0.12,
-    "raw_sentiment": 0.12,
+    "weighted_sentiment": 0.002,
+    "raw_sentiment": 0.009,
     "news_sentiment": 0.093,
-    "combined_sentiment": 0.112,
-    "sentiment_velocity": 0.0,
-    "retail_news_divergence": 0.026,
-    "buzz_zscore": -1.0,
-    "direction": "BULLISH",
-    "dominant_position": "SHORT",
-    "position_breakdown": {
-      "SHORT": 1
-    },
-    "bull_bear_ratio": 5.0,
-    "euphoria_panic_index": 50.0,
+    "combined_sentiment": 0.028,
+    "sentiment_velocity": 0.048,
+    "retail_news_divergence": -0.091,
+    "buzz_zscore": 0.4,
+    "direction": "NEUTRAL",
+    "dominant_position": "UNKNOWN",
+    "position_breakdown": {},
+    "bull_bear_ratio": 1.0,
+    "euphoria_panic_index": 52.5,
     "sr_levels": {
       "support_levels": [
         120.0,
@@ -1058,9 +1045,9 @@
       "s1": 121.33,
       "r2": 126.67,
       "s2": 119.27,
-      "crowd_target_low": 81.0,
-      "crowd_target_high": 103.0,
-      "crowd_target_median": 92.0,
+      "crowd_target_low": 87.6,
+      "crowd_target_high": 155.5,
+      "crowd_target_median": 103.0,
       "atr_14": 0.74,
       "rsi_14": 64.54
     },
@@ -1250,14 +1237,14 @@
       "ticker": "0005.HK",
       "exchange": "HKEX",
       "current_price": 123.4,
-      "predicted_close_n1": 123.38,
-      "predicted_return_pct": -0.02,
-      "lower_90_pct_price": 119.27,
-      "upper_90_pct_price": 128.63,
+      "predicted_close_n1": 123.31,
+      "predicted_return_pct": -0.08,
+      "lower_90_pct_price": 119.2,
+      "upper_90_pct_price": 128.56,
       "predicted_direction": "NEUTRAL",
       "prediction_horizon_label": "2026-12-25 (Hong_Kong close)",
       "model_used": "Tech + Sentiment (Ensemble)",
-      "confidence_note": "OOS Dir Acc: 49.6% | IC: -0.021 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
+      "confidence_note": "OOS Dir Acc: 49.9% | IC: -0.025 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
       "top_feature_drivers": [
         "atr_pct (+0.14% impact)",
         "vol_6 (-0.06% impact)",
@@ -1265,11 +1252,11 @@
       ]
     },
     "sample_bullish_post": "<Research> Citi: China Healthcare 2027 Outlook Positive on Strong Fundamentals of Pillar Industries",
-    "sample_bearish_post": "",
+    "sample_bearish_post": "大埔準備跌至5度",
     "sample_news_headline": "HSBC Holdings (0005) Stock Forecast & Analyst Price Targets | TipRanks",
     "top_catalysts": [
       "ai_semis",
-      "flows_technicals"
+      "earnings_guidance"
     ],
     "data_mode": "live"
   },
@@ -1283,28 +1270,28 @@
     "sector": "Semiconductors / Electronics",
     "current_price": 183700.0,
     "change_10d_pct": 5.27,
-    "social_mentions": 52,
-    "unique_posts": 52,
+    "social_mentions": 51,
+    "unique_posts": 51,
     "spam_filtered_count": 0,
     "news_count": 7,
     "source_breakdown": {
       "naver_finance": 50,
-      "daum_finance": 2
+      "daum_finance": 1
     },
-    "weighted_sentiment": 0.06,
-    "raw_sentiment": 0.047,
+    "weighted_sentiment": 0.017,
+    "raw_sentiment": 0.006,
     "news_sentiment": 0.248,
-    "combined_sentiment": 0.113,
-    "sentiment_velocity": -0.013,
-    "retail_news_divergence": -0.188,
-    "buzz_zscore": 0.98,
-    "direction": "BULLISH",
+    "combined_sentiment": 0.082,
+    "sentiment_velocity": -0.011,
+    "retail_news_divergence": -0.231,
+    "buzz_zscore": 0.73,
+    "direction": "NEUTRAL",
     "dominant_position": "SHORT",
     "position_breakdown": {
-      "SHORT": 4
+      "SHORT": 2
     },
-    "bull_bear_ratio": 1.55,
-    "euphoria_panic_index": 58.9,
+    "bull_bear_ratio": 0.82,
+    "euphoria_panic_index": 55.3,
     "sr_levels": {
       "support_levels": [
         178640.0,
@@ -1531,14 +1518,14 @@
       "ticker": "005930.KS",
       "exchange": "KRX",
       "current_price": 183700.0,
-      "predicted_close_n1": 183830.0,
-      "predicted_return_pct": 0.07,
-      "lower_90_pct_price": 177717.0,
-      "upper_90_pct_price": 191648.0,
+      "predicted_close_n1": 183780.0,
+      "predicted_return_pct": 0.04,
+      "lower_90_pct_price": 177663.0,
+      "upper_90_pct_price": 191598.0,
       "predicted_direction": "NEUTRAL",
       "prediction_horizon_label": "2026-12-25 (Seoul close)",
       "model_used": "Tech + Sentiment (Ensemble)",
-      "confidence_note": "OOS Dir Acc: 49.6% | IC: -0.021 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
+      "confidence_note": "OOS Dir Acc: 49.9% | IC: -0.025 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
       "top_feature_drivers": [
         "vol_6 (-0.05% impact)",
         "atr_pct (+0.05% impact)",
@@ -1566,28 +1553,28 @@
     "sector": "Semiconductors / HBM",
     "current_price": 1178000.0,
     "change_10d_pct": 2.57,
-    "social_mentions": 57,
-    "unique_posts": 57,
+    "social_mentions": 58,
+    "unique_posts": 58,
     "spam_filtered_count": 0,
     "news_count": 7,
     "source_breakdown": {
       "naver_finance": 50,
-      "daum_finance": 7
+      "daum_finance": 8
     },
-    "weighted_sentiment": 0.055,
-    "raw_sentiment": 0.049,
+    "weighted_sentiment": 0.032,
+    "raw_sentiment": 0.032,
     "news_sentiment": 0.378,
-    "combined_sentiment": 0.145,
-    "sentiment_velocity": -0.005,
-    "retail_news_divergence": -0.323,
-    "buzz_zscore": 1.21,
+    "combined_sentiment": 0.129,
+    "sentiment_velocity": 0.0,
+    "retail_news_divergence": -0.346,
+    "buzz_zscore": 1.07,
     "direction": "BULLISH",
     "dominant_position": "SHORT",
     "position_breakdown": {
-      "SHORT": 5
+      "SHORT": 4
     },
-    "bull_bear_ratio": 1.47,
-    "euphoria_panic_index": 60.0,
+    "bull_bear_ratio": 1.27,
+    "euphoria_panic_index": 58.0,
     "sr_levels": {
       "support_levels": [
         1170139.0,
@@ -1746,14 +1733,14 @@
       "ticker": "000660.KS",
       "exchange": "KRX",
       "current_price": 1178000.0,
-      "predicted_close_n1": 1178698.0,
-      "predicted_return_pct": 0.06,
-      "lower_90_pct_price": 1139498.0,
-      "upper_90_pct_price": 1228836.0,
+      "predicted_close_n1": 1178201.0,
+      "predicted_return_pct": 0.02,
+      "lower_90_pct_price": 1138976.0,
+      "upper_90_pct_price": 1228336.0,
       "predicted_direction": "NEUTRAL",
       "prediction_horizon_label": "2026-12-25 (Seoul close)",
       "model_used": "Tech + Sentiment (Ensemble)",
-      "confidence_note": "OOS Dir Acc: 49.6% | IC: -0.021 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
+      "confidence_note": "OOS Dir Acc: 49.9% | IC: -0.025 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
       "top_feature_drivers": [
         "vol_6 (-0.05% impact)",
         "exchange_is_krx (+0.04% impact)",
@@ -1766,8 +1753,8 @@
     "top_catalysts": [
       "ai_semis",
       "flows_technicals",
-      "buyback_dividend",
-      "earnings_guidance"
+      "margin_competition",
+      "buyback_dividend"
     ],
     "data_mode": "live"
   },
@@ -1781,28 +1768,26 @@
     "sector": "Internet / AI",
     "current_price": 158500.0,
     "change_10d_pct": 0.96,
-    "social_mentions": 50,
-    "unique_posts": 50,
+    "social_mentions": 51,
+    "unique_posts": 51,
     "spam_filtered_count": 0,
     "news_count": 6,
     "source_breakdown": {
-      "naver_finance": 49,
+      "naver_finance": 50,
       "daum_finance": 1
     },
-    "weighted_sentiment": -0.002,
-    "raw_sentiment": -0.002,
+    "weighted_sentiment": 0.004,
+    "raw_sentiment": 0.006,
     "news_sentiment": 0.043,
-    "combined_sentiment": 0.01,
-    "sentiment_velocity": 0.0,
-    "retail_news_divergence": -0.045,
-    "buzz_zscore": 0.88,
+    "combined_sentiment": 0.015,
+    "sentiment_velocity": 0.002,
+    "retail_news_divergence": -0.039,
+    "buzz_zscore": 0.73,
     "direction": "NEUTRAL",
-    "dominant_position": "LONG",
-    "position_breakdown": {
-      "LONG": 1
-    },
-    "bull_bear_ratio": 0.71,
-    "euphoria_panic_index": 55.2,
+    "dominant_position": "UNKNOWN",
+    "position_breakdown": {},
+    "bull_bear_ratio": 1.0,
+    "euphoria_panic_index": 54.6,
     "sr_levels": {
       "support_levels": [
         155040.0,
@@ -2031,18 +2016,18 @@
       "ticker": "035420.KS",
       "exchange": "KRX",
       "current_price": 158500.0,
-      "predicted_close_n1": 157915.0,
-      "predicted_return_pct": -0.37,
-      "lower_90_pct_price": 152641.0,
-      "upper_90_pct_price": 164661.0,
+      "predicted_close_n1": 158088.0,
+      "predicted_return_pct": -0.26,
+      "lower_90_pct_price": 152810.0,
+      "upper_90_pct_price": 164834.0,
       "predicted_direction": "BEARISH",
       "prediction_horizon_label": "2026-12-25 (Seoul close)",
       "model_used": "Tech + Sentiment (Ensemble)",
-      "confidence_note": "OOS Dir Acc: 49.6% | IC: -0.021 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
+      "confidence_note": "OOS Dir Acc: 49.9% | IC: -0.025 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
       "top_feature_drivers": [
-        "sent_velocity (-0.16% impact)",
-        "sent_social_ma3 (-0.11% impact)",
-        "atr_pct (+0.08% impact)"
+        "sent_social_ma3 (-0.14% impact)",
+        "atr_pct (+0.08% impact)",
+        "vol_6 (-0.06% impact)"
       ]
     },
     "sample_bullish_post": "엔터부터 게임까지 '연말 한파'…K콘텐츠株 반등 카드는? — 국내 증시가 반등세를 보이는 가운데, 엔터테인먼트와 게임, 미디어 등 K콘텐츠 관련주에는 연말 한파가 몰아치고 있다. 한한령(한류 제한령) 완화 기대감에 힘입어 상승했던 주가가 가시적인 성과에 대한 불확실성과 수급 공백 등으로 다시...",
@@ -2066,28 +2051,28 @@
     "sector": "Automotive / EV",
     "current_price": 326500.0,
     "change_10d_pct": 21.6,
-    "social_mentions": 52,
-    "unique_posts": 52,
+    "social_mentions": 56,
+    "unique_posts": 56,
     "spam_filtered_count": 0,
     "news_count": 6,
     "source_breakdown": {
       "naver_finance": 50,
-      "daum_finance": 2
+      "daum_finance": 6
     },
-    "weighted_sentiment": 0.213,
-    "raw_sentiment": 0.213,
+    "weighted_sentiment": 0.2,
+    "raw_sentiment": 0.197,
     "news_sentiment": 0.0,
-    "combined_sentiment": 0.153,
-    "sentiment_velocity": 0.0,
-    "retail_news_divergence": 0.213,
-    "buzz_zscore": 0.98,
+    "combined_sentiment": 0.144,
+    "sentiment_velocity": -0.003,
+    "retail_news_divergence": 0.2,
+    "buzz_zscore": 0.97,
     "direction": "BULLISH",
     "dominant_position": "SHORT",
     "position_breakdown": {
       "SHORT": 8
     },
     "bull_bear_ratio": 9.4,
-    "euphoria_panic_index": 66.5,
+    "euphoria_panic_index": 65.8,
     "sr_levels": {
       "support_levels": [
         308556.0,
@@ -2287,18 +2272,18 @@
       "ticker": "005380.KS",
       "exchange": "KRX",
       "current_price": 326500.0,
-      "predicted_close_n1": 324569.0,
-      "predicted_return_pct": -0.59,
-      "lower_90_pct_price": 313704.0,
-      "upper_90_pct_price": 338465.0,
+      "predicted_close_n1": 324704.0,
+      "predicted_return_pct": -0.55,
+      "lower_90_pct_price": 313832.0,
+      "upper_90_pct_price": 338600.0,
       "predicted_direction": "BEARISH",
       "prediction_horizon_label": "2026-12-25 (Seoul close)",
       "model_used": "Tech + Sentiment (Ensemble)",
-      "confidence_note": "OOS Dir Acc: 49.6% | IC: -0.021 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
+      "confidence_note": "OOS Dir Acc: 49.9% | IC: -0.025 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
       "top_feature_drivers": [
-        "sent_social_w (+0.41% impact)",
-        "sent_social_ma3 (-0.35% impact)",
-        "sent_velocity (-0.33% impact)"
+        "sent_social_ma3 (-0.43% impact)",
+        "bull_bear_imbalance (+0.27% impact)",
+        "sent_social_w (+0.19% impact)"
       ]
     },
     "sample_bullish_post": "기관 1.3조 '사자'에 코스피 5260선…미래기금 기대감[장중시황] — 미국과 중국의 무역휴전 연장 소식에 상승 출발한 코스피가 외국인의 매도세에도 상승세를 유지하고 있다. 연말 결산배당을 노린 매수 수요에 미래대응기금의 증시 유입 기대까지 더해지면서 기관이 1조 원 넘게 순매수하고 있다. 24일...",
@@ -2322,28 +2307,28 @@
     "sector": "EV Batteries",
     "current_price": 338500.0,
     "change_10d_pct": -1.74,
-    "social_mentions": 51,
-    "unique_posts": 51,
+    "social_mentions": 55,
+    "unique_posts": 55,
     "spam_filtered_count": 0,
     "news_count": 7,
     "source_breakdown": {
       "naver_finance": 50,
-      "daum_finance": 1
+      "daum_finance": 5
     },
-    "weighted_sentiment": 0.266,
-    "raw_sentiment": 0.277,
+    "weighted_sentiment": 0.248,
+    "raw_sentiment": 0.257,
     "news_sentiment": 0.2,
-    "combined_sentiment": 0.248,
-    "sentiment_velocity": 0.011,
-    "retail_news_divergence": 0.066,
-    "buzz_zscore": 0.93,
+    "combined_sentiment": 0.234,
+    "sentiment_velocity": 0.01,
+    "retail_news_divergence": 0.048,
+    "buzz_zscore": 0.92,
     "direction": "BULLISH",
     "dominant_position": "SHORT",
     "position_breakdown": {
       "SHORT": 7
     },
     "bull_bear_ratio": 11.8,
-    "euphoria_panic_index": 68.9,
+    "euphoria_panic_index": 67.9,
     "sr_levels": {
       "support_levels": [
         330000.0,
@@ -2571,18 +2556,18 @@
       "ticker": "373220.KS",
       "exchange": "KRX",
       "current_price": 338500.0,
-      "predicted_close_n1": 338433.0,
-      "predicted_return_pct": -0.02,
-      "lower_90_pct_price": 327168.0,
-      "upper_90_pct_price": 352839.0,
-      "predicted_direction": "NEUTRAL",
+      "predicted_close_n1": 336780.0,
+      "predicted_return_pct": -0.51,
+      "lower_90_pct_price": 325509.0,
+      "upper_90_pct_price": 351186.0,
+      "predicted_direction": "BEARISH",
       "prediction_horizon_label": "2026-12-25 (Seoul close)",
       "model_used": "Tech + Sentiment (Ensemble)",
-      "confidence_note": "OOS Dir Acc: 49.6% | IC: -0.021 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
+      "confidence_note": "OOS Dir Acc: 49.9% | IC: -0.025 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
       "top_feature_drivers": [
-        "sent_social_w (+0.96% impact)",
-        "sent_social_ma3 (-0.69% impact)",
-        "sent_velocity (-0.33% impact)"
+        "sent_social_ma3 (-0.79% impact)",
+        "sent_social_w (+0.42% impact)",
+        "bull_bear_imbalance (+0.20% impact)"
       ]
     },
     "sample_bullish_post": "코스피, 외인 매도에도 1%대 상승…삼전·하이닉스 동반 강세 — 개인·기관 동반 순매수 코스닥도 0.30% 상승 코스피가 개인과 기관의 동반 매수세에 힘입어 장 초반 1% 넘게 상승하고 있다. 삼성전자와 SK하이닉스 등 반도체 대형주가 강세를 보이며 지수 상승을 견인하고 있다. 24일 한국거래소에...",

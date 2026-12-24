@@ -90,6 +90,39 @@ class SupportResistance(BaseModel):
     rsi_14: float = 50.0
 
 
+class BootstrapTestResult(BaseModel):
+    n_bootstrap: int = 1000
+    block_size: int = 6
+    obs_dir_acc_pct: float = 50.0
+    dir_acc_ci95_low: float = 50.0
+    dir_acc_ci95_high: float = 50.0
+    p_value_dir_acc: float = 1.0
+    mean_bar_ret_ci95_low_pct: float = 0.0
+    mean_bar_ret_ci95_high_pct: float = 0.0
+    p_value_return: float = 1.0
+    verdict: str = "NOT SIGNIFICANT"
+
+
+class BacktestSummary(BaseModel):
+    model_name: str = "Tech + Sentiment (Ensemble)"
+    signal_threshold_bps: float = 5.0
+    hkex_fee_bps: float = 18.0
+    krx_fee_bps: float = 22.0
+    n_bars: int = 0
+    trade_count: int = 0
+    win_rate_pct: float = 0.0
+    gross_return_pct: float = 0.0
+    net_return_pct: float = 0.0
+    buy_hold_return_pct: float = 0.0
+    total_fees_pct: float = 0.0
+    sharpe_gross: float = 0.0
+    sharpe_net: float = 0.0
+    max_drawdown_pct: float = 0.0
+    equity_curve: List[Dict[str, float | str]] = Field(default_factory=list)
+    fee_sensitivity: List[Dict[str, float | int]] = Field(default_factory=list)
+    bootstrap: Optional[BootstrapTestResult] = None
+
+
 class ModelMetrics(BaseModel):
     model_name: str
     n_oos_samples: int
