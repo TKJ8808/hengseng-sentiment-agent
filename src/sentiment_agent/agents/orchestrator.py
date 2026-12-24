@@ -35,6 +35,7 @@ from sentiment_agent.modeling.features import build_ticker_feature_frame
 from sentiment_agent.modeling.institutional_audit import run_institutional_audit
 from sentiment_agent.modeling.predictor import run_walk_forward_and_predict
 from sentiment_agent.modeling.quant_lab import build_quant_lab
+from sentiment_agent.modeling.strict_ablation import dedup_news_items, run_strict_ablation
 from sentiment_agent.models import (
     DirectionLabel,
     NewsItem,
@@ -148,8 +149,10 @@ def run_pipeline(
         dup_counts[asset.ticker] = n_dup
         spam_counts[asset.ticker] = n_spam
 
+        deduped_news, _n_news_dup = dedup_news_items(news_by_ticker.get(asset.ticker, []))
+        news_by_ticker[asset.ticker] = deduped_news
         s_exts = extractor.extract_social_batch(valid_posts, ref_price=ref_price, local_code=asset.local_code)
-        n_exts = extractor.extract_news_batch(news_by_ticker.get(asset.ticker, []), ref_price=ref_price, local_code=asset.local_code)
+        n_exts = extractor.extract_news_batch(deduped_news, ref_price=ref_price, local_code=asset.local_code)
         s_ext_by_id = {e.item_id: e for e in s_exts}
         social_ext_map[asset.ticker] = s_ext_by_id
         news_ext_map[asset.ticker] = n_exts
@@ -351,6 +354,11 @@ def run_pipeline(
         panel_df=panel_df,
         oos_df=wf.oos_predictions_df,
         n_trials=6,
+    )
+    strict_ablation = run_strict_ablation(
+        oos_df=wf.oos_predictions_df,
+        panel_df=panel_df,
+        seed=universe.project.random_seed,
     )
     entropy_by_ticker: Dict[str, Dict[str, Any]] = {}
     debate_by_ticker: Dict[str, Dict[str, Any]] = {}
@@ -593,6 +601,7 @@ def run_pipeline(
         },
         "smart_money_live_count": sum(1 for x in smart_money if x.status == "live"),
         "institutional_audit": inst_audit.model_dump(mode="json"),
+        "strict_ablation": strict_ablation.model_dump(mode="json"),
         "provenance": {
             "author": __author__,
             "github": "TKJ8808",

@@ -33,6 +33,10 @@ Can engagement-weighted retail sentiment (LIHKG, AAStocks, Naver, Daum) fused wi
 - **CI & Hygiene:** GitHub Actions runs full `unittest` suite + automated secret-leak scan on every push.
 
 ## 5. Next 3 Experiments With 2–5 Years of Historical Data
-1. **Golden-Set NLP Benchmark:** Hand-label 150 Cantonese/Korean/English posts and benchmark `lexicon` vs. FinBERT / structured LLM extraction (F1, Cohen's `κ`, sarcasm handling).
-2. **Horizon Expansion:** Shift target from noisy `1h` to `1d` / `3d` / `5d` residual returns where HKEX/KRX fees become a fraction of target volatility.
-3. **Cross-Border Factor Neutrality:** Expand universe to 30+ names per exchange to test KRX foreign-flow divergence and HKEX Southbound Connect spreads at statistical power (`N_eff > 5,000`).
+1. **Golden-Set NLP Benchmark:** Hand-label 150 Cantonese/Korean/English posts and benchmark `lexicon` vs. FinBERT / structured LLM extraction (F1, Cohen's `κ`, sarcasm handling). *(Starter harness live in `data/eval/golden_sample.jsonl` & `nlp_eval.py`: `83.3%` acc, `Macro-F1 0.831`, `κ 0.749`.)*
+2. **Horizon & Target Shift (Volatility First):** Per Microsoft Research *"Investment Echo Chambers"*, forums track **volatility & volume** far more reliably than raw `1h` direction. `strict_ablation.py` now tests **Attention-only**, **Time-shuffled Sentiment Placebo**, **Clark-West (2007) nested MSPE test**, and **HAR Volatility (`|r_{n+1}|`)**.
+3. **Point-in-Time Regime Hygiene:**
+   - **Engagement Leakage:** Snapshot `likes`/`replies` at intervals + store both `published_at` and `first_seen_at` rather than using retroactively accumulated engagement.
+   - **News Hygiene:** `dedup_news_items()` removes syndicated duplicate headlines before causal bucketing.
+   - **KRX Extended-Hours Regime Shift (Sep 14, 2026):** KRX added an after-market until `20:00 KST` (and Nextrade pre-market from `08:00 KST`); pre- and post-Sep 2026 close definitions must be tagged as distinct regimes.
+   - **LLM Memorization Check:** Always test LLM backtests by masking text and querying `(company, date)` alone to detect pre-training look-ahead leakage.

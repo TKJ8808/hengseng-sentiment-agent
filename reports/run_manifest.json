@@ -845,5 +845,82 @@
     "author": "Tarun Kumar Jain",
     "github": "TKJ8808",
     "fingerprint": "sha256:75c830b2a4f3dc2bf6c323ea37bd202682dbaea5a49ee47f67d51e9ef620e6a0"
+  },
+  "strict_ablation": {
+    "direction_rows": [
+      {
+        "model": "Naive (Zero Return)",
+        "target": "return",
+        "rmse": 0.01078,
+        "ic": 0.0,
+        "hit_rate_pct": 50.0,
+        "n_oos": 960
+      },
+      {
+        "model": "Attention Only (Volume)",
+        "target": "return",
+        "rmse": 0.01064,
+        "ic": 0.0,
+        "hit_rate_pct": 47.1,
+        "n_oos": 480
+      },
+      {
+        "model": "Placebo (Shuffled Sent.)",
+        "target": "return",
+        "rmse": 0.01064,
+        "ic": 0.0,
+        "hit_rate_pct": 47.1,
+        "n_oos": 480
+      },
+      {
+        "model": "Technical Only (Ridge)",
+        "target": "return",
+        "rmse": 0.01078,
+        "ic": 0.0,
+        "hit_rate_pct": 50.0,
+        "n_oos": 960
+      },
+      {
+        "model": "Tech + Sentiment Ensemble",
+        "target": "return",
+        "rmse": 0.011,
+        "ic": -0.0536,
+        "hit_rate_pct": 46.2,
+        "n_oos": 960
+      }
+    ],
+    "placebo_ic": 0.0,
+    "real_sent_ic": 0.0,
+    "real_beats_placebo": false,
+    "clark_west_sent_vs_tech": {
+      "restricted_model": "Technical Only",
+      "unrestricted_model": "Tech + Sentiment",
+      "cw_stat": -1.519,
+      "p_value_one_sided": 0.9356,
+      "significant_p05": false,
+      "interpretation": "No statistically significant nested gain (CW=-1.52, p=0.936); retain simpler baseline."
+    },
+    "volatility_rows": [
+      {
+        "model": "HAR Baseline (RV1/6/24)",
+        "target": "volatility",
+        "rmse": 0.00751,
+        "ic": 0.1426,
+        "hit_rate_pct": 0.0,
+        "n_oos": 243
+      },
+      {
+        "model": "HAR + Attention & Sent.",
+        "target": "volatility",
+        "rmse": 0.00751,
+        "ic": 0.1426,
+        "hit_rate_pct": 0.0,
+        "n_oos": 243
+      }
+    ],
+    "attention_helps_vol": false,
+    "news_raw_count": 61,
+    "news_dedup_count": 59,
+    "news_removed_dups": 2
   }
 }
