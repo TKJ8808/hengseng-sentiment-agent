@@ -1,6 +1,6 @@
 # HengSeng & KRX Sentiment Price Prediction — Executive Report
 
-- **Generated (UTC):** 2026-12-24 12:45:51 UTC
+- **Generated (UTC):** 2026-12-24 13:04:33 UTC
 - **Mode:** LIVE (Apify + Exa/Tavily)
 - **Assets:** 10 (5 HKEX Hang Seng + 5 KRX KOSPI)
 - **Interactive Visual Report:** `reports/report.html`
@@ -21,11 +21,11 @@
 
 | Rank | Ticker | Name | Price | Mentions | Sentiment | News | Dir | Position | Support / Resistance | n+1 Forecast | 90% Interval |
 |---:|---|---|---:|---:|---:|---:|---|---|---|---|---|
-| 1 | `373220.KS` | LG Energy Solution | ₩338,500 | 51 | +0.25 | +0.20 | **BULLISH** | SHORT | ₩330,000 / ₩344,167 | ₩338,522 (+0.01%) | ₩327,258 – ₩352,929 |
-| 2 | `000660.KS` | SK hynix | ₩1,178,000 | 56 | +0.16 | +0.38 | **BULLISH** | SHORT | ₩1,170,139 / ₩1,216,333 | ₩1,178,009 (+0.00%) | ₩1,138,809 – ₩1,228,146 |
-| 3 | `005380.KS` | Hyundai Motor | ₩326,500 | 51 | +0.16 | +0.00 | **BULLISH** | SHORT | ₩308,556 / ₩327,250 | ₩324,155 (-0.72%) | ₩313,290 – ₩338,051 |
-| 4 | `005930.KS` | Samsung Electronics | ₩183,700 | 52 | +0.11 | +0.25 | **BULLISH** | SHORT | ₩178,640 / ₩187,580 | ₩183,751 (+0.03%) | ₩177,639 – ₩191,570 |
-| 5 | `035420.KS` | NAVER Corp | ₩158,500 | 50 | +0.01 | +0.04 | **NEUTRAL** | UNKNOWN | ₩155,040 / ₩158,700 | ₩157,548 (-0.60%) | ₩152,274 – ₩164,294 |
+| 1 | `373220.KS` | LG Energy Solution | ₩338,500 | 51 | +0.25 | +0.20 | **BULLISH** | SHORT | ₩330,000 / ₩344,167 | ₩338,520 (+0.01%) | ₩327,256 – ₩352,927 |
+| 2 | `005380.KS` | Hyundai Motor | ₩326,500 | 52 | +0.17 | +0.00 | **BULLISH** | SHORT | ₩308,556 / ₩327,250 | ₩324,157 (-0.72%) | ₩313,292 – ₩338,053 |
+| 3 | `000660.KS` | SK hynix | ₩1,178,000 | 57 | +0.16 | +0.38 | **BULLISH** | SHORT | ₩1,170,139 / ₩1,216,333 | ₩1,178,009 (+0.00%) | ₩1,138,809 – ₩1,228,146 |
+| 4 | `005930.KS` | Samsung Electronics | ₩183,700 | 52 | +0.11 | +0.25 | **BULLISH** | SHORT | ₩178,640 / ₩187,580 | ₩183,752 (+0.03%) | ₩177,639 – ₩191,570 |
+| 5 | `035420.KS` | NAVER Corp | ₩158,500 | 51 | +0.01 | +0.04 | **NEUTRAL** | UNKNOWN | ₩155,040 / ₩158,700 | ₩157,565 (-0.59%) | ₩152,291 – ₩164,311 |
 
 ## Walk-Forward Out-of-Sample Validation & Ablation
 

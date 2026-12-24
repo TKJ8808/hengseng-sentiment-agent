@@ -504,6 +504,7 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
                 <button class="active" data-mode="line">Line</button>
                 <button data-mode="candle">Candles</button>
                 <button data-mode="sent">Sent Bars</button>
+                <button data-mode="smc">SMC</button>
               </div>
             </div>
             <div id="overlayChart"></div>
@@ -606,6 +607,16 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
       <!-- PAGE 4: SINGLE-TICKER DEEP DIVE -->
       <div class="page-view" id="page-deepdive">
         <div class="dd-bar" id="ddHeroBar"></div>
+        <div class="card" id="smcCard">
+          <div class="card-head" style="margin-bottom:10px;">
+            <div>
+              <h3 class="card-title" id="smcTitle">Smart Money Structure (SMC)</h3>
+              <div class="card-sub">Institutional Order Blocks, Fair Value Gaps, BOS/CHoCH &amp; liquidity pools</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;" id="smcBadges"></div>
+          </div>
+          <div id="smcBody"></div>
+        </div>
         <div class="grid-2">
           <div class="card">
             <div class="card-head">
@@ -997,9 +1008,32 @@ function renderHeroAndWatchlist(rows) {
     const pri = cPrimary(), grd = cGrid(), mut = cMuted();
 
     let layer = "";
-    if (state.priceMode === "candle") {
+    const smcData = row.smc || null;
+    if (state.priceMode === "candle" || state.priceMode === "smc") {
+      // Draw SMC institutional zones behind candlesticks when SMC mode is active
+      if (state.priceMode === "smc" && smcData) {
+        (smcData.order_blocks || []).filter(z => !z.mitigated).slice(0, 4).forEach(z => {
+          const yTop = yOf(Math.min(mx, z.high)), yBot = yOf(Math.max(mn, z.low));
+          const zh = Math.max(4, yBot - yTop);
+          const col = z.direction === "BULLISH" ? "#10b981" : "#ef4444";
+          layer += `<rect x="${pl}" y="${yTop.toFixed(1)}" width="${plotW.toFixed(1)}" height="${zh.toFixed(1)}" fill="${col}" fill-opacity="0.14" stroke="${col}" stroke-opacity="0.45" stroke-width="0.9"/>
+                    <text x="${pl + 5}" y="${(yTop + 10).toFixed(1)}" fill="${col}" font-size="8.5" font-weight="700">${z.direction === 'BULLISH' ? 'BULL OB' : 'BEAR OB'} (${z.strength.toFixed(0)})</text>`;
+        });
+        (smcData.fair_value_gaps || []).filter(z => !z.mitigated).slice(0, 3).forEach(z => {
+          const yTop = yOf(Math.min(mx, z.high)), yBot = yOf(Math.max(mn, z.low));
+          const zh = Math.max(3, yBot - yTop);
+          const col = z.direction === "BULLISH" ? "#5750f1" : "#f59e0b";
+          layer += `<rect x="${pl + plotW * 0.25}" y="${yTop.toFixed(1)}" width="${(plotW * 0.75).toFixed(1)}" height="${zh.toFixed(1)}" fill="${col}" fill-opacity="0.10" stroke="${col}" stroke-dasharray="3 2" stroke-opacity="0.55" stroke-width="0.9"/>
+                    <text x="${(pl + plotW - 4).toFixed(1)}" y="${(yTop + 9).toFixed(1)}" fill="${col}" font-size="8" font-weight="700" text-anchor="end">FVG</text>`;
+        });
+        if (smcData.equilibrium && smcData.equilibrium >= mn && smcData.equilibrium <= mx) {
+          const yEq = yOf(smcData.equilibrium);
+          layer += `<line x1="${pl}" y1="${yEq.toFixed(1)}" x2="${w - pr}" y2="${yEq.toFixed(1)}" stroke="${mut}" stroke-dasharray="2 3" stroke-width="1" opacity="0.7"/>
+                    <text x="${w - pr + 5}" y="${(yEq + 3).toFixed(1)}" fill="${mut}" font-size="9" font-weight="600">EQ</text>`;
+        }
+      }
       const cw = Math.max(3, Math.min(8, plotW / ohlc.length * 0.6));
-      layer = ohlc.map((b, i) => {
+      layer += ohlc.map((b, i) => {
         const x = xOf(i), col = b.c >= b.o ? "#10b981" : "#ef4444";
         const yT = yOf(Math.max(b.o, b.c)), yB = yOf(Math.min(b.o, b.c));
         return `<line x1="${x}" y1="${yOf(b.h)}" x2="${x}" y2="${yOf(b.l)}" stroke="${col}" stroke-width="1.3"/>
@@ -1266,6 +1300,65 @@ function renderDeepDive(rows) {
       <div class="dd-m">Sentiment<strong><span class="badge ${row.f_dir}">${row.f_combined>=0?'+':''}${row.f_combined.toFixed(2)} ${row.f_dir}</span></strong></div>
       <div class="dd-m">Position<strong><span class="badge ${row.dominant_position}">${row.dominant_position}</span></strong></div>
     </div>`;
+
+  // Smart Money Concepts (SMC) Deep-Dive Card
+  const smc = row.smc || null;
+  document.getElementById("smcTitle").textContent = `${row.ticker} — Smart Money Structure (SMC)`;
+  if (!smc) {
+    document.getElementById("smcBadges").innerHTML = "";
+    document.getElementById("smcBody").innerHTML = `<div class="card-sub">Insufficient OHLCV bars for SMC structure.</div>`;
+  } else {
+    const zCol = smc.price_zone === "DISCOUNT" ? "BULLISH" : (smc.price_zone === "PREMIUM" ? "BEARISH" : "NEUTRAL");
+    const bCol = smc.structure_bias === "BULLISH" ? "BULLISH" : (smc.structure_bias === "BEARISH" ? "BEARISH" : "NEUTRAL");
+    document.getElementById("smcBadges").innerHTML = `<span class="badge ${bCol}">Bias: ${smc.structure_bias}</span><span class="badge ${zCol}">${smc.price_zone} (${smc.range_position_pct.toFixed(0)}%)</span>`;
+
+    const activeObs = (smc.order_blocks || []).filter(z => !z.mitigated).slice(0, 4);
+    const activeFvgs = (smc.fair_value_gaps || []).filter(z => !z.mitigated).slice(0, 4);
+    const evs = (smc.structure_events || []).slice(-4).reverse();
+
+    document.getElementById("smcBody").innerHTML = `
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px;">
+          <span>Discount (${fmtPx(smc.range_low, row.currency)})</span>
+          <span>Equilibrium (${fmtPx(smc.equilibrium, row.currency)})</span>
+          <span>Premium (${fmtPx(smc.range_high, row.currency)})</span>
+        </div>
+        <div style="position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg, rgba(16,185,129,0.35) 0%, rgba(245,158,11,0.28) 50%, rgba(239,68,68,0.35) 100%);">
+          <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted);"></div>
+          <div style="position:absolute;left:calc(${Math.max(2, Math.min(98, smc.range_position_pct))}% - 6px);top:-2px;width:14px;height:14px;border-radius:50%;background:var(--primary);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.25);"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;">
+        <div style="background:var(--hover-bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Active Order Blocks (${activeObs.length})</div>
+          ${activeObs.length ? activeObs.map(z => `<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0;border-bottom:1px solid var(--border-soft);">
+            <span class="badge ${z.direction}" style="padding:1px 6px;font-size:9.5px;">${z.direction==='BULLISH'?'BULL':'BEAR'}</span>
+            <strong>${fmtPx(z.low, row.currency)}–${fmtPx(z.high, row.currency)}</strong>
+            <span class="card-sub">${z.strength.toFixed(0)}</span>
+          </div>`).join("") : `<div class="card-sub">No active unmitigated OBs</div>`}
+        </div>
+        <div style="background:var(--hover-bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Fair Value Gaps (${activeFvgs.length})</div>
+          ${activeFvgs.length ? activeFvgs.map(z => `<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0;border-bottom:1px solid var(--border-soft);">
+            <span class="badge ${z.direction}" style="padding:1px 6px;font-size:9.5px;">${z.direction==='BULLISH'?'BULL':'BEAR'}</span>
+            <strong>${fmtPx(z.low, row.currency)}–${fmtPx(z.high, row.currency)}</strong>
+            <span class="card-sub">${z.fill_pct.toFixed(0)}%</span>
+          </div>`).join("") : `<div class="card-sub">No open FVGs</div>`}
+          <div style="margin-top:8px;font-size:11px;color:var(--muted);">
+            EQH: <strong style="color:var(--bear-text);">${(smc.eqh_liquidity||[]).map(x=>fmtPx(x,row.currency)).join(', ') || '—'}</strong><br/>
+            EQL: <strong style="color:var(--bull-text);">${(smc.eql_liquidity||[]).map(x=>fmtPx(x,row.currency)).join(', ') || '—'}</strong>
+          </div>
+        </div>
+        <div style="background:var(--hover-bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Recent BOS / CHoCH (${evs.length})</div>
+          ${evs.length ? evs.map(e => `<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;padding:3px 0;border-bottom:1px solid var(--border-soft);">
+            <span class="badge ${e.direction}" style="padding:1px 6px;font-size:9.5px;">${e.event_type}</span>
+            <strong>${fmtPx(e.price, row.currency)}</strong>
+            <span class="card-sub">${e.vol_confirmed ? 'VOL&#10003;' : e.volume_ratio.toFixed(1)+'x'}</span>
+          </div>`).join("") : `<div class="card-sub">No recent breaks</div>`}
+        </div>
+      </div>`;
+  }
 
   document.getElementById("ddDivTitle").textContent = `${row.ticker} — Source Divergence`;
   document.getElementById("ddDriverTitle").textContent = `${row.ticker} — Top Signal Drivers`;

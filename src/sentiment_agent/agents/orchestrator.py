@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from sentiment_agent.agents.extractor import SentimentExtractor
+from sentiment_agent.agents.smc import compute_smc_analysis
 from sentiment_agent.agents.technicals import compute_support_resistance
 from sentiment_agent.config import RuntimeSettings, UniverseConfig
 from sentiment_agent.ingestion.apify_client import ApifyRunner
@@ -237,6 +238,7 @@ def run_pipeline(
         chg_10d = ((cur_px / start_px) - 1.0) * 100.0 if start_px > 0 else 0.0
 
         sr = compute_support_resistance(bars, crowd_mentioned_prices=crowd_prices, currency=ex_cfg.currency)
+        smc = compute_smc_analysis(bars, currency=ex_cfg.currency)
         bull_posts.sort(reverse=True)
         bear_posts.sort(reverse=True)
         top_news = max(recent_news, key=lambda n: n.relevance_score).title if recent_news else ""
@@ -270,6 +272,7 @@ def run_pipeline(
                 bull_bear_ratio=bb_ratio,
                 euphoria_panic_index=euphoria,
                 sr_levels=sr,
+                smc=smc,
                 prediction=wf.ticker_predictions[asset.ticker],
                 sample_bullish_post=bull_posts[0][1][:220] if bull_posts else "",
                 sample_bearish_post=bear_posts[0][1][:220] if bear_posts else "",

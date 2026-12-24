@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-24T12:45:50.951755+00:00",
+  "generated_at_utc": "2026-12-24T13:04:32.852184+00:00",
   "mode": "live",
   "lookback_days": 10,
   "bar_interval": "1h",
@@ -74,7 +74,7 @@
     {
       "model_name": "Tech + Sentiment (Ridge)",
       "n_oos_samples": 960,
-      "mae": 2023.7955,
+      "mae": 2023.7968,
       "rmse": 6590.7335,
       "mape_pct": 0.6819,
       "directional_accuracy_pct": 48.82,
@@ -85,8 +85,8 @@
     {
       "model_name": "Tech + Sentiment (Ensemble)",
       "n_oos_samples": 960,
-      "mae": 2010.0664,
-      "rmse": 6540.442,
+      "mae": 2010.0668,
+      "rmse": 6540.4419,
       "mape_pct": 0.6799,
       "directional_accuracy_pct": 49.61,
       "spearman_ic": -0.0214,
@@ -261,11 +261,11 @@
       {
         "model_name": "Tech + Sentiment (Ensemble)",
         "n_oos_samples": 90,
-        "mae": 1076.083,
-        "rmse": 1532.8174,
+        "mae": 1076.0864,
+        "rmse": 1532.8157,
         "mape_pct": 0.6841,
         "directional_accuracy_pct": 40.7,
-        "spearman_ic": -0.1344,
+        "spearman_ic": -0.1338,
         "mean_abs_return_pct": 0.6629,
         "strategy_hit_return_pct": -0.208
       }
@@ -449,8 +449,8 @@
   "best_model": "Tech + Sentiment (Ensemble)",
   "horizon_note": "Walk-forward CV evaluates next 1h bar returns (strict UTC embargo) to avoid small-sample overfitting from 10 daily bars; daily n+1 prices use conservative damped projection with sqrt(time)-scaled conformal residual 90% intervals.",
   "sync_meta": {
-    "pipeline_run_utc": "2026-12-24T12:45:50.951755+00:00",
-    "apify_last_post_utc": "2026-12-24T12:45:00.717823+00:00",
+    "pipeline_run_utc": "2026-12-24T13:04:32.852184+00:00",
+    "apify_last_post_utc": "2026-12-24T13:03:49.356570+00:00",
     "news_last_item_utc": "2026-12-24T12:39:50.399890+00:00",
     "price_last_bar_utc": "2026-12-24T06:00:00+00:00",
     "available_sources": [

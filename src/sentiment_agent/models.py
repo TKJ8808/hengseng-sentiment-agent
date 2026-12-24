@@ -117,6 +117,42 @@ class TickerPrediction(BaseModel):
     top_feature_drivers: List[str] = Field(default_factory=list)
 
 
+class SMCZone(BaseModel):
+    zone_type: Literal["OB", "FVG"]
+    direction: Literal["BULLISH", "BEARISH"]
+    low: float
+    high: float
+    timestamp_utc: datetime
+    mitigated: bool = False
+    fill_pct: float = 0.0
+    strength: float = 0.0
+
+
+class StructureEvent(BaseModel):
+    event_type: Literal["BOS", "CHoCH"]
+    direction: Literal["BULLISH", "BEARISH"]
+    price: float
+    timestamp_utc: datetime
+    vol_confirmed: bool = False
+    volume_ratio: float = 1.0
+
+
+class SMCAnalysis(BaseModel):
+    structure_bias: Literal["BULLISH", "BEARISH", "RANGING"] = "RANGING"
+    range_low: float = 0.0
+    range_high: float = 0.0
+    equilibrium: float = 0.0
+    price_zone: Literal["PREMIUM", "EQUILIBRIUM", "DISCOUNT"] = "EQUILIBRIUM"
+    range_position_pct: float = 50.0
+    order_blocks: List[SMCZone] = Field(default_factory=list)
+    fair_value_gaps: List[SMCZone] = Field(default_factory=list)
+    structure_events: List[StructureEvent] = Field(default_factory=list)
+    eqh_liquidity: List[float] = Field(default_factory=list)
+    eql_liquidity: List[float] = Field(default_factory=list)
+    nearest_bull_ob: Optional[SMCZone] = None
+    nearest_bear_ob: Optional[SMCZone] = None
+
+
 class TickerSummary(BaseModel):
     ticker: str
     local_code: str
@@ -145,6 +181,7 @@ class TickerSummary(BaseModel):
     bull_bear_ratio: float
     euphoria_panic_index: float  # 0 (extreme panic) .. 100 (extreme euphoria)
     sr_levels: SupportResistance
+    smc: Optional[SMCAnalysis] = None
     prediction: TickerPrediction
     sample_bullish_post: str = ""
     sample_bearish_post: str = ""

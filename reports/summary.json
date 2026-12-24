@@ -49,6 +49,179 @@
       "atr_14": 3.47,
       "rsi_14": 61.19
     },
+    "smc": {
+      "structure_bias": "BEARISH",
+      "range_low": 337.6,
+      "range_high": 368.0,
+      "equilibrium": 352.8,
+      "price_zone": "PREMIUM",
+      "range_position_pct": 70.4,
+      "order_blocks": [
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 339.6,
+          "high": 340.8,
+          "timestamp_utc": "2026-12-18T06:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 63.3
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 350.2,
+          "high": 352.6,
+          "timestamp_utc": "2026-12-10T06:30:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 18.9
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 347.6,
+          "high": 348.8,
+          "timestamp_utc": "2026-12-09T07:30:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 19.0
+        }
+      ],
+      "fair_value_gaps": [
+        {
+          "zone_type": "FVG",
+          "direction": "BEARISH",
+          "low": 359.2,
+          "high": 360.6,
+          "timestamp_utc": "2026-12-24T02:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 98.7
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 346.0,
+          "high": 350.2,
+          "timestamp_utc": "2026-12-23T01:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 88.7
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 340.8,
+          "high": 341.4,
+          "timestamp_utc": "2026-12-21T01:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 73.6
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 345.0,
+          "high": 359.6,
+          "timestamp_utc": "2026-12-23T02:30:00Z",
+          "mitigated": false,
+          "fill_pct": 26.0,
+          "strength": 70.4
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 341.0,
+          "high": 348.0,
+          "timestamp_utc": "2026-12-21T02:30:00Z",
+          "mitigated": false,
+          "fill_pct": 65.7,
+          "strength": 33.7
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 334.8,
+          "high": 339.0,
+          "timestamp_utc": "2026-12-07T02:30:00Z",
+          "mitigated": false,
+          "fill_pct": 42.9,
+          "strength": 18.9
+        }
+      ],
+      "structure_events": [
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 343.4,
+          "timestamp_utc": "2026-12-16T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.16
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 347.6,
+          "timestamp_utc": "2026-12-21T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 3.24
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 350.4,
+          "timestamp_utc": "2026-12-22T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.82
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 346.8,
+          "timestamp_utc": "2026-12-22T05:30:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.54
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 352.4,
+          "timestamp_utc": "2026-12-23T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 3.48
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 358.8,
+          "timestamp_utc": "2026-12-24T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.63
+        }
+      ],
+      "eqh_liquidity": [
+        352.02,
+        346.72,
+        343.5
+      ],
+      "eql_liquidity": [
+        338.6,
+        343.95,
+        349.33
+      ],
+      "nearest_bull_ob": {
+        "zone_type": "OB",
+        "direction": "BULLISH",
+        "low": 339.6,
+        "high": 340.8,
+        "timestamp_utc": "2026-12-18T06:30:00Z",
+        "mitigated": false,
+        "fill_pct": 0.0,
+        "strength": 63.3
+      },
+      "nearest_bear_ob": null
+    },
     "prediction": {
       "ticker": "0700.HK",
       "exchange": "HKEX",
@@ -124,6 +297,130 @@
       "crowd_target_median": 92.0,
       "atr_14": 0.86,
       "rsi_14": 53.38
+    },
+    "smc": {
+      "structure_bias": "BEARISH",
+      "range_low": 80.3,
+      "range_high": 86.5,
+      "equilibrium": 83.4,
+      "price_zone": "EQUILIBRIUM",
+      "range_position_pct": 55.6,
+      "order_blocks": [
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 81.85,
+          "high": 82.05,
+          "timestamp_utc": "2026-12-17T07:30:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 25.1
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 83.2,
+          "high": 83.95,
+          "timestamp_utc": "2026-12-07T04:30:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 11.6
+        }
+      ],
+      "fair_value_gaps": [
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 82.2,
+          "high": 82.7,
+          "timestamp_utc": "2026-12-23T01:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 88.7
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 81.6,
+          "high": 84.45,
+          "timestamp_utc": "2026-12-23T02:30:00Z",
+          "mitigated": false,
+          "fill_pct": 61.4,
+          "strength": 43.9
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 81.05,
+          "high": 81.5,
+          "timestamp_utc": "2026-12-21T01:30:00Z",
+          "mitigated": false,
+          "fill_pct": 66.7,
+          "strength": 32.7
+        }
+      ],
+      "structure_events": [
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 83.0,
+          "timestamp_utc": "2026-12-16T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 4.07
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 81.2,
+          "timestamp_utc": "2026-12-18T03:30:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.49
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 83.2,
+          "timestamp_utc": "2026-12-21T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.74
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 83.95,
+          "timestamp_utc": "2026-12-22T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.72
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 82.8,
+          "timestamp_utc": "2026-12-23T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.91
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 83.55,
+          "timestamp_utc": "2026-12-24T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.24
+        }
+      ],
+      "eqh_liquidity": [
+        87.27,
+        86.23,
+        84.3
+      ],
+      "eql_liquidity": [
+        80.43,
+        81.2,
+        83.07
+      ],
+      "nearest_bull_ob": null,
+      "nearest_bear_ob": null
     },
     "prediction": {
       "ticker": "9988.HK",
@@ -201,6 +498,218 @@
       "atr_14": 0.81,
       "rsi_14": 63.34
     },
+    "smc": {
+      "structure_bias": "BULLISH",
+      "range_low": 66.5,
+      "range_high": 73.4,
+      "equilibrium": 69.95,
+      "price_zone": "PREMIUM",
+      "range_position_pct": 70.3,
+      "order_blocks": [
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 68.25,
+          "high": 68.7,
+          "timestamp_utc": "2026-12-22T07:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 81.8
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 66.75,
+          "high": 67.05,
+          "timestamp_utc": "2026-12-18T06:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 66.6
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 70.95,
+          "high": 71.3,
+          "timestamp_utc": "2026-12-23T07:30:00Z",
+          "mitigated": false,
+          "fill_pct": 100.0,
+          "strength": 60.7
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 71.3,
+          "high": 71.7,
+          "timestamp_utc": "2026-12-14T07:30:00Z",
+          "mitigated": false,
+          "fill_pct": 100.0,
+          "strength": 43.0
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 64.2,
+          "high": 64.6,
+          "timestamp_utc": "2026-12-07T03:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 28.0
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 70.2,
+          "high": 70.45,
+          "timestamp_utc": "2026-12-15T07:30:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 19.1
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 67.7,
+          "high": 68.15,
+          "timestamp_utc": "2026-12-10T07:30:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 20.0
+        }
+      ],
+      "fair_value_gaps": [
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 68.85,
+          "high": 69.55,
+          "timestamp_utc": "2026-12-23T01:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 88.7
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 67.05,
+          "high": 67.4,
+          "timestamp_utc": "2026-12-21T01:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 73.6
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 68.7,
+          "high": 70.75,
+          "timestamp_utc": "2026-12-23T02:30:00Z",
+          "mitigated": false,
+          "fill_pct": 31.7,
+          "strength": 66.1
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 67.35,
+          "high": 68.9,
+          "timestamp_utc": "2026-12-21T02:30:00Z",
+          "mitigated": false,
+          "fill_pct": 54.8,
+          "strength": 40.5
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 64.8,
+          "high": 65.7,
+          "timestamp_utc": "2026-12-07T06:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 30.9
+        }
+      ],
+      "structure_events": [
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 72.15,
+          "timestamp_utc": "2026-12-14T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.76
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 71.25,
+          "timestamp_utc": "2026-12-15T01:30:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 1.05
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 69.7,
+          "timestamp_utc": "2026-12-16T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.98
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 67.85,
+          "timestamp_utc": "2026-12-18T02:30:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.84
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 68.85,
+          "timestamp_utc": "2026-12-21T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.03
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 70.2,
+          "timestamp_utc": "2026-12-23T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.88
+        }
+      ],
+      "eqh_liquidity": [
+        72.08,
+        68.97,
+        68.08
+      ],
+      "eql_liquidity": [
+        64.0,
+        65.75,
+        66.5
+      ],
+      "nearest_bull_ob": {
+        "zone_type": "OB",
+        "direction": "BULLISH",
+        "low": 70.95,
+        "high": 71.3,
+        "timestamp_utc": "2026-12-23T07:30:00Z",
+        "mitigated": false,
+        "fill_pct": 100.0,
+        "strength": 60.7
+      },
+      "nearest_bear_ob": {
+        "zone_type": "OB",
+        "direction": "BEARISH",
+        "low": 71.3,
+        "high": 71.7,
+        "timestamp_utc": "2026-12-14T07:30:00Z",
+        "mitigated": false,
+        "fill_pct": 100.0,
+        "strength": 43.0
+      }
+    },
     "prediction": {
       "ticker": "3690.HK",
       "exchange": "HKEX",
@@ -275,6 +784,198 @@
       "crowd_target_median": 24.0,
       "atr_14": 0.27,
       "rsi_14": 64.67
+    },
+    "smc": {
+      "structure_bias": "BULLISH",
+      "range_low": 23.96,
+      "range_high": 25.54,
+      "equilibrium": 24.75,
+      "price_zone": "PREMIUM",
+      "range_position_pct": 83.5,
+      "order_blocks": [
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 24.7,
+          "high": 24.8,
+          "timestamp_utc": "2026-12-23T07:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 84.9
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 24.46,
+          "high": 24.52,
+          "timestamp_utc": "2026-12-22T07:30:00Z",
+          "mitigated": false,
+          "fill_pct": 66.7,
+          "strength": 78.1
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 25.62,
+          "high": 25.7,
+          "timestamp_utc": "2026-12-01T07:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 26.3
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 23.86,
+          "high": 24.0,
+          "timestamp_utc": "2026-12-07T03:30:00Z",
+          "mitigated": false,
+          "fill_pct": 100.0,
+          "strength": 24.7
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 24.2,
+          "high": 24.3,
+          "timestamp_utc": "2026-12-07T07:30:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 15.8
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 24.18,
+          "high": 24.38,
+          "timestamp_utc": "2026-12-03T04:30:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 11.2
+        }
+      ],
+      "fair_value_gaps": [
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 24.9,
+          "high": 25.12,
+          "timestamp_utc": "2026-12-24T04:06:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 100.0
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 24.8,
+          "high": 24.9,
+          "timestamp_utc": "2026-12-24T02:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 98.7
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 24.12,
+          "high": 24.96,
+          "timestamp_utc": "2026-12-14T02:30:00Z",
+          "mitigated": false,
+          "fill_pct": 97.6,
+          "strength": 8.7
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BEARISH",
+          "low": 25.04,
+          "high": 25.62,
+          "timestamp_utc": "2026-12-02T02:30:00Z",
+          "mitigated": false,
+          "fill_pct": 86.2,
+          "strength": 6.2
+        }
+      ],
+      "structure_events": [
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 24.28,
+          "timestamp_utc": "2026-12-14T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.81
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 24.84,
+          "timestamp_utc": "2026-12-16T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.72
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 24.36,
+          "timestamp_utc": "2026-12-17T02:30:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.91
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 24.2,
+          "timestamp_utc": "2026-12-17T07:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.84
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 24.38,
+          "timestamp_utc": "2026-12-18T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.02
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 24.84,
+          "timestamp_utc": "2026-12-23T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 3.2
+        }
+      ],
+      "eqh_liquidity": [
+        25.74,
+        25.33,
+        25.01
+      ],
+      "eql_liquidity": [
+        23.74,
+        23.98,
+        24.18
+      ],
+      "nearest_bull_ob": {
+        "zone_type": "OB",
+        "direction": "BULLISH",
+        "low": 24.7,
+        "high": 24.8,
+        "timestamp_utc": "2026-12-23T07:30:00Z",
+        "mitigated": false,
+        "fill_pct": 0.0,
+        "strength": 84.9
+      },
+      "nearest_bear_ob": {
+        "zone_type": "OB",
+        "direction": "BEARISH",
+        "low": 25.62,
+        "high": 25.7,
+        "timestamp_utc": "2026-12-01T07:30:00Z",
+        "mitigated": false,
+        "fill_pct": 0.0,
+        "strength": 26.3
+      }
     },
     "prediction": {
       "ticker": "1810.HK",
@@ -353,6 +1054,188 @@
       "atr_14": 0.74,
       "rsi_14": 64.54
     },
+    "smc": {
+      "structure_bias": "BEARISH",
+      "range_low": 115.5,
+      "range_high": 124.6,
+      "equilibrium": 120.05,
+      "price_zone": "PREMIUM",
+      "range_position_pct": 86.8,
+      "order_blocks": [
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 120.9,
+          "high": 121.2,
+          "timestamp_utc": "2026-12-22T07:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 84.4
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 128.6,
+          "high": 129.0,
+          "timestamp_utc": "2026-12-08T07:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 35.7
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 122.0,
+          "high": 122.4,
+          "timestamp_utc": "2026-12-15T06:30:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 24.8
+        }
+      ],
+      "fair_value_gaps": [
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 121.2,
+          "high": 121.4,
+          "timestamp_utc": "2026-12-23T01:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 88.7
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 120.3,
+          "high": 120.8,
+          "timestamp_utc": "2026-12-22T05:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 85.2
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 119.1,
+          "high": 119.3,
+          "timestamp_utc": "2026-12-21T01:30:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 73.6
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 117.4,
+          "high": 118.7,
+          "timestamp_utc": "2026-12-18T02:30:00Z",
+          "mitigated": false,
+          "fill_pct": 7.7,
+          "strength": 63.6
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 117.4,
+          "high": 118.7,
+          "timestamp_utc": "2026-12-18T01:30:00Z",
+          "mitigated": false,
+          "fill_pct": 7.7,
+          "strength": 62.7
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 121.2,
+          "high": 123.8,
+          "timestamp_utc": "2026-12-23T02:30:00Z",
+          "mitigated": false,
+          "fill_pct": 50.0,
+          "strength": 52.4
+        }
+      ],
+      "structure_events": [
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 118.0,
+          "timestamp_utc": "2026-12-17T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 3.35
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 117.5,
+          "timestamp_utc": "2026-12-18T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.39
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 119.7,
+          "timestamp_utc": "2026-12-21T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.2
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 120.4,
+          "timestamp_utc": "2026-12-22T04:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.44
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 121.2,
+          "timestamp_utc": "2026-12-23T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.89
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 123.0,
+          "timestamp_utc": "2026-12-24T01:30:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.22
+        }
+      ],
+      "eqh_liquidity": [
+        128.53,
+        124.3,
+        120.65
+      ],
+      "eql_liquidity": [
+        118.6,
+        122.33,
+        127.4
+      ],
+      "nearest_bull_ob": {
+        "zone_type": "OB",
+        "direction": "BULLISH",
+        "low": 120.9,
+        "high": 121.2,
+        "timestamp_utc": "2026-12-22T07:30:00Z",
+        "mitigated": false,
+        "fill_pct": 0.0,
+        "strength": 84.4
+      },
+      "nearest_bear_ob": {
+        "zone_type": "OB",
+        "direction": "BEARISH",
+        "low": 128.6,
+        "high": 129.0,
+        "timestamp_utc": "2026-12-08T07:30:00Z",
+        "mitigated": false,
+        "fill_pct": 0.0,
+        "strength": 35.7
+      }
+    },
     "prediction": {
       "ticker": "0005.HK",
       "exchange": "HKEX",
@@ -404,14 +1287,14 @@
     "combined_sentiment": 0.113,
     "sentiment_velocity": -0.013,
     "retail_news_divergence": -0.188,
-    "buzz_zscore": 1.0,
+    "buzz_zscore": 0.97,
     "direction": "BULLISH",
     "dominant_position": "SHORT",
     "position_breakdown": {
       "SHORT": 4
     },
     "bull_bear_ratio": 1.55,
-    "euphoria_panic_index": 59.0,
+    "euphoria_panic_index": 58.8,
     "sr_levels": {
       "support_levels": [
         178640.0,
@@ -433,11 +1316,212 @@
       "atr_14": 2201.0,
       "rsi_14": 58.06
     },
+    "smc": {
+      "structure_bias": "BULLISH",
+      "range_low": 166700.0,
+      "range_high": 187200.0,
+      "equilibrium": 176950.0,
+      "price_zone": "PREMIUM",
+      "range_position_pct": 82.9,
+      "order_blocks": [
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 185000.0,
+          "high": 187200.0,
+          "timestamp_utc": "2026-12-21T05:00:00Z",
+          "mitigated": false,
+          "fill_pct": 31.8,
+          "strength": 67.7
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 178000.0,
+          "high": 179400.0,
+          "timestamp_utc": "2026-12-22T05:00:00Z",
+          "mitigated": false,
+          "fill_pct": 21.4,
+          "strength": 61.3
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 167600.0,
+          "high": 170800.0,
+          "timestamp_utc": "2026-12-16T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 49.9
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 176900.0,
+          "high": 177900.0,
+          "timestamp_utc": "2026-12-17T04:00:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 21.4
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 177400.0,
+          "high": 179200.0,
+          "timestamp_utc": "2026-11-27T04:00:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 10.5
+        }
+      ],
+      "fair_value_gaps": [
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 181000.0,
+          "high": 181700.0,
+          "timestamp_utc": "2026-12-24T00:00:00Z",
+          "mitigated": false,
+          "fill_pct": 14.3,
+          "strength": 81.3
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 175100.0,
+          "high": 176200.0,
+          "timestamp_utc": "2026-12-17T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 62.7
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 170800.0,
+          "high": 171800.0,
+          "timestamp_utc": "2026-12-16T03:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 59.5
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 174300.0,
+          "high": 177300.0,
+          "timestamp_utc": "2026-12-17T00:00:00Z",
+          "mitigated": false,
+          "fill_pct": 36.7,
+          "strength": 43.0
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 172400.0,
+          "high": 173000.0,
+          "timestamp_utc": "2026-12-16T04:00:00Z",
+          "mitigated": false,
+          "fill_pct": 50.0,
+          "strength": 35.1
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BEARISH",
+          "low": 196200.0,
+          "high": 197100.0,
+          "timestamp_utc": "2026-12-04T04:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 31.8
+        }
+      ],
+      "structure_events": [
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 181200.0,
+          "timestamp_utc": "2026-12-11T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.11
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 176200.0,
+          "timestamp_utc": "2026-12-14T05:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.35
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 176600.0,
+          "timestamp_utc": "2026-12-18T05:00:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.74
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 180900.0,
+          "timestamp_utc": "2026-12-21T02:00:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 1.09
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 179300.0,
+          "timestamp_utc": "2026-12-22T05:00:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.95
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 184400.0,
+          "timestamp_utc": "2026-12-24T05:00:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 1.06
+        }
+      ],
+      "eqh_liquidity": [
+        202250.0,
+        180733.0
+      ],
+      "eql_liquidity": [
+        176275.0,
+        179200.0,
+        181250.0
+      ],
+      "nearest_bull_ob": {
+        "zone_type": "OB",
+        "direction": "BULLISH",
+        "low": 178000.0,
+        "high": 179400.0,
+        "timestamp_utc": "2026-12-22T05:00:00Z",
+        "mitigated": false,
+        "fill_pct": 21.4,
+        "strength": 61.3
+      },
+      "nearest_bear_ob": {
+        "zone_type": "OB",
+        "direction": "BEARISH",
+        "low": 185000.0,
+        "high": 187200.0,
+        "timestamp_utc": "2026-12-21T05:00:00Z",
+        "mitigated": false,
+        "fill_pct": 31.8,
+        "strength": 67.7
+      }
+    },
     "prediction": {
       "ticker": "005930.KS",
       "exchange": "KRX",
       "current_price": 183700.0,
-      "predicted_close_n1": 183751.0,
+      "predicted_close_n1": 183752.0,
       "predicted_return_pct": 0.03,
       "lower_90_pct_price": 177639.0,
       "upper_90_pct_price": 191570.0,
@@ -472,28 +1556,28 @@
     "sector": "Semiconductors / HBM",
     "current_price": 1178000.0,
     "change_10d_pct": 2.57,
-    "social_mentions": 56,
-    "unique_posts": 56,
+    "social_mentions": 57,
+    "unique_posts": 57,
     "spam_filtered_count": 0,
     "news_count": 7,
     "source_breakdown": {
       "naver_finance": 50,
-      "daum_finance": 6
+      "daum_finance": 7
     },
-    "weighted_sentiment": 0.08,
-    "raw_sentiment": 0.077,
+    "weighted_sentiment": 0.074,
+    "raw_sentiment": 0.071,
     "news_sentiment": 0.378,
-    "combined_sentiment": 0.164,
+    "combined_sentiment": 0.159,
     "sentiment_velocity": -0.003,
-    "retail_news_divergence": -0.298,
-    "buzz_zscore": 1.19,
+    "retail_news_divergence": -0.304,
+    "buzz_zscore": 1.2,
     "direction": "BULLISH",
     "dominant_position": "SHORT",
     "position_breakdown": {
       "SHORT": 6
     },
-    "bull_bear_ratio": 1.93,
-    "euphoria_panic_index": 61.1,
+    "bull_bear_ratio": 1.8,
+    "euphoria_panic_index": 60.9,
     "sr_levels": {
       "support_levels": [
         1170139.0,
@@ -515,6 +1599,138 @@
       "crowd_target_median": null,
       "atr_14": 17451.0,
       "rsi_14": 44.0
+    },
+    "smc": {
+      "structure_bias": "BEARISH",
+      "range_low": 1101000.0,
+      "range_high": 1267000.0,
+      "equilibrium": 1184000.0,
+      "price_zone": "EQUILIBRIUM",
+      "range_position_pct": 46.4,
+      "order_blocks": [],
+      "fair_value_gaps": [
+        {
+          "zone_type": "FVG",
+          "direction": "BEARISH",
+          "low": 1210000.0,
+          "high": 1244000.0,
+          "timestamp_utc": "2026-12-22T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 14.7,
+          "strength": 69.9
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 1146500.0,
+          "high": 1170000.0,
+          "timestamp_utc": "2026-12-16T03:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 59.5
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BEARISH",
+          "low": 1345000.0,
+          "high": 1402000.0,
+          "timestamp_utc": "2026-12-04T03:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 31.3
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BEARISH",
+          "low": 1301000.0,
+          "high": 1327000.0,
+          "timestamp_utc": "2026-12-04T04:00:00Z",
+          "mitigated": false,
+          "fill_pct": 42.3,
+          "strength": 20.6
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BEARISH",
+          "low": 1198000.0,
+          "high": 1272000.0,
+          "timestamp_utc": "2026-12-11T00:00:00Z",
+          "mitigated": false,
+          "fill_pct": 93.2,
+          "strength": 10.0
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BEARISH",
+          "low": 1194000.0,
+          "high": 1268000.0,
+          "timestamp_utc": "2026-12-11T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 98.6,
+          "strength": 8.1
+        }
+      ],
+      "structure_events": [
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 1230000.0,
+          "timestamp_utc": "2026-12-11T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.79
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 1169000.0,
+          "timestamp_utc": "2026-12-15T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.78
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 1151000.0,
+          "timestamp_utc": "2026-12-16T02:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.22
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 1244000.0,
+          "timestamp_utc": "2026-12-18T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.03
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 1244000.0,
+          "timestamp_utc": "2026-12-21T04:00:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.78
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 1202000.0,
+          "timestamp_utc": "2026-12-22T01:00:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.98
+        }
+      ],
+      "eqh_liquidity": [
+        1330500.0,
+        1260800.0,
+        1244000.0
+      ],
+      "eql_liquidity": [
+        1171375.0,
+        1231000.0
+      ],
+      "nearest_bull_ob": null,
+      "nearest_bear_ob": null
     },
     "prediction": {
       "ticker": "000660.KS",
@@ -555,25 +1771,26 @@
     "sector": "Internet / AI",
     "current_price": 158500.0,
     "change_10d_pct": 0.96,
-    "social_mentions": 50,
-    "unique_posts": 50,
+    "social_mentions": 51,
+    "unique_posts": 51,
     "spam_filtered_count": 0,
     "news_count": 6,
     "source_breakdown": {
-      "naver_finance": 50
+      "naver_finance": 50,
+      "daum_finance": 1
     },
-    "weighted_sentiment": 0.003,
+    "weighted_sentiment": 0.004,
     "raw_sentiment": 0.006,
     "news_sentiment": 0.043,
-    "combined_sentiment": 0.014,
-    "sentiment_velocity": 0.003,
-    "retail_news_divergence": -0.04,
-    "buzz_zscore": 0.9,
+    "combined_sentiment": 0.015,
+    "sentiment_velocity": 0.002,
+    "retail_news_divergence": -0.039,
+    "buzz_zscore": 0.92,
     "direction": "NEUTRAL",
     "dominant_position": "UNKNOWN",
     "position_breakdown": {},
     "bull_bear_ratio": 1.0,
-    "euphoria_panic_index": 55.6,
+    "euphoria_panic_index": 55.7,
     "sr_levels": {
       "support_levels": [
         155040.0,
@@ -596,14 +1813,216 @@
       "atr_14": 1559.0,
       "rsi_14": 57.28
     },
+    "smc": {
+      "structure_bias": "BULLISH",
+      "range_low": 145800.0,
+      "range_high": 162000.0,
+      "equilibrium": 153900.0,
+      "price_zone": "PREMIUM",
+      "range_position_pct": 78.4,
+      "order_blocks": [
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 149700.0,
+          "high": 150800.0,
+          "timestamp_utc": "2026-12-18T05:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 68.0
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 165200.0,
+          "high": 166900.0,
+          "timestamp_utc": "2026-12-10T04:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 43.1
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 168700.0,
+          "high": 170300.0,
+          "timestamp_utc": "2026-12-03T05:00:00Z",
+          "mitigated": false,
+          "fill_pct": 6.2,
+          "strength": 31.9
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 152000.0,
+          "high": 154800.0,
+          "timestamp_utc": "2026-12-15T05:00:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 27.9
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 151600.0,
+          "high": 152800.0,
+          "timestamp_utc": "2026-12-15T04:00:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 23.8
+        }
+      ],
+      "fair_value_gaps": [
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 157000.0,
+          "high": 157500.0,
+          "timestamp_utc": "2026-12-24T00:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 92.3
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 151000.0,
+          "high": 152300.0,
+          "timestamp_utc": "2026-12-21T00:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 72.6
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 148800.0,
+          "high": 149400.0,
+          "timestamp_utc": "2026-12-18T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 67.9
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 147100.0,
+          "high": 149100.0,
+          "timestamp_utc": "2026-12-18T00:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 67.0
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 150800.0,
+          "high": 155800.0,
+          "timestamp_utc": "2026-12-21T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 20.0,
+          "strength": 61.3
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 157200.0,
+          "high": 159600.0,
+          "timestamp_utc": "2026-12-24T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 62.5,
+          "strength": 44.8
+        }
+      ],
+      "structure_events": [
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 165300.0,
+          "timestamp_utc": "2026-12-10T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.2
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 163100.0,
+          "timestamp_utc": "2026-12-11T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.19
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 159100.0,
+          "timestamp_utc": "2026-12-15T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.18
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 149700.0,
+          "timestamp_utc": "2026-12-18T00:00:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.81
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 151500.0,
+          "timestamp_utc": "2026-12-21T00:00:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.0
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 158700.0,
+          "timestamp_utc": "2026-12-24T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.91
+        }
+      ],
+      "eqh_liquidity": [
+        166775.0,
+        165300.0,
+        161100.0
+      ],
+      "eql_liquidity": [
+        145900.0,
+        154950.0,
+        158983.0
+      ],
+      "nearest_bull_ob": {
+        "zone_type": "OB",
+        "direction": "BULLISH",
+        "low": 149700.0,
+        "high": 150800.0,
+        "timestamp_utc": "2026-12-18T05:00:00Z",
+        "mitigated": false,
+        "fill_pct": 0.0,
+        "strength": 68.0
+      },
+      "nearest_bear_ob": {
+        "zone_type": "OB",
+        "direction": "BEARISH",
+        "low": 165200.0,
+        "high": 166900.0,
+        "timestamp_utc": "2026-12-10T04:00:00Z",
+        "mitigated": false,
+        "fill_pct": 0.0,
+        "strength": 43.1
+      }
+    },
     "prediction": {
       "ticker": "035420.KS",
       "exchange": "KRX",
       "current_price": 158500.0,
-      "predicted_close_n1": 157548.0,
-      "predicted_return_pct": -0.6,
-      "lower_90_pct_price": 152274.0,
-      "upper_90_pct_price": 164294.0,
+      "predicted_close_n1": 157565.0,
+      "predicted_return_pct": -0.59,
+      "lower_90_pct_price": 152291.0,
+      "upper_90_pct_price": 164311.0,
       "predicted_direction": "BEARISH",
       "prediction_horizon_label": "2026-12-25 (Seoul close)",
       "model_used": "Tech + Sentiment (Ensemble)",
@@ -635,28 +2054,28 @@
     "sector": "Automotive / EV",
     "current_price": 326500.0,
     "change_10d_pct": 21.6,
-    "social_mentions": 51,
-    "unique_posts": 51,
+    "social_mentions": 52,
+    "unique_posts": 52,
     "spam_filtered_count": 0,
     "news_count": 6,
     "source_breakdown": {
       "naver_finance": 50,
-      "daum_finance": 1
+      "daum_finance": 2
     },
-    "weighted_sentiment": 0.226,
-    "raw_sentiment": 0.222,
+    "weighted_sentiment": 0.23,
+    "raw_sentiment": 0.226,
     "news_sentiment": 0.0,
-    "combined_sentiment": 0.162,
-    "sentiment_velocity": -0.004,
-    "retail_news_divergence": 0.226,
-    "buzz_zscore": 0.95,
+    "combined_sentiment": 0.165,
+    "sentiment_velocity": -0.003,
+    "retail_news_divergence": 0.23,
+    "buzz_zscore": 0.97,
     "direction": "BULLISH",
     "dominant_position": "SHORT",
     "position_breakdown": {
       "SHORT": 8
     },
-    "bull_bear_ratio": 9.4,
-    "euphoria_panic_index": 67.0,
+    "bull_bear_ratio": 9.8,
+    "euphoria_panic_index": 67.3,
     "sr_levels": {
       "support_levels": [
         308556.0,
@@ -679,21 +2098,194 @@
       "atr_14": 6533.0,
       "rsi_14": 66.24
     },
+    "smc": {
+      "structure_bias": "BULLISH",
+      "range_low": 259000.0,
+      "range_high": 338000.0,
+      "equilibrium": 298500.0,
+      "price_zone": "PREMIUM",
+      "range_position_pct": 85.4,
+      "order_blocks": [
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 305500.0,
+          "high": 311500.0,
+          "timestamp_utc": "2026-12-21T04:00:00Z",
+          "mitigated": false,
+          "fill_pct": 75.0,
+          "strength": 78.6
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 273000.0,
+          "high": 276000.0,
+          "timestamp_utc": "2026-12-18T05:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 68.0
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 260000.0,
+          "high": 263000.0,
+          "timestamp_utc": "2026-12-17T04:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 59.5
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 316000.0,
+          "high": 327000.0,
+          "timestamp_utc": "2026-12-23T00:00:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 35.9
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 283500.0,
+          "high": 287500.0,
+          "timestamp_utc": "2026-12-04T01:00:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 14.9
+        }
+      ],
+      "fair_value_gaps": [
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 318000.0,
+          "high": 324500.0,
+          "timestamp_utc": "2026-12-24T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 93.6
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 300500.0,
+          "high": 304000.0,
+          "timestamp_utc": "2026-12-21T03:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 75.6
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 276000.0,
+          "high": 292000.0,
+          "timestamp_utc": "2026-12-21T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 73.6
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 263500.0,
+          "high": 268500.0,
+          "timestamp_utc": "2026-12-18T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 67.9
+        }
+      ],
+      "structure_events": [
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 268500.0,
+          "timestamp_utc": "2026-12-15T01:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.23
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 264000.0,
+          "timestamp_utc": "2026-12-16T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.73
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 261500.0,
+          "timestamp_utc": "2026-12-17T04:00:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 1.08
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 270000.0,
+          "timestamp_utc": "2026-12-18T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.72
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 278500.0,
+          "timestamp_utc": "2026-12-21T00:00:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.0
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 327000.0,
+          "timestamp_utc": "2026-12-24T01:00:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.96
+        }
+      ],
+      "eqh_liquidity": [
+        327250.0,
+        282917.0,
+        278500.0
+      ],
+      "eql_liquidity": [
+        260800.0,
+        264667.0,
+        268833.0
+      ],
+      "nearest_bull_ob": {
+        "zone_type": "OB",
+        "direction": "BULLISH",
+        "low": 305500.0,
+        "high": 311500.0,
+        "timestamp_utc": "2026-12-21T04:00:00Z",
+        "mitigated": false,
+        "fill_pct": 75.0,
+        "strength": 78.6
+      },
+      "nearest_bear_ob": null
+    },
     "prediction": {
       "ticker": "005380.KS",
       "exchange": "KRX",
       "current_price": 326500.0,
-      "predicted_close_n1": 324155.0,
+      "predicted_close_n1": 324157.0,
       "predicted_return_pct": -0.72,
-      "lower_90_pct_price": 313290.0,
-      "upper_90_pct_price": 338051.0,
+      "lower_90_pct_price": 313292.0,
+      "upper_90_pct_price": 338053.0,
       "predicted_direction": "BEARISH",
       "prediction_horizon_label": "2026-12-25 (Seoul close)",
       "model_used": "Tech + Sentiment (Ensemble)",
       "confidence_note": "OOS Dir Acc: 49.6% | IC: -0.021 | Interval scaled from 1h residual quantiles (n=960 OOS bars).",
       "top_feature_drivers": [
         "sent_social_w (+0.40% impact)",
-        "sent_velocity (-0.29% impact)",
+        "sent_velocity (-0.28% impact)",
         "sent_social_ma3 (-0.25% impact)"
       ]
     },
@@ -732,14 +2324,14 @@
     "combined_sentiment": 0.252,
     "sentiment_velocity": 0.014,
     "retail_news_divergence": 0.072,
-    "buzz_zscore": 0.95,
+    "buzz_zscore": 0.92,
     "direction": "BULLISH",
     "dominant_position": "SHORT",
     "position_breakdown": {
       "SHORT": 8
     },
     "bull_bear_ratio": 12.2,
-    "euphoria_panic_index": 69.3,
+    "euphoria_panic_index": 69.1,
     "sr_levels": {
       "support_levels": [
         330000.0,
@@ -761,14 +2353,216 @@
       "atr_14": 4489.0,
       "rsi_14": 34.16
     },
+    "smc": {
+      "structure_bias": "BEARISH",
+      "range_low": 330500.0,
+      "range_high": 364500.0,
+      "equilibrium": 347500.0,
+      "price_zone": "DISCOUNT",
+      "range_position_pct": 23.5,
+      "order_blocks": [
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 355000.0,
+          "high": 358500.0,
+          "timestamp_utc": "2026-12-17T05:00:00Z",
+          "mitigated": false,
+          "fill_pct": 100.0,
+          "strength": 51.8
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 330500.0,
+          "high": 334500.0,
+          "timestamp_utc": "2026-12-11T05:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 51.5
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 324000.0,
+          "high": 328000.0,
+          "timestamp_utc": "2026-12-08T05:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 44.2
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 301000.0,
+          "high": 305500.0,
+          "timestamp_utc": "2026-12-07T05:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 38.1
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BEARISH",
+          "low": 323000.0,
+          "high": 327500.0,
+          "timestamp_utc": "2026-12-04T01:00:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 14.3
+        },
+        {
+          "zone_type": "OB",
+          "direction": "BULLISH",
+          "low": 312000.0,
+          "high": 314500.0,
+          "timestamp_utc": "2026-11-27T04:00:00Z",
+          "mitigated": true,
+          "fill_pct": 100.0,
+          "strength": 8.9
+        }
+      ],
+      "fair_value_gaps": [
+        {
+          "zone_type": "FVG",
+          "direction": "BEARISH",
+          "low": 341000.0,
+          "high": 342000.0,
+          "timestamp_utc": "2026-12-24T05:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 98.7
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BEARISH",
+          "low": 345500.0,
+          "high": 349500.0,
+          "timestamp_utc": "2026-12-24T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 93.6
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 305500.0,
+          "high": 313750.0,
+          "timestamp_utc": "2026-12-08T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 0.0,
+          "strength": 35.8
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 328000.0,
+          "high": 331500.0,
+          "timestamp_utc": "2026-12-09T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 42.9,
+          "strength": 24.9
+        },
+        {
+          "zone_type": "FVG",
+          "direction": "BULLISH",
+          "low": 334500.0,
+          "high": 342000.0,
+          "timestamp_utc": "2026-12-14T01:00:00Z",
+          "mitigated": false,
+          "fill_pct": 73.3,
+          "strength": 19.2
+        }
+      ],
+      "structure_events": [
+        {
+          "event_type": "CHoCH",
+          "direction": "BULLISH",
+          "price": 306000.0,
+          "timestamp_utc": "2026-12-08T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 2.37
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 339000.0,
+          "timestamp_utc": "2026-12-10T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.28
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 342500.0,
+          "timestamp_utc": "2026-12-14T00:00:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.0
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BULLISH",
+          "price": 348000.0,
+          "timestamp_utc": "2026-12-16T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.38
+        },
+        {
+          "event_type": "CHoCH",
+          "direction": "BEARISH",
+          "price": 348500.0,
+          "timestamp_utc": "2026-12-22T00:00:00Z",
+          "vol_confirmed": true,
+          "volume_ratio": 1.28
+        },
+        {
+          "event_type": "BOS",
+          "direction": "BEARISH",
+          "price": 342500.0,
+          "timestamp_utc": "2026-12-24T03:00:00Z",
+          "vol_confirmed": false,
+          "volume_ratio": 0.82
+        }
+      ],
+      "eqh_liquidity": [
+        362250.0,
+        353000.0,
+        348250.0
+      ],
+      "eql_liquidity": [
+        330500.0,
+        339750.0,
+        342000.0
+      ],
+      "nearest_bull_ob": {
+        "zone_type": "OB",
+        "direction": "BULLISH",
+        "low": 330500.0,
+        "high": 334500.0,
+        "timestamp_utc": "2026-12-11T05:00:00Z",
+        "mitigated": false,
+        "fill_pct": 0.0,
+        "strength": 51.5
+      },
+      "nearest_bear_ob": {
+        "zone_type": "OB",
+        "direction": "BEARISH",
+        "low": 355000.0,
+        "high": 358500.0,
+        "timestamp_utc": "2026-12-17T05:00:00Z",
+        "mitigated": false,
+        "fill_pct": 100.0,
+        "strength": 51.8
+      }
+    },
     "prediction": {
       "ticker": "373220.KS",
       "exchange": "KRX",
       "current_price": 338500.0,
-      "predicted_close_n1": 338522.0,
+      "predicted_close_n1": 338520.0,
       "predicted_return_pct": 0.01,
-      "lower_90_pct_price": 327258.0,
-      "upper_90_pct_price": 352929.0,
+      "lower_90_pct_price": 327256.0,
+      "upper_90_pct_price": 352927.0,
       "predicted_direction": "NEUTRAL",
       "prediction_horizon_label": "2026-12-25 (Seoul close)",
       "model_used": "Tech + Sentiment (Ensemble)",
