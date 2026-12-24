@@ -1,6 +1,6 @@
 # HengSeng & KRX Sentiment Price Prediction — Executive Report
 
-- **Generated (UTC):** 2026-12-24 18:09:20 UTC
+- **Generated (UTC):** 2026-12-24 18:28:09 UTC
 - **Mode:** LIVE (Apify + Exa/Tavily)
 - **Assets:** 10 (5 HKEX Hang Seng + 5 KRX KOSPI)
 - **Interactive Visual Report:** `reports/report.html`
@@ -11,11 +11,11 @@
 
 | Rank | Ticker | Name | Price | Mentions | Sentiment | News | Dir | Position | Support / Resistance | n+1 Forecast | 90% Interval |
 |---:|---|---|---:|---:|---:|---:|---|---|---|---|---|
-| 1 | `0700.HK` | Tencent Holdings | HK$359.00 | 13 | +0.11 | +0.23 | **BULLISH** | UNKNOWN | HK$357.30 / HK$363.20 | HK$359.63 (+0.18%) | HK$347.65 – HK$374.89 |
-| 2 | `1810.HK` | Xiaomi Corporation | HK$25.28 | 13 | +0.07 | +0.10 | **NEUTRAL** | UNKNOWN | HK$24.36 / HK$25.49 | HK$25.25 (-0.12%) | HK$24.41 – HK$26.32 |
-| 3 | `3690.HK` | Meituan | HK$71.35 | 12 | +0.07 | +0.07 | **NEUTRAL** | UNKNOWN | HK$67.81 / HK$72.42 | HK$71.30 (-0.07%) | HK$68.92 – HK$74.33 |
-| 4 | `9988.HK` | Alibaba Group | HK$83.75 | 10 | +0.07 | +0.05 | **NEUTRAL** | UNKNOWN | HK$83.07 / HK$86.21 | HK$83.71 (-0.04%) | HK$80.92 – HK$87.27 |
-| 5 | `0005.HK` | HSBC Holdings | HK$123.40 | 43 | +0.03 | +0.09 | **NEUTRAL** | UNKNOWN | HK$120.00 / HK$124.45 | HK$123.33 (-0.05%) | HK$119.22 – HK$128.58 |
+| 1 | `0700.HK` | Tencent Holdings | HK$359.00 | 20 | +0.09 | +0.23 | **NEUTRAL** | UNKNOWN | HK$357.30 / HK$363.20 | HK$359.63 (+0.18%) | HK$347.65 – HK$374.89 |
+| 2 | `1810.HK` | Xiaomi Corporation | HK$25.28 | 19 | +0.07 | +0.10 | **NEUTRAL** | UNKNOWN | HK$24.36 / HK$25.49 | HK$25.25 (-0.12%) | HK$24.41 – HK$26.32 |
+| 3 | `9988.HK` | Alibaba Group | HK$83.75 | 17 | +0.04 | +0.05 | **NEUTRAL** | UNKNOWN | HK$83.07 / HK$86.21 | HK$83.71 (-0.04%) | HK$80.92 – HK$87.27 |
+| 4 | `3690.HK` | Meituan | HK$71.35 | 19 | +0.03 | +0.07 | **NEUTRAL** | UNKNOWN | HK$67.81 / HK$72.42 | HK$71.30 (-0.07%) | HK$68.92 – HK$74.33 |
+| 5 | `0005.HK` | HSBC Holdings | HK$123.40 | 52 | +0.02 | +0.09 | **NEUTRAL** | HOLD | HK$120.00 / HK$124.45 | HK$123.33 (-0.05%) | HK$119.22 – HK$128.58 |
 
 ## KRX (KOSPI) — Ranked by Combined Sentiment
 

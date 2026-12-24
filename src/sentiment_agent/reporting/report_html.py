@@ -17,48 +17,61 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Stocks — HengSeng &amp; KRX Sentiment Agent</title>
+<script>
+  try {
+    if (localStorage.getItem("crowdpulse_theme") === "dark") document.documentElement.classList.add("pre-dark");
+    if (localStorage.getItem("crowdpulse_cvd") === "1") document.documentElement.classList.add("pre-cvd");
+  } catch (e) {}
+</script>
 <style>
   :root {
+    --radius-xs: 5px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-pill: 9999px;
+    --dur-fast: 150ms;
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
     --sidebar-bg: #f3f4f6;
-    --canvas-bg: #f8f9fb;
+    --canvas-bg: #f5f6f8;
     --card-bg: #ffffff;
     --hover-bg: #f9fafb;
     --active-nav: #e9eaee;
-    --chip-bg: #f3f4f6;
-    --border: #e5e7eb;
-    --border-soft: #f0f1f4;
+    --chip-bg: #f1f5f9;
+    --border: rgba(15, 23, 42, 0.09);
+    --border-soft: rgba(15, 23, 42, 0.055);
     --text: #111827;
-    --text-secondary: #4b5563;
-    --muted: #6b7280;
-    --dim: #9ca3af;
+    --text-secondary: #374151;
+    --muted: #4b5563;
+    --dim: #556070;             /* WCAG AA >= 4.5:1 on card & sidebar */
     --primary: #5750f1;
     --primary-hover: #4840dc;
     --primary-soft: rgba(87, 80, 241, 0.10);
     --bull: #10b981;
-    --bull-text: #059669;
+    --bull-text: #047857;       /* 5.21:1 AA on --bull-bg */
     --bull-bg: #ecfdf5;
     --bear: #ef4444;
-    --bear-text: #dc2626;
+    --bear-text: #b91c1c;       /* 5.91:1 AA on --bear-bg */
     --bear-bg: #fef2f2;
     --neu: #f59e0b;
-    --neu-text: #d97706;
+    --neu-text: #92400e;        /* 6.84:1 AA on --neu-bg */
     --neu-bg: #fffbeb;
-    --shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
-    --grid-line: #f1f5f9;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --grid-line: #edf2f7;
+    --mono: ui-monospace, "SF Mono", "Geist Mono", "JetBrains Mono", Menlo, monospace;
   }
-  body.dark {
+  html.pre-dark body, body.dark {
     --sidebar-bg: #0f172a;
     --canvas-bg: #090e1a;
     --card-bg: #131c31;
     --hover-bg: #19243d;
     --active-nav: #1e293b;
     --chip-bg: #1e293b;
-    --border: #25344f;
-    --border-soft: #1d2940;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-soft: rgba(148, 163, 184, 0.10);
     --text: #f1f5f9;
     --text-secondary: #cbd5e1;
     --muted: #94a3b8;
-    --dim: #64748b;
+    --dim: #8494ad;             /* 5.51:1 AA on dark card */
     --primary: #7c75ff;
     --primary-hover: #6c63ff;
     --primary-soft: rgba(124, 117, 255, 0.16);
@@ -68,15 +81,35 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
     --bear-text: #f87171;
     --neu-bg: rgba(245, 158, 11, 0.15);
     --neu-text: #fbbf24;
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 3px rgba(0, 0, 0, 0.32);
     --grid-line: #1e293b;
+  }
+  html.pre-cvd body, body.cvd {
+    --bull: #0d9488;
+    --bull-text: #0f766e;
+    --bull-bg: #f0fdfa;
+    --bear: #ea580c;
+    --bear-text: #c2410c;
+    --bear-bg: #fff7ed;
+  }
+  html.pre-dark.pre-cvd body, body.dark.cvd {
+    --bull: #14b8a6;
+    --bull-text: #2dd4bf;
+    --bull-bg: rgba(45, 212, 191, 0.14);
+    --bear: #f97316;
+    --bear-text: #fb923c;
+    --bear-bg: rgba(251, 146, 60, 0.14);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; overflow-x: hidden; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     background: var(--canvas-bg); color: var(--text); font-size: 13.5px; line-height: 1.45;
     -webkit-font-smoothing: antialiased;
+  }
+  .hero-price, .kpi-val, .tk-px, .watch-right, .dd-m strong, .date-tag, td.num, th.num, .tab-num, svg text {
+    font-variant-numeric: tabular-nums lining-nums;
   }
   .app { display: grid; grid-template-columns: 242px minmax(0, 1fr); min-height: 100vh; }
 
@@ -233,20 +266,20 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
 
   /* CARDS & GRIDS */
   .card {
-    background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px;
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 20px;
     box-shadow: var(--shadow); min-width: 0;
   }
   .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
-  .card-title { font-size: 14.5px; font-weight: 700; color: var(--text); margin: 0; }
+  .card-title { font-size: 14.5px; font-weight: 700; color: var(--text); margin: 0; letter-spacing: -0.015em; }
   .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr); gap: 18px; }
   .mid-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 18px; align-items: start; }
   .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
-  #secMarket th, #secMarket td { padding: 10px 8px; }
+  #secMarket th, #secMarket td { padding: 9px 8px; }
   #secMarket table { font-size: 12px; }
   .kpi-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
   .kpi-card {
-    background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px;
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 15px 16px;
     box-shadow: var(--shadow);
   }
   .kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 500; }
@@ -287,22 +320,41 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   th {
     text-align: left; font-size: 11px; font-weight: 600; color: var(--muted);
-    padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; white-space: nowrap;
+    padding: 9px 10px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; white-space: nowrap;
+    transition: color var(--dur-fast) var(--ease-out);
   }
   th:hover { color: var(--text); }
-  td { padding: 12px 12px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; white-space: nowrap; }
+  th.num, td.num { text-align: right; }
+  th.ctr, td.ctr { text-align: center; }
+  th[aria-sort="descending"]::after { content: " ↓"; color: var(--primary); font-weight: 700; }
+  th[aria-sort="ascending"]::after { content: " ↑"; color: var(--primary); font-weight: 700; }
+  td { padding: 10px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; white-space: nowrap; }
   tr:last-child td { border-bottom: none; }
-  tr.row-click { cursor: pointer; transition: background .12s; }
+  tr.row-click { cursor: pointer; transition: background var(--dur-fast) var(--ease-out); }
   tr.row-click:hover { background: var(--hover-bg); }
+  tr.row-click:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
   tr.row-selected { background: var(--primary-soft); }
 
   .badge {
-    display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
-    font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em;
+    display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: var(--radius-pill);
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;
   }
-  .BULLISH, .LONG { background: var(--bull-bg); color: var(--bull-text); }
-  .BEARISH, .SHORT { background: var(--bear-bg); color: var(--bear-text); }
-  .NEUTRAL, .HOLD, .FLAT, .UNKNOWN { background: var(--neu-bg); color: var(--neu-text); }
+  .BULLISH, .LONG, .HIGH_CONVICTION { background: var(--bull-bg); color: var(--bull-text); }
+  .BEARISH, .SHORT, .AVOID, .EXTREME_BULL_HERD, .EXTREME_BEAR_HERD { background: var(--bear-bg); color: var(--bear-text); }
+  .NEUTRAL, .HOLD, .FLAT, .UNKNOWN, .CAUTION, .CROWDED_CONSENSUS { background: var(--neu-bg); color: var(--neu-text); }
+  .MODERATE { background: var(--primary-soft); color: var(--primary); }
+  .badge.BULLISH::before, .badge.LONG::before { content: "▲"; font-size: 0.72em; }
+  .badge.BEARISH::before, .badge.SHORT::before { content: "▼"; font-size: 0.72em; }
+  .badge.NEUTRAL::before, .badge.HOLD::before, .badge.FLAT::before { content: "—"; font-size: 0.85em; }
+  .badge-tier3 {
+    display: inline-flex; align-items: center; padding: 2px 7px; border-radius: var(--radius-xs);
+    font-size: 10px; font-weight: 600; font-family: var(--mono);
+    background: var(--chip-bg); color: var(--text-secondary); border: 1px solid var(--border);
+  }
+  .badge-alert {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-pill);
+    font-size: 10px; font-weight: 700; border: 1px solid currentColor;
+  }
 
   /* DRIVERS */
   .driver-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
@@ -331,8 +383,113 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
   .tip-grid b { display: block; color: var(--text); font-size: 11.5px; margin-top: 1px; white-space: nowrap; }
   .tip-foot { margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--border-soft); font-size: 10.5px; color: var(--primary); font-weight: 600; display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; }
   .page-view { display: none; flex-direction: column; gap: 18px; }
-  .page-view.active { display: flex; animation: fadeUp .18s ease; }
+  .page-view.active { display: flex; animation: fadeUp var(--dur-fast) var(--ease-out); }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes skelPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+  @keyframes kgFlow { to { stroke-dashoffset: -16; } }
+  .is-translating { animation: skelPulse 1.1s ease-in-out infinite; color: var(--muted); }
+  .empty-state {
+    padding: 36px 20px; text-align: center; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .empty-state strong { color: var(--text); font-size: 13.5px; }
+  .kbd { cursor: pointer; user-select: none; transition: border-color var(--dur-fast), color var(--dur-fast); }
+  .kbd:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* COMMAND PALETTE (⌘K) */
+  .cmd-backdrop {
+    position: fixed; inset: 0; z-index: 10000; display: none;
+    background: rgba(9, 14, 26, 0.52); backdrop-filter: blur(6px);
+    align-items: flex-start; justify-content: center; padding: 11vh 16px 24px;
+  }
+  .cmd-backdrop.open { display: flex; }
+  .cmd-dialog {
+    width: 100%; max-width: 560px; background: var(--card-bg);
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    box-shadow: 0 24px 56px -12px rgba(15, 23, 42, 0.36); overflow: hidden;
+  }
+  .cmd-input-row {
+    display: flex; align-items: center; gap: 10px; padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cmd-input-row input {
+    flex: 1; background: transparent; border: none; outline: none;
+    font-size: 14px; color: var(--text); font-family: inherit;
+  }
+  .cmd-list { max-height: 360px; overflow-y: auto; padding: 6px; margin: 0; list-style: none; }
+  .cmd-cat {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--dim); padding: 8px 10px 4px;
+  }
+  .cmd-opt {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+  .cmd-opt[aria-selected="true"], .cmd-opt:hover { background: var(--primary-soft); color: var(--text); }
+  .cmd-opt mark { background: transparent; color: var(--primary); font-weight: 700; }
+  .cmd-meta { font-size: 10.5px; font-family: var(--mono); color: var(--dim); white-space: nowrap; }
+  .cmd-foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 8px 14px; border-top: 1px solid var(--border-soft); font-size: 10.5px; color: var(--muted);
+  }
+
+  /* ENTROPY RADAR */
+  .entropy-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .entropy-tile {
+    background: var(--hover-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px;
+  }
+  .entropy-lbl { font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .entropy-val { font-size: 18px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .entropy-meter { height: 6px; border-radius: 99px; background: var(--chip-bg); overflow: hidden; margin-top: 6px; }
+  .entropy-meter > div { height: 100%; border-radius: 99px; transition: width var(--dur-fast) var(--ease-out); }
+
+  /* BULL VS BEAR DEBATE */
+  .arbiter-bar {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) 210px; gap: 16px; align-items: center;
+    background: var(--hover-bg); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 12px 16px; margin-bottom: 14px;
+  }
+  .debate-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .debate-col {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .debate-col.bull { border-top: 2.5px solid var(--bull); }
+  .debate-col.bear { border-top: 2.5px solid var(--bear); }
+  .debate-arg {
+    padding: 8px 10px; border-radius: var(--radius-sm); background: var(--hover-bg);
+    border: 1px solid var(--border-soft); font-size: 12px; line-height: 1.45;
+  }
+  .arg-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .arg-wt { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); font-family: var(--mono); }
+  .arg-wt-bar { width: 44px; height: 4px; border-radius: 99px; background: var(--border); overflow: hidden; }
+  .arg-wt-bar > i { display: block; height: 100%; border-radius: 99px; }
+
+  /* INTERACTIVE KNOWLEDGE GRAPH */
+  .kg-wrap { position: relative; background: var(--hover-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .kg-svg { display: block; width: 100%; height: auto; }
+  .kg-svg .kg-node, .kg-svg .kg-edge, .kg-svg .kg-edge-lbl {
+    transition: opacity var(--dur-fast) var(--ease-out), stroke-width var(--dur-fast) var(--ease-out);
+  }
+  .kg-svg .kg-node { cursor: pointer; }
+  .kg-svg .kg-node:focus-visible { outline: none; }
+  .kg-svg .kg-node:focus-visible .kg-ring { stroke: var(--primary); stroke-width: 2.6px; }
+  .kg-svg .kg-edge-lbl { opacity: 0; pointer-events: none; font-size: 8.5px; font-weight: 700; }
+  .kg-svg.kg-focused .kg-node:not(.is-active):not(.is-neighbor),
+  .kg-svg.kg-focused .kg-edge:not(.is-active) { opacity: 0.14; }
+  .kg-svg.kg-focused .kg-edge-lbl:not(.is-active) { opacity: 0; }
+  .kg-svg.kg-focused .kg-edge-lbl.is-active { opacity: 1; }
+  .kg-svg .kg-edge.is-active { stroke-width: 2.8px; opacity: 1; }
+  .kg-svg .kg-edge-flow { stroke-dasharray: 5 3; animation: kgFlow 1.2s linear infinite; }
+  .kg-inspector {
+    margin-top: 10px; padding: 10px 14px; border-radius: var(--radius-sm);
+    background: var(--hover-bg); border: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px;
+  }
+  .kg-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 10.5px; color: var(--muted); margin-top: 8px; }
+  .kg-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .kg-swatch { display: inline-block; width: 16px; height: 0; border-top: 2px solid; }
   .dd-bar {
     background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
@@ -361,11 +518,24 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
   @media (max-width: 1160px) {
     .app { grid-template-columns: 1fr; }
     aside.sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
-    .hero-grid, .mid-grid, .grid-2 { grid-template-columns: 1fr; }
+    .hero-grid, .mid-grid, .grid-2, .debate-grid { grid-template-columns: 1fr; }
+    .arbiter-bar { grid-template-columns: auto minmax(0, 1fr); }
+    .entropy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .kpi-row { grid-template-columns: repeat(2, 1fr); }
   }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .page-view.active { animation: none; opacity: 1; }
+    .is-translating { animation: none; }
+    .kg-svg .kg-edge-flow { animation: none; stroke-dasharray: none; }
+  }
   @media print {
-    aside.sidebar, header.topbar, .filter-bar, .export-btns, .tab-pills, #tooltip { display: none !important; }
+    aside.sidebar, header.topbar, .filter-bar, .export-btns, .tab-pills, #tooltip, .cmd-backdrop { display: none !important; }
     .app { grid-template-columns: 1fr; }
     .page-view { display: flex !important; }
     .card, .kpi-card, footer.footer { box-shadow: none; break-inside: avoid; }
@@ -373,7 +543,27 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
 </style>
 </head>
 <body>
+<script>
+  try {
+    if (localStorage.getItem("crowdpulse_theme") === "dark") document.body.classList.add("dark");
+    if (localStorage.getItem("crowdpulse_cvd") === "1") document.body.classList.add("cvd");
+  } catch (e) {}
+</script>
 <div id="tooltip"></div>
+<div class="cmd-backdrop" id="cmdBackdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
+  <div class="cmd-dialog">
+    <div class="cmd-input-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="cmdInput" role="combobox" aria-expanded="true" aria-controls="cmdList" aria-autocomplete="list" placeholder="Jump to ticker, page, or action..." />
+      <span class="badge-tier3">Esc</span>
+    </div>
+    <ul class="cmd-list" id="cmdList" role="listbox"></ul>
+    <div class="cmd-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> navigate · <kbd>Enter</kbd> run · <kbd>Esc</kbd> close</span>
+      <span>CrowdPulse Palette</span>
+    </div>
+  </div>
+</div>
 <div class="app">
   <!-- LEFT SIDEBAR -->
   <aside class="sidebar">
@@ -442,7 +632,7 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
         <input type="text" id="searchInput" placeholder="Search tickers or assets..." />
-        <span class="kbd">⌘ K</span>
+        <span class="kbd" id="cmdTrigger" title="Open Command Palette (Ctrl/Cmd+K)">⌘ K</span>
       </div>
       <div class="topbar-right">
         <select id="langSelect" class="clean-sel" title="Translate social posts & news" style="font-size:11.5px;padding:5px 9px;border-radius:9px;">
@@ -463,6 +653,9 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
           <button data-ex="HKEX">HKEX</button>
           <button data-ex="KRX">KRX</button>
         </div>
+        <button class="icon-btn" id="cvdToggle" title="Toggle color-blind safe (teal/orange) palette">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
         <button class="icon-btn" id="themeToggle" title="Toggle light / dark mode">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -571,12 +764,12 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
                 <thead>
                   <tr>
                     <th data-sort="ticker">Symbol</th>
-                    <th>Trend (10D)</th>
-                    <th data-sort="predicted_return_pct">Price &rarr; n+1</th>
-                    <th data-sort="social_mentions">Mentions</th>
-                    <th data-sort="weighted_sentiment">Sentiment</th>
-                    <th>S1 / R1</th>
-                    <th data-sort="predicted_direction">Position</th>
+                    <th class="ctr">Trend (10D)</th>
+                    <th class="num" data-sort="predicted_return_pct">Price &rarr; n+1</th>
+                    <th class="num" data-sort="social_mentions">Mentions</th>
+                    <th class="num" data-sort="weighted_sentiment">Sentiment</th>
+                    <th class="num">S1 / R1</th>
+                    <th class="ctr" data-sort="predicted_direction">Position</th>
                   </tr>
                 </thead>
                 <tbody id="summaryTableBody"></tbody>
@@ -624,6 +817,26 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
       <!-- PAGE 4: SINGLE-TICKER DEEP DIVE -->
       <div class="page-view" id="page-deepdive">
         <div class="dd-bar" id="ddHeroBar"></div>
+        <div class="card" id="entropyCard">
+          <div class="card-head" style="margin-bottom:10px;">
+            <div>
+              <h3 class="card-title" id="entropyTitle">Crowd Entropy, Herding &amp; Burst Radar</h3>
+              <div class="card-sub">Shannon entropy of mood (H), disagreement (&sigma;), lead-lag timing &amp; coordinated posting bursts</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;" id="entropyBadges"></div>
+          </div>
+          <div id="entropyBody"></div>
+        </div>
+        <div class="card" id="debateCard">
+          <div class="card-head" style="margin-bottom:10px;">
+            <div>
+              <h3 class="card-title" id="debateTitle">Adversarial Bull vs. Bear Debate</h3>
+              <div class="card-sub">Role-separated advocates citing exact social, news, SMC, entropy &amp; graph evidence + Risk Arbiter ruling</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;" id="debateBadges"></div>
+          </div>
+          <div id="debateBody"></div>
+        </div>
         <div class="card" id="smcCard">
           <div class="card-head" style="margin-bottom:10px;">
             <div>
@@ -724,14 +937,14 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
                 <tr>
                   <th>Ticker</th>
                   <th>Exchange</th>
-                  <th>OOS Bars</th>
-                  <th>RMSE</th>
-                  <th>MAE</th>
-                  <th>MAPE %</th>
-                  <th>Naive Acc %</th>
-                  <th>ML Acc %</th>
-                  <th>&Delta; vs Naive</th>
-                  <th>Spearman IC</th>
+                  <th class="num">OOS Bars</th>
+                  <th class="num">RMSE</th>
+                  <th class="num">MAE</th>
+                  <th class="num">MAPE %</th>
+                  <th class="num">Naive Acc %</th>
+                  <th class="num">ML Acc %</th>
+                  <th class="num">&Delta; vs Naive</th>
+                  <th class="num">Spearman IC</th>
                 </tr>
               </thead>
               <tbody id="oosScorecardBody"></tbody>
@@ -761,6 +974,27 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
       <div class="page-view" id="page-macro">
         <div class="card" id="macroRegimeCard"></div>
         <section style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;" id="crossAssetGrid"></section>
+        <div class="card" id="kgCard">
+          <div class="card-head" style="flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <div>
+              <h3 class="card-title">Economic, Supply-Chain &amp; Board-Interlock Knowledge Graph</h3>
+              <div class="card-sub">1-hop shock propagation across HKEX, KRX &amp; 7 macro/governance hubs &middot; Hover or focus a node to trace links &middot; Click to lock</div>
+            </div>
+            <button class="btn-outline" id="kgResetBtn" style="font-size:11px;padding:4px 10px;">Reset Highlight</button>
+          </div>
+          <div class="kg-wrap" id="kgGraphWrap"></div>
+          <div class="kg-inspector" id="kgInspector">
+            <span class="card-sub">Hover or click any stock or hub node above to inspect direct shock, propagated contagion, and top drivers.</span>
+          </div>
+          <div class="kg-legend">
+            <span><i class="kg-swatch" style="border-color:#5750f1;"></i>Supply Chain</span>
+            <span><i class="kg-swatch" style="border-color:#f59e0b;border-top-style:dashed;"></i>Policy / Stimulus</span>
+            <span><i class="kg-swatch" style="border-color:#ef4444;border-top-style:dashed;"></i>Tariff / Export Ban</span>
+            <span><i class="kg-swatch" style="border-color:#8b5cf6;"></i>Board / Stake</span>
+            <span><i class="kg-swatch" style="border-color:#0ea5e9;border-top-style:dotted;"></i>Peer / Competitor</span>
+            <span><i class="kg-swatch" style="border-color:#64748b;border-top-style:dashed;"></i>Rates / FX</span>
+          </div>
+        </div>
         <div class="card">
           <div class="card-head">
             <div>
@@ -797,6 +1031,7 @@ const DETAILS = {{ details_json }};
 const GLOBAL_METRICS = {{ metrics_json }};
 const BACKTEST = {{ backtest_json }};
 const MACRO = {{ macro_json }};
+const KG_DATA = {{ kg_json }};
 const SYNC_META = {{ sync_json }};
 const ALL_DATES = {{ dates_json }};
 
@@ -806,7 +1041,7 @@ const SRC_LABELS = {
   naver_finance: "Naver",
   daum_finance: "Daum",
   telegram: "Telegram",
-  exa_news: "Exa News"
+  exa_news: "Tavily / Exa"
 };
 const BRAND_COLORS = {
   "0700.HK": "#10b981",
@@ -903,6 +1138,7 @@ async function hydrateVisibleTranslations(row) {
     if (trCache[key]) return;
     // Skip English->English
     if (tgt === "en" && !/[가-힣\u4e00-\u9fff]/.test(raw)) return;
+    node.classList.add("is-translating");
     jobs.push(translateLive(raw, tgt).then(tr => {
       if (state.targetLang !== tgt || state.showOrigIds.has(id)) return;
       node.textContent = tr;
@@ -911,7 +1147,7 @@ async function hydrateVisibleTranslations(row) {
         const sL = /[가-힣]/.test(raw) ? "KO" : (/[\u4e00-\u9fff]/.test(raw) ? "ZH" : "EN");
         bdg.textContent = `${sL}→${tgt.toUpperCase()}`;
       }
-    }).catch(() => {}));
+    }).catch(() => {}).finally(() => node.classList.remove("is-translating")));
   });
   if (jobs.length) await Promise.allSettled(jobs);
 }
@@ -932,18 +1168,24 @@ function tickerTipHtml(r, cta = "Click to open Deep Dive →") {
   const ret = r.prediction.predicted_return_pct;
   const sup = r.sr_levels.support_levels?.[0], res = r.sr_levels.resistance_levels?.[0];
   const cats = (r.top_catalysts || []).slice(0, 2).join(" · ") || r.sector;
+  const det = DETAILS[r.ticker] || {};
+  const ent = det.entropy || {};
+  const deb = det.debate || {};
+  const herdTxt = ent.herding_label ? `${ent.herding_label.replace(/_/g, " ")} (${Math.round(ent.herding_score || 0)})` : "—";
+  const convTxt = deb.conviction_score !== undefined ? `${Math.round(deb.conviction_score)}/100 · ${(deb.arbiter_verdict || "").replace(/_/g, " ")}` : "—";
   return `<div class="tip-head">
       <div class="tip-title">${esc(r.ticker)} <span style="font-weight:500;color:var(--muted);">· ${esc(r.exchange)}</span></div>
       <span class="badge ${r.f_dir}">${r.f_dir}</span>
     </div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">${esc(r.asset_name)} (${esc(r.local_name)})</div>
     <div class="tip-grid">
-      <div>Price<b>${fmtPx(r.current_price, r.currency)}</b></div>
-      <div>n+1 Forecast<b style="color:${ret>=0?'var(--bull-text)':'var(--bear-text)'}">${ret>=0?'+':''}${ret.toFixed(2)}%</b></div>
-      <div>Mentions<b>${r.f_mentions} posts (${r.f_news_cnt} news)</b></div>
-      <div>Sentiment<b style="color:${dirColor(r.f_dir)}">${r.f_combined>=0?'+':''}${r.f_combined.toFixed(2)}</b></div>
-      <div>S1 / R1<b>${fmtPx(sup, r.currency)} / ${fmtPx(res, r.currency)}</b></div>
-      <div>RSI-14 / Pos<b>${r.sr_levels.rsi_14.toFixed(0)} · ${r.dominant_position}</b></div>
+      <div>Price<b class="tab-num">${fmtPx(r.current_price, r.currency)}</b></div>
+      <div>n+1 Forecast<b class="tab-num" style="color:${ret>=0?'var(--bull-text)':'var(--bear-text)'}">${ret>=0?'+':''}${ret.toFixed(2)}%</b></div>
+      <div>Mentions<b class="tab-num">${r.f_mentions} posts (${r.f_news_cnt} news)</b></div>
+      <div>Sentiment<b class="tab-num" style="color:${dirColor(r.f_dir)}">${r.f_combined>=0?'+':''}${r.f_combined.toFixed(2)}</b></div>
+      <div>S1 / R1<b class="tab-num">${fmtPx(sup, r.currency)} / ${fmtPx(res, r.currency)}</b></div>
+      <div>Conviction<b class="tab-num">${esc(convTxt)}</b></div>
+      <div style="grid-column:1 / -1;">Herding<b style="color:${ent.contrarian_warning?'var(--bear-text)':'var(--text)'}">${esc(herdTxt)}${ent.burst_detected?' · BURST':''}</b></div>
     </div>
     <div class="tip-foot"><span style="color:var(--muted);font-weight:500;">${esc(cats)}</span><span>${cta}</span></div>`;
 }
@@ -962,8 +1204,9 @@ function navigatePage(page) {
 }
 
 function isDark() { return document.body.classList.contains("dark"); }
-function cGrid() { return isDark() ? "#1e293b" : "#f1f5f9"; }
-function cMuted() { return isDark() ? "#94a3b8" : "#6b7280"; }
+function isCvd() { return document.body.classList.contains("cvd"); }
+function cGrid() { return isDark() ? "#1e293b" : "#edf2f7"; }
+function cMuted() { return isDark() ? "#94a3b8" : "#4b5563"; }
 function cText() { return isDark() ? "#f1f5f9" : "#111827"; }
 function cPrimary() { return isDark() ? "#7c75ff" : "#5750f1"; }
 
@@ -974,7 +1217,25 @@ function fmtPx(v, cur) {
 function esc(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
-function dirColor(d) { return d === "BULLISH" ? "#10b981" : (d === "BEARISH" ? "#ef4444" : "#f59e0b"); }
+function dirColor(d) {
+  if (d === "BULLISH") return isCvd() ? "#0d9488" : "#10b981";
+  if (d === "BEARISH") return isCvd() ? "#ea580c" : "#ef4444";
+  return "#f59e0b";
+}
+function resetAllFilters() {
+  state.exchange = "ALL";
+  state.search = "";
+  state.filterSingleTicker = "ALL";
+  state.activeSources = new Set(SYNC_META.available_sources || []);
+  state.dateStartIdx = 0;
+  state.dateEndIdx = Math.max(0, ALL_DATES.length - 1);
+  document.getElementById("searchInput").value = "";
+  document.querySelectorAll("#exSelector button").forEach(b => b.classList.toggle("active", b.dataset.ex === "ALL"));
+  renderAll();
+}
+function emptyStateHtml(msg) {
+  return `<div class="empty-state"><strong>${esc(msg)}</strong><span class="card-sub">Adjust your exchange, search, source, or UTC date window filters.</span><button class="btn-outline" onclick="resetAllFilters()">Reset All Filters</button></div>`;
+}
 function dirFromScore(s) { return s >= 0.10 ? "BULLISH" : (s <= -0.10 ? "BEARISH" : "NEUTRAL"); }
 function dirRank(d) { return d === "BULLISH" ? 2 : (d === "NEUTRAL" ? 1 : 0); }
 function monoBadge(ticker, name, large = false) {
@@ -1311,32 +1572,39 @@ function renderPulseAndMarket(rows) {
     });
   });
 
-  // Market Overview Table (right card)
-  document.getElementById("summaryTableBody").innerHTML = rows.map(r => {
+  // Market Overview Table (right card) + active aria-sort carets
+  document.querySelectorAll("#secMarket th[data-sort]").forEach(th => {
+    if (th.dataset.sort === state.sortBy) th.setAttribute("aria-sort", th.dataset.sort === "ticker" ? "ascending" : "descending");
+    else th.removeAttribute("aria-sort");
+  });
+  document.getElementById("summaryTableBody").innerHTML = rows.length ? rows.map(r => {
     const ret = r.prediction.predicted_return_pct;
-    const spCol = r.f_combined >= 0 ? "#10b981" : "#ef4444";
+    const spCol = dirColor(r.f_combined >= 0 ? "BULLISH" : "BEARISH");
     const sup = r.sr_levels.support_levels?.[0], res = r.sr_levels.resistance_levels?.[0];
-    return `<tr class="row-click ${r.ticker === state.selectedTicker ? 'row-selected' : ''}" data-t="${r.ticker}">
+    const ent = (DETAILS[r.ticker] || {}).entropy || {};
+    const crowdTag = ent.contrarian_warning
+      ? `<span class="badge-alert" style="color:var(--bear-text);margin-left:4px;font-size:9px;" title="${esc(ent.interpretation || '')}">HERD</span>`
+      : (ent.burst_detected ? `<span class="badge-tier3" style="margin-left:4px;font-size:9px;color:var(--neu-text);" title="${esc(ent.interpretation || '')}">BURST</span>` : "");
+    return `<tr class="row-click ${r.ticker === state.selectedTicker ? 'row-selected' : ''}" data-t="${r.ticker}" tabindex="0">
       <td><div style="display:flex;align-items:center;gap:10px;">
         ${monoBadge(r.ticker, r.asset_name)}
         <div><div style="font-weight:700;">${r.ticker.split('.')[0]} <span style="color:var(--dim);font-weight:500;font-size:11px;">${r.exchange}</span></div><div class="card-sub">${esc(r.asset_name)}</div></div>
       </div></td>
-      <td>${miniSpark(r.f_closes, spCol)}</td>
-      <td><div style="font-weight:700;">${fmtPx(r.current_price, r.currency)} &rarr; ${fmtPx(r.prediction.predicted_close_n1, r.currency)}</div>
-          <div class="${ret >= 0 ? 'pos-txt' : 'neg-txt'}" style="font-size:11.5px;">${ret >= 0 ? '+' : ''}${ret.toFixed(2)}% n+1</div></td>
-      <td style="font-weight:600;">${r.f_mentions} <span class="card-sub">(${r.f_news_cnt} news)</span></td>
-      <td><span class="${r.f_combined >= 0 ? 'pos-txt' : 'neg-txt'}">${r.f_combined >= 0 ? '+' : ''}${r.f_combined.toFixed(2)}</span> <span class="badge ${r.f_dir}" style="margin-left:4px;">${r.f_dir}</span></td>
-      <td class="card-sub"><span style="color:var(--bull-text);font-weight:600;">${fmtPx(sup, r.currency)}</span> / <span style="color:var(--bear-text);font-weight:600;">${fmtPx(res, r.currency)}</span></td>
-      <td><span class="badge ${r.dominant_position}">${r.dominant_position}</span></td>
+      <td class="ctr">${miniSpark(r.f_closes, spCol)}</td>
+      <td class="num"><div style="font-weight:700;">${fmtPx(r.current_price, r.currency)} &rarr; ${fmtPx(r.prediction.predicted_close_n1, r.currency)}</div>
+          <div class="${ret >= 0 ? 'pos-txt' : 'neg-txt'}" style="font-size:11.5px;">${ret >= 0 ? '+' : '−'}${Math.abs(ret).toFixed(2)}% n+1</div></td>
+      <td class="num" style="font-weight:600;">${r.f_mentions} <span class="card-sub">(${r.f_news_cnt} news)</span></td>
+      <td class="num"><span class="${r.f_combined >= 0 ? 'pos-txt' : 'neg-txt'}">${r.f_combined >= 0 ? '+' : '−'}${Math.abs(r.f_combined).toFixed(2)}</span> <span class="badge ${r.f_dir}" style="margin-left:4px;">${r.f_dir}</span>${crowdTag}</td>
+      <td class="num card-sub"><span style="color:var(--bull-text);font-weight:600;">${fmtPx(sup, r.currency)}</span> / <span style="color:var(--bear-text);font-weight:600;">${fmtPx(res, r.currency)}</span></td>
+      <td class="ctr"><span class="badge ${r.dominant_position}">${r.dominant_position}</span></td>
     </tr>`;
-  }).join("");
+  }).join("") : `<tr><td colspan="7">${emptyStateHtml("No tickers match the current filters")}</td></tr>`;
   const byRow = Object.fromEntries(rows.map(r => [r.ticker, r]));
   document.querySelectorAll("tr.row-click").forEach(tr => {
     const r = byRow[tr.dataset.t];
-    tr.addEventListener("click", () => {
-      state.selectedTicker = tr.dataset.t; renderAll();
-      navigatePage("deepdive");
-    });
+    const openRow = () => { state.selectedTicker = tr.dataset.t; renderAll(); navigatePage("deepdive"); };
+    tr.addEventListener("click", openRow);
+    tr.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openRow(); } });
     tr.addEventListener("mousemove", ev => showTip(ev, tickerTipHtml(r, "Click to open Deep Dive →")));
     tr.addEventListener("mouseleave", hideTip);
   });
@@ -1423,9 +1691,128 @@ function renderComparisons(rows) {
   });
 }
 
+function convictionRingSvg(score, color) {
+  const s = Math.max(0, Math.min(100, Number(score) || 0));
+  const r = 24, c = 2 * Math.PI * r, off = c * (1 - s / 100);
+  return `<svg width="60" height="60" viewBox="0 0 60 60" aria-label="Conviction ${s.toFixed(0)} of 100" style="flex-shrink:0;">
+    <circle cx="30" cy="30" r="${r}" fill="none" stroke="var(--grid-line)" stroke-width="5"/>
+    <circle cx="30" cy="30" r="${r}" fill="none" stroke="${color}" stroke-width="5"
+      stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"
+      transform="rotate(-90 30 30)"/>
+    <text x="30" y="34.5" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">${s.toFixed(0)}</text>
+  </svg>`;
+}
+
+function renderEntropyCard(row) {
+  const ent = (DETAILS[row.ticker] || {}).entropy || null;
+  document.getElementById("entropyTitle").textContent = `${row.ticker} — Crowd Entropy, Herding & Burst Radar`;
+  if (!ent) {
+    document.getElementById("entropyBadges").innerHTML = "";
+    document.getElementById("entropyBody").innerHTML = `<div class="card-sub">No entropy profile computed for this ticker.</div>`;
+    return;
+  }
+  const herdCls = ent.herding_label.includes("EXTREME") ? "BEARISH" : (ent.herding_label === "CROWDED_CONSENSUS" ? "CAUTION" : (ent.herding_label === "FRAGMENTED" ? "MODERATE" : "NEUTRAL"));
+  const badges = [
+    `<span class="badge ${herdCls}">${esc(ent.herding_label.replace(/_/g, " "))}</span>`,
+    `<span class="badge-tier3">${esc(ent.lead_lag_label.replace(/_/g, " "))}</span>`,
+  ];
+  if (ent.contrarian_warning) badges.push(`<span class="badge-alert" style="color:var(--bear-text);">⚠ CONTRARIAN</span>`);
+  if (ent.burst_detected) badges.push(`<span class="badge-alert" style="color:var(--neu-text);">⚡ BURST</span>`);
+  document.getElementById("entropyBadges").innerHTML = badges.join("");
+
+  const hPct = Math.round(Math.max(0, Math.min(1, ent.normalized_entropy)) * 100);
+  const herdCol = ent.herding_score >= 62 ? "var(--bear)" : (ent.herding_score >= 45 ? "var(--neu)" : "var(--bull)");
+  const accel = Number(ent.sentiment_acceleration || 0);
+  document.getElementById("entropyBody").innerHTML = `
+    <div class="entropy-grid">
+      <div class="entropy-tile" title="0 = unanimous crowd mood, 1 = evenly split between bull/bear/neutral">
+        <div class="entropy-lbl">Shannon Entropy (H)</div>
+        <div class="entropy-val">${ent.normalized_entropy.toFixed(2)}</div>
+        <div class="entropy-meter"><div style="width:${hPct}%;background:var(--primary);"></div></div>
+      </div>
+      <div class="entropy-tile" title="0–100 composite combining low entropy + extreme mean sentiment">
+        <div class="entropy-lbl">Herding Score</div>
+        <div class="entropy-val" style="color:${herdCol};">${ent.herding_score.toFixed(0)}<span style="font-size:12px;color:var(--muted);font-weight:500;"> /100</span></div>
+        <div class="entropy-meter"><div style="width:${Math.min(100, ent.herding_score)}%;background:${herdCol};"></div></div>
+      </div>
+      <div class="entropy-tile" title="Population std dev of per-post sentiment scores">
+        <div class="entropy-lbl">Disagreement (&sigma;) &middot; Burst</div>
+        <div class="entropy-val">${ent.disagreement_std.toFixed(2)} <span style="font-size:11.5px;color:var(--muted);font-weight:500;">&middot; max ${ent.max_posts_1h}/h</span></div>
+      </div>
+      <div class="entropy-tile" title="2nd derivative: recent 48h sentiment velocity minus prior 48h velocity">
+        <div class="entropy-lbl">Sentiment Accel (48h)</div>
+        <div class="entropy-val" style="color:${accel>=0?'var(--bull-text)':'var(--bear-text)'};">${accel>=0?'+':'−'}${Math.abs(accel).toFixed(3)}</div>
+      </div>
+    </div>
+    <div class="card-sub" style="margin-top:9px;">${esc(ent.interpretation || "")}</div>`;
+}
+
+function renderDebateCard(row) {
+  const deb = (DETAILS[row.ticker] || {}).debate || null;
+  document.getElementById("debateTitle").textContent = `${row.ticker} — Adversarial Bull vs. Bear Debate`;
+  if (!deb) {
+    document.getElementById("debateBadges").innerHTML = "";
+    document.getElementById("debateBody").innerHTML = `<div class="card-sub">No adversarial debate computed for this ticker.</div>`;
+    return;
+  }
+  const vCls = deb.arbiter_verdict === "HIGH_CONVICTION" ? "HIGH_CONVICTION" : (deb.arbiter_verdict === "MODERATE" ? "MODERATE" : (deb.arbiter_verdict === "CAUTION" ? "CAUTION" : "AVOID"));
+  const vCol = deb.arbiter_verdict === "HIGH_CONVICTION" ? "var(--bull)" : (deb.arbiter_verdict === "MODERATE" ? "var(--primary)" : (deb.arbiter_verdict === "CAUTION" ? "var(--neu)" : "var(--bear)"));
+  document.getElementById("debateBadges").innerHTML = `<span class="badge-tier3">${esc(deb.mode || "arbiter")}</span>`;
+
+  const bullW = (deb.bull_case || []).reduce((a, x) => a + (Number(x.weight) || 0), 0);
+  const bearW = (deb.bear_case || []).reduce((a, x) => a + (Number(x.weight) || 0), 0);
+  const totW = Math.max(0.01, bullW + bearW);
+  const bullPct = Math.round((bullW / totW) * 100);
+
+  const renderArg = (a, isBull) => `<div class="debate-arg">
+    <div>${esc(a.claim)}</div>
+    <div class="arg-foot">
+      <code class="badge-tier3" style="font-size:9.5px;color:var(--text-secondary);max-width:74%;overflow:hidden;text-overflow:ellipsis;">${esc(a.citation)}</code>
+      <span class="arg-wt"><span class="arg-wt-bar"><i style="width:${Math.round((a.weight||0)*100)}%;background:${isBull?'var(--bull)':'var(--bear)'};"></i></span>${Math.round((a.weight||0)*100)}%</span>
+    </div>
+  </div>`;
+
+  document.getElementById("debateBody").innerHTML = `
+    <div class="arbiter-bar">
+      ${convictionRingSvg(deb.conviction_score, vCol)}
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <span class="badge ${vCls}" style="font-size:11px;">${esc(deb.arbiter_verdict.replace(/_/g, " "))}</span>
+          <span class="badge ${deb.preferred_stance}">${esc(deb.preferred_stance)}</span>
+          <span class="card-sub tab-num" style="margin:0;">Conviction ${deb.conviction_score.toFixed(1)} / 100</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.45;">${esc(deb.rationale)}</div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;margin-bottom:5px;">
+          <span style="color:var(--bull-text);">Bull ${bullPct}%</span>
+          <span style="color:var(--bear-text);">Bear ${100 - bullPct}%</span>
+        </div>
+        <div style="display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--bear-bg);">
+          <div style="width:${bullPct}%;background:var(--bull);"></div>
+          <div style="width:${100 - bullPct}%;background:var(--bear);"></div>
+        </div>
+        <div class="card-sub tab-num" style="font-size:10px;margin-top:4px;text-align:center;">&Sigma;w ${bullW.toFixed(2)} vs ${bearW.toFixed(2)}</div>
+      </div>
+    </div>
+    <div class="debate-grid">
+      <div class="debate-col bull">
+        <div style="font-size:11.5px;font-weight:700;color:var(--bull-text);text-transform:uppercase;letter-spacing:0.04em;">▲ Bull Advocate (${(deb.bull_case||[]).length})</div>
+        ${(deb.bull_case||[]).length ? deb.bull_case.map(a => renderArg(a, true)).join("") : `<div class="card-sub">No strong bullish catalysts detected in selected UTC window.</div>`}
+      </div>
+      <div class="debate-col bear">
+        <div style="font-size:11.5px;font-weight:700;color:var(--bear-text);text-transform:uppercase;letter-spacing:0.04em;">▼ Bear Advocate (${(deb.bear_case||[]).length})</div>
+        ${(deb.bear_case||[]).length ? deb.bear_case.map(a => renderArg(a, false)).join("") : `<div class="card-sub">No strong bearish counter-signals detected in selected UTC window.</div>`}
+      </div>
+    </div>`;
+}
+
 function renderDeepDive(rows) {
   const row = rows.find(r => r.ticker === state.selectedTicker) || rows[0];
-  if (!row) return;
+  if (!row) {
+    document.getElementById("ddHeroBar").innerHTML = emptyStateHtml("No ticker matches the current filters");
+    return;
+  }
   const mut = cMuted(), txt = cText(), grd = cGrid();
 
   document.getElementById("ddHeroBar").innerHTML = `
@@ -1438,11 +1825,14 @@ function renderDeepDive(rows) {
     </div>
     <div class="dd-metrics">
       <div class="dd-m">Current Price<strong>${fmtPx(row.current_price, row.currency)}</strong></div>
-      <div class="dd-m">n+1 Target<strong style="color:${row.prediction.predicted_return_pct>=0?'var(--bull-text)':'var(--bear-text)'}">${fmtPx(row.prediction.predicted_close_n1, row.currency)} (${row.prediction.predicted_return_pct>=0?'+':''}${row.prediction.predicted_return_pct.toFixed(2)}%)</strong></div>
+      <div class="dd-m">n+1 Target<strong style="color:${row.prediction.predicted_return_pct>=0?'var(--bull-text)':'var(--bear-text)'}">${fmtPx(row.prediction.predicted_close_n1, row.currency)} (${row.prediction.predicted_return_pct>=0?'+':'−'}${Math.abs(row.prediction.predicted_return_pct).toFixed(2)}%)</strong></div>
       <div class="dd-m">S1 / R1<strong><span style="color:var(--bull-text);">${fmtPx(row.sr_levels.support_levels?.[0], row.currency)}</span> / <span style="color:var(--bear-text);">${fmtPx(row.sr_levels.resistance_levels?.[0], row.currency)}</span></strong></div>
-      <div class="dd-m">Sentiment<strong><span class="badge ${row.f_dir}">${row.f_combined>=0?'+':''}${row.f_combined.toFixed(2)} ${row.f_dir}</span></strong></div>
+      <div class="dd-m">Sentiment<strong><span class="badge ${row.f_dir}">${row.f_combined>=0?'+':'−'}${Math.abs(row.f_combined).toFixed(2)} ${row.f_dir}</span></strong></div>
       <div class="dd-m">Position<strong><span class="badge ${row.dominant_position}">${row.dominant_position}</span></strong></div>
     </div>`;
+
+  renderEntropyCard(row);
+  renderDebateCard(row);
 
   // Smart Money Concepts (SMC) Deep-Dive Card
   const smc = row.smc || null;
@@ -1748,14 +2138,14 @@ function renderValidation(rows) {
     return `<tr>
       <td><strong>${r.ticker}</strong> <span class="card-sub">${esc(r.asset_name)}</span></td>
       <td><code>${r.exchange}</code></td>
-      <td>${ml.n_oos_samples}</td>
-      <td>${fmtPx(ml.rmse, r.currency)}</td>
-      <td>${fmtPx(ml.mae, r.currency)}</td>
-      <td>${ml.mape_pct.toFixed(3)}%</td>
-      <td>${nv.directional_accuracy_pct.toFixed(1)}%</td>
-      <td><strong>${ml.directional_accuracy_pct.toFixed(1)}%</strong></td>
-      <td class="${d >= 0 ? 'pos-txt' : 'neg-txt'}">${d >= 0 ? '+' : ''}${d.toFixed(1)}%</td>
-      <td>${ml.spearman_ic >= 0 ? '+' : ''}${ml.spearman_ic.toFixed(3)}</td>
+      <td class="num">${ml.n_oos_samples}</td>
+      <td class="num">${fmtPx(ml.rmse, r.currency)}</td>
+      <td class="num">${fmtPx(ml.mae, r.currency)}</td>
+      <td class="num">${ml.mape_pct.toFixed(3)}%</td>
+      <td class="num">${nv.directional_accuracy_pct.toFixed(1)}%</td>
+      <td class="num"><strong>${ml.directional_accuracy_pct.toFixed(1)}%</strong></td>
+      <td class="num ${d >= 0 ? 'pos-txt' : 'neg-txt'}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}%</td>
+      <td class="num">${ml.spearman_ic >= 0 ? '+' : '−'}${Math.abs(ml.spearman_ic).toFixed(3)}</td>
     </tr>`;
   }).join("");
 }
@@ -1773,7 +2163,167 @@ const EVENT_LABELS = {
   BUYBACK_DIVIDEND: "Buybacks",
 };
 
+const KG_REL_STYLE = {
+  supply_chain: { color: "#5750f1", dash: "" },
+  policy:       { color: "#f59e0b", dash: "5 3" },
+  tariff_risk:  { color: "#ef4444", dash: "6 3" },
+  board_stake:  { color: "#8b5cf6", dash: "" },
+  competitor:   { color: "#0ea5e9", dash: "2 3" },
+  macro_rates:  { color: "#64748b", dash: "4 3" },
+};
+let kgLockedId = null;
+
+function kgNodeColor(score) {
+  if (score >= 0.12) return isCvd() ? "#0d9488" : "#10b981";
+  if (score <= -0.12) return isCvd() ? "#ea580c" : "#ef4444";
+  return "#64748b";
+}
+
+function renderKnowledgeGraph() {
+  const wrap = document.getElementById("kgGraphWrap");
+  const insp = document.getElementById("kgInspector");
+  if (!wrap || !KG_DATA || !KG_DATA.nodes || !KG_DATA.nodes.length) {
+    if (wrap) wrap.innerHTML = `<div class="card-sub" style="padding:28px;text-align:center;">Knowledge graph unavailable for this run.</div>`;
+    return;
+  }
+  const vw = KG_DATA.viewbox_width || 960, vh = KG_DATA.viewbox_height || 440;
+  const byId = Object.fromEntries(KG_DATA.nodes.map(n => [n.id, n]));
+  const txt = cText(), mut = cMuted();
+
+  const defs = `<defs>${Object.entries(KG_REL_STYLE).map(([k, st]) =>
+    `<marker id="kga-${k}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="${st.color}"/></marker>`
+  ).join("")}</defs>`;
+
+  const colHeads = `
+    <text x="125" y="20" fill="${mut}" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="0.06em">HKEX EQUITIES</text>
+    <text x="480" y="20" fill="${mut}" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="0.06em">MACRO / SUPPLY-CHAIN / BOARD HUBS</text>
+    <text x="835" y="20" fill="${mut}" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="0.06em">KRX EQUITIES</text>`;
+
+  const edgesSvg = KG_DATA.edges.map((e, i) => {
+    const a = byId[e.source], b = byId[e.target];
+    if (!a || !b) return "";
+    const st = KG_REL_STYLE[e.relation] || KG_REL_STYLE.macro_rates;
+    const sw = (1.1 + (e.weight || 0.5) * 1.9).toFixed(2);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const bend = e.directed ? 0 : (i % 2 === 0 ? 22 : -22);
+    const mx = (a.x + b.x) / 2 - (dy / dist) * bend;
+    const my = (a.y + b.y) / 2 + (dx / dist) * bend;
+    const dPath = `M ${a.x},${a.y} Q ${mx.toFixed(1)},${my.toFixed(1)} ${b.x},${b.y}`;
+    const flowCls = Math.abs(e.active_shock || 0) >= 0.30 ? "kg-edge-flow" : "";
+    const lx = (0.25 * a.x + 0.5 * mx + 0.25 * b.x).toFixed(1);
+    const ly = (0.25 * a.y + 0.5 * my + 0.25 * b.y - 4).toFixed(1);
+    return `<path class="kg-edge ${flowCls}" data-src="${esc(e.source)}" data-tgt="${esc(e.target)}"
+      d="${dPath}" fill="none" stroke="${st.color}" stroke-opacity="0.46" stroke-width="${sw}"
+      ${st.dash && !flowCls ? `stroke-dasharray="${st.dash}"` : ""}
+      ${e.directed ? `marker-end="url(#kga-${e.relation})"` : ""}/>
+      <text class="kg-edge-lbl" data-src="${esc(e.source)}" data-tgt="${esc(e.target)}" x="${lx}" y="${ly}" fill="${txt}" text-anchor="middle">${esc(e.label)}</text>`;
+  }).join("");
+
+  const nodesSvg = KG_DATA.nodes.map(n => {
+    const col = kgNodeColor(n.score || 0);
+    const fill = isDark() ? "#131c31" : "#ffffff";
+    const isHub = n.kind === "hub";
+    const shape = isHub
+      ? `<rect class="kg-ring" x="${n.x - 68}" y="${n.y - 17}" width="136" height="34" rx="8" fill="${fill}" stroke="${col}" stroke-width="1.8"/>`
+      : `<rect class="kg-ring" x="${n.x - 54}" y="${n.y - 19}" width="108" height="38" rx="10" fill="${fill}" stroke="${col}" stroke-width="2"/>`;
+    const subTxt = isHub ? `${n.subtitle} · ${n.score>=0?'+':''}${Number(n.score||0).toFixed(2)}` : `${n.subtitle} · ${n.score>=0?'+':''}${Number(n.score||0).toFixed(2)}`;
+    return `<g class="kg-node" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)} ${esc(n.subtitle)}">
+      <circle cx="${n.x}" cy="${n.y}" r="28" fill="transparent"/>
+      ${shape}
+      <text x="${n.x}" y="${n.y - 2}" fill="${txt}" font-size="${isHub ? 9.5 : 10.5}" font-weight="700" text-anchor="middle">${esc(n.label)}</text>
+      <text x="${n.x}" y="${n.y + 11}" fill="${mut}" font-size="8.5" font-weight="600" text-anchor="middle">${esc(subTxt)}</text>
+    </g>`;
+  }).join("");
+
+  wrap.innerHTML = `<svg class="kg-svg" id="kgSvg" viewBox="0 0 ${vw} ${vh}" role="img" aria-label="Economic and board-interlock contagion graph">
+    ${defs}${colHeads}${edgesSvg}${nodesSvg}
+  </svg>`;
+
+  const svg = document.getElementById("kgSvg");
+  const updateInspector = id => {
+    if (!id || !byId[id]) {
+      insp.innerHTML = `<span class="card-sub">Hover or click any stock or hub node above to inspect direct shock, propagated contagion, and top drivers.</span>`;
+      return;
+    }
+    const n = byId[id];
+    const c = (KG_DATA.contagion || {})[id];
+    if (n.kind === "stock" && c) {
+      const drv = (c.top_drivers || []).map(d => `<code class="badge-tier3">${esc(d)}</code>`).join(" ") || `<span class="card-sub">No active 1-hop spillover</span>`;
+      insp.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+        <strong>${esc(n.label)} <span style="color:var(--muted);font-weight:500;">(${esc(n.subtitle)})</span></strong>
+        <span class="badge-tier3 tab-num">Direct ${c.direct_shock>=0?'+':''}${c.direct_shock.toFixed(2)}</span>
+        <span class="badge-tier3 tab-num">Propagated ${c.propagated_shock>=0?'+':''}${c.propagated_shock.toFixed(2)}</span>
+        <span class="badge ${c.net_contagion>=0.08?'BULLISH':(c.net_contagion<=-0.08?'BEARISH':'NEUTRAL')}">Net ${c.net_contagion>=0?'+':''}${c.net_contagion.toFixed(2)}</span>
+        ${drv}
+      </div>
+      <button class="btn-primary" style="width:auto;padding:5px 11px;font-size:11.5px;" id="kgJumpBtn">Open Deep Dive &rarr;</button>`;
+      document.getElementById("kgJumpBtn").addEventListener("click", () => {
+        state.selectedTicker = n.id; renderAll(); navigatePage("deepdive");
+      });
+    } else {
+      const outEdges = KG_DATA.edges.filter(e => e.source === id || e.target === id);
+      insp.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+        <strong>${esc(n.label)}</strong>
+        <span class="badge-tier3">${esc(n.sector)}</span>
+        <span class="badge ${n.score>=0.12?'BULLISH':(n.score<=-0.12?'BEARISH':'NEUTRAL')}">Hub Shock ${n.score>=0?'+':''}${Number(n.score||0).toFixed(2)}</span>
+        <span class="card-sub">${outEdges.length} linked connections</span>
+      </div>
+      ${kgLockedId ? `<span class="card-sub">Locked · click empty area or Esc to clear</span>` : ""}`;
+    }
+  };
+
+  const applyHighlight = activeId => {
+    svg.querySelectorAll(".is-active, .is-neighbor").forEach(el => el.classList.remove("is-active", "is-neighbor"));
+    if (!activeId) {
+      svg.classList.remove("kg-focused");
+      updateInspector(null);
+      return;
+    }
+    svg.classList.add("kg-focused");
+    const neighbors = new Set([activeId]);
+    svg.querySelectorAll(".kg-edge, .kg-edge-lbl").forEach(el => {
+      if (el.dataset.src === activeId || el.dataset.tgt === activeId) {
+        el.classList.add("is-active");
+        neighbors.add(el.dataset.src);
+        neighbors.add(el.dataset.tgt);
+      }
+    });
+    svg.querySelectorAll(".kg-node").forEach(el => {
+      const nid = el.dataset.id;
+      if (nid === activeId) el.classList.add("is-active");
+      else if (neighbors.has(nid)) el.classList.add("is-neighbor");
+    });
+    updateInspector(activeId);
+  };
+
+  svg.querySelectorAll(".kg-node").forEach(el => {
+    const id = el.dataset.id;
+    el.addEventListener("mouseenter", () => { if (!kgLockedId) applyHighlight(id); });
+    el.addEventListener("mouseleave", () => { if (!kgLockedId) applyHighlight(null); });
+    el.addEventListener("focus", () => { if (!kgLockedId) applyHighlight(id); });
+    el.addEventListener("blur", () => { if (!kgLockedId) applyHighlight(null); });
+    el.addEventListener("click", ev => {
+      ev.stopPropagation();
+      kgLockedId = kgLockedId === id ? null : id;
+      applyHighlight(kgLockedId);
+    });
+    el.addEventListener("keydown", ev => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        kgLockedId = kgLockedId === id ? null : id;
+        applyHighlight(kgLockedId);
+      } else if (ev.key === "Escape") {
+        kgLockedId = null; applyHighlight(null);
+      }
+    });
+  });
+  svg.addEventListener("click", () => { kgLockedId = null; applyHighlight(null); });
+  if (kgLockedId && byId[kgLockedId]) applyHighlight(kgLockedId);
+}
+
 function renderMacroPage(rows) {
+  renderKnowledgeGraph();
   if (!MACRO || (!MACRO.cross_assets?.length && !MACRO.events?.length && !MACRO.ticker_macro_risk?.length)) {
     document.getElementById("macroRegimeCard").innerHTML = `<div class="card-sub">No macro context available for this run.</div>`;
     return;
@@ -1949,7 +2499,21 @@ document.getElementById("langSelect").addEventListener("change", e => {
   state.showOrigIds.clear();
   renderDeepDive(window.__CURRENT_ROWS__ || []);
 });
-document.getElementById("themeToggle").addEventListener("click", () => { document.body.classList.toggle("dark"); renderAll(); });
+function toggleTheme() {
+  document.documentElement.classList.remove("pre-dark");
+  const dark = document.body.classList.toggle("dark");
+  try { localStorage.setItem("crowdpulse_theme", dark ? "dark" : "light"); } catch {}
+  renderAll();
+}
+function toggleCvd() {
+  document.documentElement.classList.remove("pre-cvd");
+  const cvd = document.body.classList.toggle("cvd");
+  try { localStorage.setItem("crowdpulse_cvd", cvd ? "1" : "0"); } catch {}
+  renderAll();
+}
+document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+document.getElementById("cvdToggle").addEventListener("click", toggleCvd);
+document.getElementById("kgResetBtn").addEventListener("click", () => { kgLockedId = null; renderKnowledgeGraph(); });
 document.getElementById("sidebarCsvBtn").addEventListener("click", downloadCsv);
 document.getElementById("tableCsvBtn").addEventListener("click", downloadCsv);
 document.getElementById("exportCsvBtn").addEventListener("click", downloadCsv);
@@ -1960,6 +2524,112 @@ document.getElementById("exportHtmlBtn").addEventListener("click", () => {
   a.click();
 });
 document.getElementById("printPdfBtn").addEventListener("click", () => window.print());
+
+// WAI-ARIA ⌘K Command Palette
+const cmdBackdrop = document.getElementById("cmdBackdrop");
+const cmdInput = document.getElementById("cmdInput");
+const cmdList = document.getElementById("cmdList");
+const cmdTrigger = document.getElementById("cmdTrigger");
+const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || "");
+cmdTrigger.textContent = isMac ? "⌘ K" : "Ctrl K";
+
+let cmdItems = [];
+let cmdActiveIdx = 0;
+let cmdPrevFocus = null;
+
+function buildCmdCatalog() {
+  const items = [];
+  SUMMARIES.forEach(s => items.push({
+    cat: "Tickers", label: `${s.ticker} — ${s.asset_name}`, meta: `${s.exchange} · ${s.local_name}`,
+    run: () => { state.selectedTicker = s.ticker; renderAll(); navigatePage("deepdive"); }
+  }));
+  Object.entries(PAGE_META).forEach(([k, v]) => items.push({
+    cat: "Pages", label: v.title.replace(/&amp;/g, "&"), meta: "Page",
+    run: () => navigatePage(k)
+  }));
+  [
+    { label: "Toggle Dark Mode", meta: "Theme", run: toggleTheme },
+    { label: "Toggle Color-Blind Safe Palette (CVD)", meta: "A11y", run: toggleCvd },
+    { label: "Switch Exchange: All", meta: "Filter", run: () => { state.exchange = "ALL"; state.filterSingleTicker = "ALL"; document.querySelectorAll("#exSelector button").forEach(b => b.classList.toggle("active", b.dataset.ex === "ALL")); renderAll(); } },
+    { label: "Switch Exchange: HKEX", meta: "Filter", run: () => { state.exchange = "HKEX"; state.filterSingleTicker = "ALL"; document.querySelectorAll("#exSelector button").forEach(b => b.classList.toggle("active", b.dataset.ex === "HKEX")); renderAll(); } },
+    { label: "Switch Exchange: KRX", meta: "Filter", run: () => { state.exchange = "KRX"; state.filterSingleTicker = "ALL"; document.querySelectorAll("#exSelector button").forEach(b => b.classList.toggle("active", b.dataset.ex === "KRX")); renderAll(); } },
+    { label: "Reset All Filters", meta: "Filter", run: resetAllFilters },
+    { label: "Export Summary CSV", meta: "Export", run: downloadCsv },
+    { label: "Export HTML Snapshot", meta: "Export", run: () => document.getElementById("exportHtmlBtn").click() },
+    { label: "Print / Save PDF", meta: "Export", run: () => window.print() },
+  ].forEach(a => items.push({ cat: "Actions", ...a }));
+  return items;
+}
+
+function highlightMatch(label, q) {
+  const safe = esc(label);
+  if (!q) return safe;
+  const idx = label.toLowerCase().indexOf(q);
+  if (idx < 0) return safe;
+  return esc(label.slice(0, idx)) + "<mark>" + esc(label.slice(idx, idx + q.length)) + "</mark>" + esc(label.slice(idx + q.length));
+}
+
+function renderCmdList() {
+  const q = cmdInput.value.trim().toLowerCase();
+  const catalog = buildCmdCatalog();
+  cmdItems = q ? catalog.filter(i => i.label.toLowerCase().includes(q) || i.meta.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q)) : catalog;
+  if (cmdActiveIdx >= cmdItems.length) cmdActiveIdx = Math.max(0, cmdItems.length - 1);
+  if (!cmdItems.length) {
+    cmdList.innerHTML = `<li class="card-sub" style="padding:20px;text-align:center;">No matching tickers, pages, or actions.</li>`;
+    cmdInput.removeAttribute("aria-activedescendant");
+    return;
+  }
+  let lastCat = "", html = "";
+  cmdItems.forEach((item, i) => {
+    if (item.cat !== lastCat) { lastCat = item.cat; html += `<li class="cmd-cat">${esc(lastCat)}</li>`; }
+    html += `<li class="cmd-opt" role="option" id="cmd-opt-${i}" aria-selected="${i === cmdActiveIdx}" data-ci="${i}">
+      <span>${highlightMatch(item.label, q)}</span>
+      <span class="cmd-meta">${esc(item.meta)}</span>
+    </li>`;
+  });
+  cmdList.innerHTML = html;
+  cmdInput.setAttribute("aria-activedescendant", `cmd-opt-${cmdActiveIdx}`);
+  const activeEl = document.getElementById(`cmd-opt-${cmdActiveIdx}`);
+  if (activeEl) activeEl.scrollIntoView({ block: "nearest" });
+  cmdList.querySelectorAll(".cmd-opt").forEach(el => {
+    el.addEventListener("mouseenter", () => { cmdActiveIdx = Number(el.dataset.ci); renderCmdList(); });
+    el.addEventListener("click", () => { const it = cmdItems[Number(el.dataset.ci)]; closeCmd(); if (it) it.run(); });
+  });
+}
+
+function openCmd() {
+  cmdPrevFocus = document.activeElement;
+  cmdBackdrop.classList.add("open");
+  const appEl = document.querySelector(".app");
+  if (appEl) appEl.inert = true;
+  cmdInput.value = ""; cmdActiveIdx = 0; renderCmdList();
+  cmdInput.focus();
+}
+function closeCmd() {
+  cmdBackdrop.classList.remove("open");
+  const appEl = document.querySelector(".app");
+  if (appEl) appEl.inert = false;
+  if (cmdPrevFocus && typeof cmdPrevFocus.focus === "function") cmdPrevFocus.focus();
+}
+
+cmdTrigger.addEventListener("click", openCmd);
+cmdBackdrop.addEventListener("click", ev => { if (ev.target === cmdBackdrop) closeCmd(); });
+cmdInput.addEventListener("input", () => { cmdActiveIdx = 0; renderCmdList(); });
+cmdInput.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowDown") { ev.preventDefault(); cmdActiveIdx = Math.min(cmdItems.length - 1, cmdActiveIdx + 1); renderCmdList(); }
+  else if (ev.key === "ArrowUp") { ev.preventDefault(); cmdActiveIdx = Math.max(0, cmdActiveIdx - 1); renderCmdList(); }
+  else if (ev.key === "Enter") { ev.preventDefault(); const it = cmdItems[cmdActiveIdx]; closeCmd(); if (it) it.run(); }
+  else if (ev.key === "Escape") { ev.preventDefault(); closeCmd(); }
+});
+document.addEventListener("keydown", ev => {
+  if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") {
+    ev.preventDefault();
+    if (cmdBackdrop.classList.contains("open")) closeCmd();
+    else openCmd();
+  } else if (ev.key === "Escape" && cmdBackdrop.classList.contains("open")) {
+    closeCmd();
+  }
+});
 
 renderAll();
 </script>
@@ -1983,6 +2653,7 @@ def write_html_report(
     per_ticker_metrics: Optional[Dict[str, List[ModelMetrics]]] = None,
     backtest: Optional[Any] = None,
     macro_context: Optional[Any] = None,
+    knowledge_graph: Optional[Any] = None,
 ) -> Path:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     details = ticker_details or {}
@@ -2011,6 +2682,7 @@ def write_html_report(
         metrics_json=json.dumps([m.model_dump(mode="json") for m in metrics], ensure_ascii=False),
         backtest_json=json.dumps(backtest.model_dump(mode="json") if backtest is not None else {}, ensure_ascii=False),
         macro_json=json.dumps(macro_context.model_dump(mode="json") if macro_context is not None else {}, ensure_ascii=False),
+        kg_json=json.dumps(knowledge_graph.model_dump(mode="json") if knowledge_graph is not None else {}, ensure_ascii=False),
         sync_json=json.dumps(meta, ensure_ascii=False),
         dates_json=json.dumps(all_dates, ensure_ascii=False),
     )

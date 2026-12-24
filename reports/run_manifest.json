@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-24T18:09:19.741136+00:00",
+  "generated_at_utc": "2026-12-24T18:28:03.885998+00:00",
   "mode": "live",
   "lookback_days": 10,
   "bar_interval": "1h",
@@ -45,7 +45,43 @@
       "max_items_per_channel": 80
     }
   },
-  "actor_runs_executed": [],
+  "actor_runs_executed": [
+    {
+      "actor_id": "apify/playwright-scraper",
+      "source": "aastocks",
+      "ticker": "0700.HK",
+      "items_fetched": 20,
+      "cached": false
+    },
+    {
+      "actor_id": "apify/playwright-scraper",
+      "source": "aastocks",
+      "ticker": "9988.HK",
+      "items_fetched": 20,
+      "cached": false
+    },
+    {
+      "actor_id": "apify/playwright-scraper",
+      "source": "aastocks",
+      "ticker": "3690.HK",
+      "items_fetched": 20,
+      "cached": false
+    },
+    {
+      "actor_id": "apify/playwright-scraper",
+      "source": "aastocks",
+      "ticker": "1810.HK",
+      "items_fetched": 20,
+      "cached": false
+    },
+    {
+      "actor_id": "apify/playwright-scraper",
+      "source": "aastocks",
+      "ticker": "0005.HK",
+      "items_fetched": 20,
+      "cached": false
+    }
+  ],
   "news_provider": "tavily",
   "extractor": "lexicon-multilingual-v1",
   "walk_forward_metrics": [
@@ -508,9 +544,146 @@
     "n_cross_assets": 9,
     "n_events": 40
   },
+  "knowledge_graph": {
+    "n_nodes": 17,
+    "n_edges": 36,
+    "hub_shocks": {
+      "HUB_FED_RATES": -1.0,
+      "HUB_CHINA_STIM": -0.186,
+      "HUB_AI_NVDA": 0.462,
+      "HUB_US_TARIFF": -1.0,
+      "HUB_EV_TESLA": 0.387,
+      "HUB_BOJ_FX": -1.0,
+      "HUB_PROSUS": -1.0
+    }
+  },
+  "entropy_summary": {
+    "0700.HK": {
+      "herding_score": 43.2,
+      "herding_label": "BALANCED",
+      "contrarian_warning": false,
+      "burst_detected": true,
+      "lead_lag_label": "NEWS_LED"
+    },
+    "9988.HK": {
+      "herding_score": 46.9,
+      "herding_label": "BALANCED",
+      "contrarian_warning": false,
+      "burst_detected": true,
+      "lead_lag_label": "NEWS_LED"
+    },
+    "3690.HK": {
+      "herding_score": 36.0,
+      "herding_label": "BALANCED",
+      "contrarian_warning": false,
+      "burst_detected": true,
+      "lead_lag_label": "NEWS_LED"
+    },
+    "1810.HK": {
+      "herding_score": 38.9,
+      "herding_label": "BALANCED",
+      "contrarian_warning": false,
+      "burst_detected": true,
+      "lead_lag_label": "NEWS_LED"
+    },
+    "0005.HK": {
+      "herding_score": 46.0,
+      "herding_label": "BALANCED",
+      "contrarian_warning": false,
+      "burst_detected": true,
+      "lead_lag_label": "NEWS_LED"
+    },
+    "005930.KS": {
+      "herding_score": 29.1,
+      "herding_label": "BALANCED",
+      "contrarian_warning": false,
+      "burst_detected": true,
+      "lead_lag_label": "NEWS_LED"
+    },
+    "000660.KS": {
+      "herding_score": 18.5,
+      "herding_label": "BALANCED",
+      "contrarian_warning": false,
+      "burst_detected": true,
+      "lead_lag_label": "NEWS_LED"
+    },
+    "035420.KS": {
+      "herding_score": 33.2,
+      "herding_label": "BALANCED",
+      "contrarian_warning": false,
+      "burst_detected": true,
+      "lead_lag_label": "NEWS_LED"
+    },
+    "005380.KS": {
+      "herding_score": 29.2,
+      "herding_label": "BALANCED",
+      "contrarian_warning": false,
+      "burst_detected": true,
+      "lead_lag_label": "NEWS_LED"
+    },
+    "373220.KS": {
+      "herding_score": 33.3,
+      "herding_label": "BALANCED",
+      "contrarian_warning": false,
+      "burst_detected": true,
+      "lead_lag_label": "NEWS_LED"
+    }
+  },
+  "debate_summary": {
+    "0700.HK": {
+      "arbiter_verdict": "CAUTION",
+      "conviction_score": 50.0,
+      "preferred_stance": "BEARISH"
+    },
+    "9988.HK": {
+      "arbiter_verdict": "CAUTION",
+      "conviction_score": 53.0,
+      "preferred_stance": "BEARISH"
+    },
+    "3690.HK": {
+      "arbiter_verdict": "CAUTION",
+      "conviction_score": 39.0,
+      "preferred_stance": "BULLISH"
+    },
+    "1810.HK": {
+      "arbiter_verdict": "CAUTION",
+      "conviction_score": 39.0,
+      "preferred_stance": "BULLISH"
+    },
+    "0005.HK": {
+      "arbiter_verdict": "CAUTION",
+      "conviction_score": 50.0,
+      "preferred_stance": "BEARISH"
+    },
+    "005930.KS": {
+      "arbiter_verdict": "CAUTION",
+      "conviction_score": 36.0,
+      "preferred_stance": "BULLISH"
+    },
+    "000660.KS": {
+      "arbiter_verdict": "AVOID",
+      "conviction_score": 35.0,
+      "preferred_stance": "BEARISH"
+    },
+    "035420.KS": {
+      "arbiter_verdict": "AVOID",
+      "conviction_score": 34.0,
+      "preferred_stance": "NEUTRAL"
+    },
+    "005380.KS": {
+      "arbiter_verdict": "AVOID",
+      "conviction_score": 26.0,
+      "preferred_stance": "NEUTRAL"
+    },
+    "373220.KS": {
+      "arbiter_verdict": "AVOID",
+      "conviction_score": 35.0,
+      "preferred_stance": "BEARISH"
+    }
+  },
   "sync_meta": {
-    "pipeline_run_utc": "2026-12-24T18:09:19.741136+00:00",
-    "apify_last_post_utc": "2026-12-24T18:08:31.106616+00:00",
+    "pipeline_run_utc": "2026-12-24T18:28:03.885998+00:00",
+    "apify_last_post_utc": "2026-12-24T18:27:18.079966+00:00",
     "news_last_item_utc": "2026-12-24T12:39:50.399890+00:00",
     "price_last_bar_utc": "2026-12-24T06:00:00+00:00",
     "available_sources": [

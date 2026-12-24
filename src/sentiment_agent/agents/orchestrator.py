@@ -11,7 +11,10 @@ from typing import Any, Dict, List
 import numpy as np
 import pandas as pd
 
+from sentiment_agent.agents.debate import run_ticker_debate
+from sentiment_agent.agents.entropy import compute_entropy_profile
 from sentiment_agent.agents.extractor import SentimentExtractor
+from sentiment_agent.agents.knowledge_graph import build_knowledge_graph
 from sentiment_agent.agents.macro_events import build_macro_context
 from sentiment_agent.agents.smc import compute_smc_analysis
 from sentiment_agent.agents.technicals import compute_support_resistance
@@ -180,6 +183,12 @@ def run_pipeline(
         cache_dir=settings.cache_dir,
         live=not is_demo,
     )
+    kg_payload = build_knowledge_graph(
+        ticker_events={r.ticker: r.event_shock_score for r in macro_ctx.ticker_macro_risk},
+        global_risk_score=macro_ctx.global_risk_score,
+        macro_events=macro_ctx.events,
+    )
+    macro_risk_by_ticker = {r.ticker: r for r in macro_ctx.ticker_macro_risk}
 
     # Assemble per-ticker summaries (last `lookback_days` window metrics for report)
     summaries: List[TickerSummary] = []
@@ -318,6 +327,9 @@ def run_pipeline(
         cache_path=settings.cache_dir / "translations.json",
         enabled=not is_demo,
     )
+    summary_by_ticker = {s.ticker: s for s in summaries}
+    entropy_by_ticker: Dict[str, Dict[str, Any]] = {}
+    debate_by_ticker: Dict[str, Dict[str, Any]] = {}
     ticker_details: Dict[str, Dict[str, Any]] = {}
     all_sources_seen: set[str] = set()
     for ex_code, ex_cfg, asset in universe.all_assets():
@@ -435,12 +447,58 @@ def run_pipeline(
             for _, row in t_oos.iterrows()
         ]
 
+        entropy_profile = compute_entropy_profile(
+            ticker=asset.ticker,
+            posts=recent_posts,
+            news_items=recent_news,
+            post_sentiments={pid: ext.sentiment_score for pid, ext in s_ext_map.items()},
+        )
+        debate_posts = [
+            {
+                "post_id": p.post_id,
+                "source": p.source,
+                "timestamp_utc": p.timestamp_utc,
+                "text": p.text,
+                "sentiment_score": s_ext_map[p.post_id].sentiment_score,
+                "engagement_weight": float(p.engagement_weight),
+            }
+            for p in recent_posts
+            if p.post_id in s_ext_map
+        ]
+        debate_news = [
+            {
+                "news_id": n.news_id,
+                "source_domain": n.source_domain or n.provider,
+                "timestamp_utc": n.timestamp_utc,
+                "title": n.title,
+                "snippet": n.snippet,
+                "sentiment_score": n_ext_by_id[n.news_id].sentiment_score if n.news_id in n_ext_by_id else 0.0,
+            }
+            for n in recent_news
+        ]
+        t_summary = summary_by_ticker[asset.ticker]
+        debate_res = run_ticker_debate(
+            summary=t_summary,
+            posts=debate_posts,
+            news=debate_news,
+            smc=t_summary.smc,
+            entropy=entropy_profile,
+            contagion=kg_payload.contagion.get(asset.ticker),
+            macro_risk=macro_risk_by_ticker.get(asset.ticker),
+            global_regime=macro_ctx.regime,
+        )
+        debate_dict = debate_res.model_dump(mode="json")
+        entropy_by_ticker[asset.ticker] = entropy_profile
+        debate_by_ticker[asset.ticker] = debate_dict
+
         ticker_details[asset.ticker] = {
             "ohlc": ohlc_series,
             "posts": compact_posts,
             "news": compact_news,
             "oos_series": oos_series,
             "oos_metrics": [m.model_dump() for m in wf.per_ticker_metrics.get(asset.ticker, [])],
+            "entropy": entropy_profile,
+            "debate": debate_dict,
         }
 
     translator.save()
@@ -475,6 +533,29 @@ def run_pipeline(
             "n_cross_assets": len(macro_ctx.cross_assets),
             "n_events": len(macro_ctx.events),
         },
+        "knowledge_graph": {
+            "n_nodes": len(kg_payload.nodes),
+            "n_edges": len(kg_payload.edges),
+            "hub_shocks": kg_payload.hub_shocks,
+        },
+        "entropy_summary": {
+            t: {
+                "herding_score": e["herding_score"],
+                "herding_label": e["herding_label"],
+                "contrarian_warning": e["contrarian_warning"],
+                "burst_detected": e["burst_detected"],
+                "lead_lag_label": e["lead_lag_label"],
+            }
+            for t, e in entropy_by_ticker.items()
+        },
+        "debate_summary": {
+            t: {
+                "arbiter_verdict": d["arbiter_verdict"],
+                "conviction_score": d["conviction_score"],
+                "preferred_stance": d["preferred_stance"],
+            }
+            for t, d in debate_by_ticker.items()
+        },
         "sync_meta": sync_meta,
     }
 
@@ -494,6 +575,7 @@ def run_pipeline(
         per_ticker_metrics=wf.per_ticker_metrics,
         backtest=backtest,
         macro_context=macro_ctx,
+        knowledge_graph=kg_payload,
     )
     export_paths = write_markdown_and_exports(
         output_dir=out_dir,
