@@ -320,16 +320,16 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
   #tooltip {
     position: fixed; pointer-events: none; z-index: 9999; display: none;
     background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
-    padding: 11px 13px; font-size: 11.5px; color: var(--text); width: 256px;
+    padding: 12px 14px; font-size: 11.5px; color: var(--text); width: 304px;
     box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
     backdrop-filter: blur(8px);
     transition: opacity .12s ease;
   }
   .tip-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
   .tip-title { font-weight: 700; font-size: 12.5px; }
-  .tip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 11px; color: var(--muted); }
-  .tip-grid b { display: block; color: var(--text); font-size: 11.5px; margin-top: 1px; }
-  .tip-foot { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-soft); font-size: 10.5px; color: var(--primary); font-weight: 600; display: flex; justify-content: space-between; }
+  .tip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 11px; color: var(--muted); }
+  .tip-grid b { display: block; color: var(--text); font-size: 11.5px; margin-top: 1px; white-space: nowrap; }
+  .tip-foot { margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--border-soft); font-size: 10.5px; color: var(--primary); font-weight: 600; display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; }
   .page-view { display: none; flex-direction: column; gap: 18px; }
   .page-view.active { display: flex; animation: fadeUp .18s ease; }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -765,7 +765,7 @@ const state = {
 const tt = document.getElementById("tooltip");
 function showTip(ev, html) {
   tt.innerHTML = html; tt.style.display = "block";
-  const tw = 266, th = tt.offsetHeight || 140;
+  const tw = 314, th = tt.offsetHeight || 150;
   let x = ev.clientX + 16, y = ev.clientY + 14;
   if (x + tw > window.innerWidth - 10) x = ev.clientX - tw - 14;
   if (y + th > window.innerHeight - 10) y = ev.clientY - th - 14;
