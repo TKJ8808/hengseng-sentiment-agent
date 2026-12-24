@@ -181,7 +181,30 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
   .hero-price, .kpi-val, .tk-px, .watch-right, .dd-m strong, .date-tag, td.num, th.num, .tab-num, svg text {
     font-variant-numeric: tabular-nums lining-nums;
   }
-  .app { display: grid; grid-template-columns: 242px minmax(0, 1fr); min-height: 100vh; }
+  .app { display: grid; grid-template-columns: 242px minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns 180ms var(--ease-out); }
+  .app.sb-right { grid-template-columns: minmax(0, 1fr) 242px; }
+  .app.sb-right aside.sidebar { order: 2; border-right: none; border-left: 1px solid var(--border); }
+  .app.sb-right .main-shell { order: 1; }
+  .app.sb-closed { grid-template-columns: minmax(0, 1fr) !important; }
+  .app.sb-closed aside.sidebar {
+    position: fixed; top: 0; left: 0; width: 256px; z-index: 60;
+    transform: translateX(-105%); box-shadow: 14px 0 36px rgba(9, 14, 26, 0.22);
+    transition: transform 200ms var(--ease-out);
+  }
+  .app.sb-closed.sb-right aside.sidebar { left: auto; right: 0; transform: translateX(105%); box-shadow: -14px 0 36px rgba(9, 14, 26, 0.22); }
+  .app.sb-closed.sb-peek aside.sidebar { transform: translateX(0); }
+  .sb-backdrop {
+    position: fixed; inset: 0; z-index: 55; background: rgba(9, 14, 26, 0.36);
+    display: none; backdrop-filter: blur(2px);
+  }
+  .app.sb-closed.sb-peek ~ .sb-backdrop { display: block; }
+  .sb-ctrl-btn {
+    width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--card-bg); color: var(--muted); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 12px;
+    transition: border-color var(--dur-fast), color var(--dur-fast);
+  }
+  .sb-ctrl-btn:hover { border-color: var(--primary); color: var(--primary); }
 
   /* SIDEBAR */
   aside.sidebar {
@@ -645,7 +668,10 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
         </span>
         <span>CrowdPulse</span>
       </div>
-      <span class="mode-badge" style="padding:2px 7px;font-size:9.5px;">{{ 'DEMO' if is_demo else 'LIVE' }}</span>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <button class="sb-ctrl-btn" id="sidebarDockBtn" title="Move menu Left / Right">⇄</button>
+        <button class="sb-ctrl-btn" id="sidebarCollapseBtn" title="Collapse menu (Ctrl+B)">«</button>
+      </div>
     </div>
 
     <div>
@@ -700,10 +726,15 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
   <!-- RIGHT SHELL -->
   <div class="main-shell">
     <header class="topbar">
-      <div class="search-wrap">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+        <button class="icon-btn" id="sidebarToggle" title="Slide Menu open / closed (Ctrl+B)" style="border-radius:8px;flex-shrink:0;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
         <input type="text" id="searchInput" placeholder="Search tickers or assets..." />
         <span class="kbd" id="cmdTrigger" title="Open Command Palette (Ctrl/Cmd+K)">⌘ K</span>
+      </div>
       </div>
       <div class="topbar-right">
         <span class="session-pill" id="sessionStatus" title="Exchange trading hours (HKT / KST)">HKEX — · KRX —</span>
@@ -1132,6 +1163,7 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
     </main>
   </div>
 </div>
+<div class="sb-backdrop" id="sbBackdrop"></div>
 
 <script>
 const SUMMARIES = {{ summaries_json }};
@@ -2775,6 +2807,66 @@ function toggleTheme() {
   renderAll();
 }
 function toggleCvd() { setConvention(getConv() === "cvd" ? "western" : "cvd"); }
+// Slide-out & Left/Right Dockable Sidebar Menu
+const appShell = document.querySelector(".app");
+const sbBackdrop = document.getElementById("sbBackdrop");
+const sbState = {
+  side: (() => { try { return localStorage.getItem("crowdpulse_sb_side") || "left"; } catch { return "left"; } })(),
+  closed: (() => { try { return localStorage.getItem("crowdpulse_sb_closed") === "1"; } catch { return false; } })(),
+  peek: false,
+};
+function syncSidebar() {
+  if (!appShell) return;
+  appShell.classList.toggle("sb-right", sbState.side === "right");
+  appShell.classList.toggle("sb-closed", sbState.closed);
+  appShell.classList.toggle("sb-peek", sbState.closed && sbState.peek);
+  const colBtn = document.getElementById("sidebarCollapseBtn");
+  if (colBtn) colBtn.textContent = sbState.side === "right" ? "»" : "«";
+  const dkBtn = document.getElementById("sidebarDockBtn");
+  if (dkBtn) dkBtn.title = sbState.side === "right" ? "Dock menu on Left" : "Dock menu on Right";
+}
+function toggleSidebarOpen() {
+  if (sbState.closed) { sbState.peek = !sbState.peek; }
+  else { sbState.closed = true; sbState.peek = false; try { localStorage.setItem("crowdpulse_sb_closed", "1"); } catch {} }
+  syncSidebar();
+}
+function expandSidebar() {
+  sbState.closed = false; sbState.peek = false;
+  try { localStorage.setItem("crowdpulse_sb_closed", "0"); } catch {}
+  syncSidebar();
+}
+function toggleSidebarSide() {
+  sbState.side = sbState.side === "right" ? "left" : "right";
+  try { localStorage.setItem("crowdpulse_sb_side", sbState.side); } catch {}
+  syncSidebar();
+}
+document.getElementById("sidebarToggle").addEventListener("click", () => {
+  if (sbState.closed) {
+    sbState.peek = !sbState.peek; syncSidebar();
+  } else {
+    sbState.closed = true; sbState.peek = false;
+    try { localStorage.setItem("crowdpulse_sb_closed", "1"); } catch {}
+    syncSidebar();
+  }
+});
+document.getElementById("sidebarCollapseBtn").addEventListener("click", () => {
+  sbState.closed = true; sbState.peek = false;
+  try { localStorage.setItem("crowdpulse_sb_closed", "1"); } catch {}
+  syncSidebar();
+});
+document.getElementById("sidebarDockBtn").addEventListener("click", toggleSidebarSide);
+if (sbBackdrop) sbBackdrop.addEventListener("click", () => { sbState.peek = false; syncSidebar(); });
+document.querySelectorAll(".nav-item[data-page]").forEach(btn => btn.addEventListener("click", () => {
+  if (sbState.closed && sbState.peek) { sbState.peek = false; syncSidebar(); }
+}));
+document.addEventListener("keydown", ev => {
+  if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "b") {
+    ev.preventDefault();
+    if (sbState.closed) expandSidebar(); else toggleSidebarOpen();
+  }
+});
+syncSidebar();
+
 document.getElementById("themeToggle").addEventListener("click", toggleTheme);
 document.getElementById("convSelect").addEventListener("change", e => setConvention(e.target.value));
 (function syncConvSel(){ const s = document.getElementById("convSelect"); if (s) s.value = getConv(); })();
@@ -2816,6 +2908,8 @@ function buildCmdCatalog() {
   }));
   [
     { label: "Toggle Dark Mode", meta: "Theme", run: toggleTheme },
+    { label: "Toggle Slide Menu (Ctrl+B)", meta: "Layout", run: () => { if (sbState.closed) expandSidebar(); else toggleSidebarOpen(); } },
+    { label: "Move Menu: Left / Right", meta: "Layout", run: toggleSidebarSide },
     { label: "Colors: Western / HKEX (▲Green ▼Red)", meta: "Palette", run: () => setConvention("western") },
     { label: "Colors: KRX Style (▲Red ▼Blue)", meta: "Palette", run: () => setConvention("krx") },
     { label: "Colors: Asia Style (▲Red ▼Green)", meta: "Palette", run: () => setConvention("asia") },
@@ -3181,36 +3275,101 @@ function render3dFrame() {
       hits.push({ kind: "city", id: c.id, x: sx, y: sy, r: 16, data: c, shock });
     });
   } else {
-    const scale = Math.min(w, h) * 0.44, persp = 3.2;
+    // 3D CONTAGION GALAXY — orbital ecliptic rings + curved comet links + pill labels + focus dim
+    const scale = Math.min(w, h) * 0.45, persp = 3.1;
+    // Deep nebula aura
+    const neb = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.55);
+    neb.addColorStop(0, "rgba(87, 80, 241, 0.20)");
+    neb.addColorStop(0.45, "rgba(14, 165, 233, 0.06)");
+    neb.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = neb; ctx.fillRect(0, 0, w, h);
+
+    // Draw 3 tilted orbital rings (HKEX left, Hubs center, KRX right)
+    const drawOrbit = (ox, rad, col) => {
+      ctx.strokeStyle = hexToRgba(col, 0.24); ctx.lineWidth = 1.1; ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        const rp = rot3D([ox, Math.sin(a) * rad, Math.cos(a) * rad], s3d.yaw, s3d.pitch);
+        const k = persp / (persp - rp[2]);
+        const sx = cx + rp[0] * scale * k, sy = cy - rp[1] * scale * k;
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    drawOrbit(-0.95, 0.58, "#10b981");
+    drawOrbit(0.0, 0.72, "#818cf8");
+    drawOrbit(0.95, 0.58, "#38bdf8");
+
     const proj = buildGalaxyNodes().map(n => {
       const rp = rot3D(n.p, s3d.yaw, s3d.pitch), k = persp / (persp - rp[2]);
       return { n, x: cx + rp[0] * scale * k, y: cy - rp[1] * scale * k, z: rp[2], k };
     });
     const byId = Object.fromEntries(proj.map(o => [o.n.id, o]));
-    ((KG_DATA && KG_DATA.edges) ? KG_DATA.edges : []).forEach((e, idx) => {
+    const hovId = s3d.hoverItem ? s3d.hoverItem.id : null;
+    const neighbors = new Set(hovId ? [hovId] : []);
+    const edges = (KG_DATA && KG_DATA.edges) ? KG_DATA.edges : [];
+    if (hovId) edges.forEach(e => { if (e.source === hovId || e.target === hovId) { neighbors.add(e.source); neighbors.add(e.target); } });
+
+    // Curved Bézier 3D edges with multi-tail comet particles
+    edges.forEach((e, idx) => {
       const a = byId[e.source], b = byId[e.target]; if (!a || !b) return;
       const shock = Number(e.active_shock || 0);
-      const col = shock >= 0.12 ? dirColor("BULLISH") : (shock <= -0.12 ? dirColor("BEARISH") : "#7c75ff");
-      const active = s3d.hoverItem && (s3d.hoverItem.id === e.source || s3d.hoverItem.id === e.target);
-      ctx.strokeStyle = hexToRgba(col, active ? 0.90 : 0.24); ctx.lineWidth = active ? 2.2 : 1.0;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      if (Math.abs(shock) >= 0.25 || active) {
-        const pf = (s3d.t * 0.45 + idx * 0.13) % 1;
-        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(a.x + (b.x - a.x) * pf, a.y + (b.y - a.y) * pf, active ? 2.9 : 2.0, 0, Math.PI * 2); ctx.fill();
+      const col = shock >= 0.12 ? dirColor("BULLISH") : (shock <= -0.12 ? dirColor("BEARISH") : "#818cf8");
+      const active = hovId && (e.source === hovId || e.target === hovId);
+      const dim = hovId && !active;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - (idx % 2 === 0 ? 18 : -14);
+      ctx.strokeStyle = hexToRgba(col, active ? 0.92 : (dim ? 0.08 : 0.28));
+      ctx.lineWidth = active ? 2.1 : 1.0;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(mx, my, b.x, b.y); ctx.stroke();
+
+      if ((Math.abs(shock) >= 0.22 && !dim) || active) {
+        const headF = (s3d.t * (active ? 0.48 : 0.30) + idx * 0.13) % 1;
+        for (let tail = 0; tail < 5; tail++) {
+          const t = (headF - tail * 0.03 + 1) % 1, inv = 1 - t;
+          const px = inv * inv * a.x + 2 * inv * t * mx + t * t * b.x;
+          const py = inv * inv * a.y + 2 * inv * t * my + t * t * b.y;
+          ctx.fillStyle = tail === 0 ? "#ffffff" : hexToRgba(col, 0.88 - tail * 0.16);
+          ctx.beginPath(); ctx.arc(px, py, tail === 0 ? (active ? 2.7 : 2.1) : Math.max(0.8, 2.0 - tail * 0.3), 0, Math.PI * 2); ctx.fill();
+        }
       }
     });
-    proj.sort((a, b) => a.z - b.z).forEach(({ n, x, y, k }) => {
+
+    // Depth-sorted glowing spheres + crisp dark-pill labels
+    proj.sort((a, b) => a.z - b.z).forEach(({ n, x, y, z, k }) => {
       const col = kgNodeColor(Number(n.score || 0));
-      const isHov = s3d.hoverItem && s3d.hoverItem.id === n.id;
-      const rad = ((n.kind === "hub" ? 7.5 : 10) * k) + (isHov ? 3 : 0);
-      const g = ctx.createRadialGradient(x - rad * 0.3, y - rad * 0.3, 1, x, y, rad * 1.4);
-      g.addColorStop(0, "#ffffff"); g.addColorStop(0.28, col); g.addColorStop(1, hexToRgba(col, 0.15));
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad * 1.25, 0, Math.PI * 2); ctx.fill();
-      ctx.font = `${isHov ? 700 : 600} ${Math.max(9, Math.round(9.5 * k))}px ui-monospace, monospace`;
-      ctx.fillStyle = "rgba(241,245,249,0.92)"; ctx.textAlign = "center";
-      ctx.fillText(n.kind === "hub" ? n.subtitle : n.label.split(".")[0], x, y - rad - 4);
-      ctx.textAlign = "start";
-      hits.push({ kind: "kg", id: n.id, x, y, r: rad + 8, data: n, shock: Number(n.score || 0) });
+      const isHov = hovId === n.id;
+      const isDim = hovId && !neighbors.has(n.id);
+      const alpha = isDim ? 0.22 : Math.max(0.45, Math.min(1, k * 0.78));
+      const rad = ((n.kind === "hub" ? 7.0 : 9.5) * k) + (isHov ? 3.2 : 0);
+
+      // Soft outer halo
+      const halo = ctx.createRadialGradient(x, y, rad * 0.3, x, y, rad * 2.2);
+      halo.addColorStop(0, hexToRgba(col, 0.42 * alpha)); halo.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, rad * 2.2, 0, Math.PI * 2); ctx.fill();
+
+      // Core shaded sphere
+      const g = ctx.createRadialGradient(x - rad * 0.32, y - rad * 0.32, 0.8, x, y, rad);
+      g.addColorStop(0, `rgba(255,255,255,${alpha})`);
+      g.addColorStop(0.32, hexToRgba(col, alpha));
+      g.addColorStop(1, hexToRgba("#0b1120", 0.92 * alpha));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+      if (isHov || !isDim) {
+        ctx.strokeStyle = hexToRgba(isHov ? "#ffffff" : col, 0.7 * alpha); ctx.lineWidth = isHov ? 1.5 : 0.9; ctx.stroke();
+      }
+
+      // Pill badge label
+      const scTxt = `${Number(n.score || 0) >= 0 ? '+' : '−'}${Math.abs(Number(n.score || 0)).toFixed(2)}`;
+      const tag = n.kind === "hub" ? `${n.subtitle} ${scTxt}` : `${n.label.split(".")[0]} ${scTxt}`;
+      ctx.font = `${isHov ? 700 : 600} ${isHov ? 10 : 8.5}px ui-monospace, monospace`;
+      const tw = ctx.measureText(tag).width + 8;
+      const lx = x - tw / 2, ly = y - rad - 17;
+      ctx.fillStyle = `rgba(9, 14, 26, ${0.80 * alpha})`;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, tw, 13, 4) : ctx.rect(lx, ly, tw, 13); ctx.fill();
+      ctx.strokeStyle = hexToRgba(col, (isHov ? 0.9 : 0.45) * alpha); ctx.lineWidth = 0.7; ctx.stroke();
+      ctx.fillStyle = `rgba(248, 250, 252, ${alpha})`;
+      ctx.fillText(tag, lx + 4, ly + 9.6);
+      hits.push({ kind: "kg", id: n.id, x, y, r: rad + 9, data: n, shock: Number(n.score || 0) });
     });
   }
   window.__S3D_HITS__ = hits;
