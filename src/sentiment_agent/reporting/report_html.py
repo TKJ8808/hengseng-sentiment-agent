@@ -2906,7 +2906,7 @@ document.addEventListener("keydown", ev => {
 // =========================================================================
 const s3d = {
   mode: "globe",
-  yaw: 1.88,
+  yaw: -2.06,
   pitch: 0.36,
   spin: !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
   dragging: false,
@@ -2918,15 +2918,75 @@ const s3d = {
 };
 
 const GLOBE_CITIES = [
-  { id: "HK", name: "Hong Kong (HKEX)", lat: 22.3, lon: 114.2, kind: "exchange", hub: "HUB_CHINA_STIM", geoKey: "china_hk" },
-  { id: "KR", name: "Seoul (KRX)", lat: 37.6, lon: 127.0, kind: "exchange", hub: "HUB_AI_NVDA", geoKey: "korea" },
-  { id: "BJ", name: "Beijing (PBoC / Policy)", lat: 39.9, lon: 116.4, kind: "hub", hub: "HUB_CHINA_STIM", geoKey: "china_hk" },
-  { id: "TK", name: "Tokyo (BoJ / FX)", lat: 35.7, lon: 139.7, kind: "hub", hub: "HUB_BOJ_FX", geoKey: "row" },
-  { id: "US", name: "Washington (Fed / Tariffs)", lat: 38.9, lon: -77.0, kind: "hub", hub: "HUB_US_TARIFF", geoKey: "us" },
-  { id: "SV", name: "Silicon Valley (NVIDIA / AI)", lat: 37.4, lon: -122.0, kind: "hub", hub: "HUB_AI_NVDA", geoKey: "us" },
-  { id: "EU", name: "Europe / Prosus (Board)", lat: 52.3, lon: 4.9, kind: "hub", hub: "HUB_PROSUS", geoKey: "row" },
-  { id: "SG", name: "Singapore (APAC Flow)", lat: 1.35, lon: 103.8, kind: "hub", hub: "HUB_EV_TESLA", geoKey: "row" },
+  { id: "HK", lbl: "HKEX", name: "Hong Kong (HKEX)", lat: 22.3, lon: 114.2, kind: "exchange", hub: "HUB_CHINA_STIM", geoKey: "china_hk" },
+  { id: "KR", lbl: "KRX", name: "Seoul (KRX)", lat: 37.6, lon: 127.0, kind: "exchange", hub: "HUB_AI_NVDA", geoKey: "korea" },
+  { id: "BJ", lbl: "PBoC", name: "Beijing (PBoC / Policy)", lat: 39.9, lon: 116.4, kind: "hub", hub: "HUB_CHINA_STIM", geoKey: "china_hk" },
+  { id: "TK", lbl: "BoJ", name: "Tokyo (BoJ / FX)", lat: 35.7, lon: 139.7, kind: "hub", hub: "HUB_BOJ_FX", geoKey: "row" },
+  { id: "US", lbl: "Fed", name: "Washington (Fed / Tariffs)", lat: 38.9, lon: -77.0, kind: "hub", hub: "HUB_US_TARIFF", geoKey: "us" },
+  { id: "SV", lbl: "NVDA", name: "Silicon Valley (NVIDIA / AI)", lat: 37.4, lon: -122.0, kind: "hub", hub: "HUB_AI_NVDA", geoKey: "us" },
+  { id: "EU", lbl: "Prosus", name: "Europe / Prosus (Board)", lat: 52.3, lon: 4.9, kind: "hub", hub: "HUB_PROSUS", geoKey: "row" },
+  { id: "SG", lbl: "SGX", name: "Singapore (APAC Flow)", lat: 1.35, lon: 103.8, kind: "hub", hub: "HUB_EV_TESLA", geoKey: "row" },
 ];
+
+// Simplified real-world continent polygons [lat, lon] for crisp Stripe-style dot-matrix globe
+const LAND_POLYS = [
+  // North America
+  [[70,-162],[70,-130],[60,-110],[62,-78],[52,-56],[44,-66],[35,-75],[25,-80],[30,-84],[28,-97],[20,-97],[18,-88],[9,-80],[15,-92],[20,-105],[32,-117],[42,-124],[56,-135],[60,-150],[66,-165]],
+  // Greenland
+  [[82,-35],[76,-18],[65,-38],[60,-46],[68,-54],[78,-62]],
+  // South America
+  [[10,-75],[5,-52],[-5,-35],[-18,-39],[-34,-53],[-54,-68],[-46,-75],[-18,-71],[0,-80]],
+  // Europe
+  [[70,25],[68,55],[56,60],[46,42],[44,28],[38,24],[36,-5],[43,-9],[48,-5],[54,8],[60,5],[66,14]],
+  // UK
+  [[58,-5],[56,0],[50,1],[51,-5]],
+  // Africa
+  [[35,-6],[37,10],[32,32],[12,44],[10,51],[-5,40],[-25,35],[-34,20],[-20,12],[0,9],[5,-8],[15,-17],[28,-12]],
+  // Madagascar
+  [[-13,49],[-24,47],[-25,44],[-16,45]],
+  // Eurasia / Asia + India + SE Asia
+  [[68,55],[72,95],[70,135],[66,170],[54,160],[50,140],[42,132],[36,129],[35,126],[39,122],[32,122],[23,116],[20,108],[12,109],[10,105],[13,100],[2,103],[8,98],[22,90],[16,80],[8,77],[22,68],[26,56],[14,44],[30,33],[40,29],[46,42],[56,60]],
+  // Japan
+  [[44,142],[40,141],[35,140],[33,130],[36,136],[40,140]],
+  // Taiwan & Philippines
+  [[25,121],[22,121],[23,120]],
+  [[18,120],[14,123],[7,126],[8,122],[14,120]],
+  // Indonesia
+  [[5,96],[-6,106],[-8,118],[-6,122],[-2,116],[3,109]],
+  // Australia
+  [[-12,131],[-12,142],[-22,150],[-37,150],[-38,140],[-34,115],[-22,114],[-15,124]],
+  // New Zealand
+  [[-35,173],[-41,175],[-46,168],[-40,172]],
+];
+
+function _ptInPoly(lat, lon, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const yi = poly[i][0], xi = poly[i][1], yj = poly[j][0], xj = poly[j][1];
+    if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-9) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function _isLand(lat, lon) {
+  for (let i = 0; i < LAND_POLYS.length; i++) {
+    if (_ptInPoly(lat, lon, LAND_POLYS[i])) return true;
+  }
+  return false;
+}
+// Pre-compute Fibonacci lattice dots sitting on land (~1500 points, computed once in <4ms)
+const GLOBE_DOTS = (() => {
+  const dots = [], N = 4200, ga = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2;
+    const rad = Math.sqrt(Math.max(0, 1 - y * y));
+    const th = ga * i;
+    const x = Math.cos(th) * rad, z = Math.sin(th) * rad;
+    const lat = Math.asin(Math.max(-1, Math.min(1, y))) * 180 / Math.PI;
+    const lon = Math.atan2(x, z) * 180 / Math.PI;
+    if (_isLand(lat, lon)) dots.push([x, y, z, lat, lon]);
+  }
+  return dots;
+})();
 
 const GLOBE_ARCS = [
   ["HK", "BJ", "HUB_CHINA_STIM"],
@@ -3002,64 +3062,122 @@ function render3dFrame() {
   const cx = w / 2, cy = h / 2, hits = [];
 
   if (s3d.mode === "globe") {
-    const R = Math.min(w, h) * 0.38;
+    const R = Math.min(w, h) * 0.41;
     const hubs = (KG_DATA && KG_DATA.hub_shocks) ? KG_DATA.hub_shocks : {};
-    const glow = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.22);
-    glow.addColorStop(0, "rgba(87, 80, 241, 0.16)"); glow.addColorStop(0.7, "rgba(56, 189, 248, 0.06)"); glow.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, Math.PI * 2); ctx.fill();
 
-    const shell = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.3, R * 0.08, cx, cy, R);
-    shell.addColorStop(0, "rgba(37, 56, 98, 0.85)"); shell.addColorStop(1, "rgba(9, 14, 26, 0.96)");
+    // Atmospheric Fresnel outer halo
+    const glow = ctx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.24);
+    glow.addColorStop(0, "rgba(99, 102, 241, 0.34)");
+    glow.addColorStop(0.45, "rgba(56, 189, 248, 0.12)");
+    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, R * 1.24, 0, Math.PI * 2); ctx.fill();
+
+    // Rich ocean sphere with realistic top-left light source
+    const shell = ctx.createRadialGradient(cx - R * 0.34, cy - R * 0.36, R * 0.06, cx, cy, R);
+    shell.addColorStop(0, "#1f325c");
+    shell.addColorStop(0.55, "#0f1a33");
+    shell.addColorStop(1, "#070c19");
     ctx.fillStyle = shell; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "rgba(124, 117, 255, 0.35)"; ctx.lineWidth = 1.2; ctx.stroke();
 
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.13)"; ctx.lineWidth = 0.8;
+    // Faint latitude/longitude reference rings (clipped cleanly inside sphere)
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R - 0.5, 0, Math.PI * 2); ctx.clip();
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.08)"; ctx.lineWidth = 0.7;
     for (let lat = -60; lat <= 60; lat += 30) {
       ctx.beginPath(); let first = true;
-      for (let lon = -180; lon <= 180; lon += 10) {
+      for (let lon = -180; lon <= 180; lon += 12) {
         const p = rot3D(latLonToVec3(lat, lon), s3d.yaw, s3d.pitch);
         if (p[2] > 0) { const x = cx + p[0] * R, y = cy - p[1] * R; if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y); } else first = true;
       }
       ctx.stroke();
     }
-    for (let lon = -180; lon < 180; lon += 30) {
-      ctx.beginPath(); let first = true;
-      for (let lat = -85; lat <= 85; lat += 8) {
-        const p = rot3D(latLonToVec3(lat, lon), s3d.yaw, s3d.pitch);
-        if (p[2] > 0) { const x = cx + p[0] * R, y = cy - p[1] * R; if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y); } else first = true;
+
+    // Stripe-style dot-matrix continents (back hemisphere dim + front hemisphere crisp)
+    for (let i = 0; i < GLOBE_DOTS.length; i++) {
+      const d = GLOBE_DOTS[i];
+      const p = rot3D([d[0], d[1], d[2]], s3d.yaw, s3d.pitch);
+      const sx = cx + p[0] * R, sy = cy - p[1] * R;
+      if (p[2] < 0) {
+        ctx.fillStyle = "rgba(100, 116, 139, 0.12)";
+        ctx.fillRect(sx - 0.7, sy - 0.7, 1.4, 1.4);
+      } else {
+        const zFade = Math.min(1, 0.25 + p[2] * 0.85);
+        // Subtle warm-indigo highlight for East Asia (HK/KR/CN/JP) focus region
+        const isApac = (d[3] >= 12 && d[3] <= 46 && d[4] >= 100 && d[4] <= 145);
+        ctx.fillStyle = isApac
+          ? `rgba(129, 140, 248, ${(0.55 * zFade + 0.35).toFixed(2)})`
+          : `rgba(186, 210, 245, ${(0.62 * zFade).toFixed(2)})`;
+        const ds = isApac ? 1.55 + p[2] * 0.85 : 1.2 + p[2] * 0.6;
+        ctx.beginPath(); ctx.arc(sx, sy, ds, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.stroke();
     }
+
+    // Subtle inner rim vignette
+    const rim = ctx.createRadialGradient(cx, cy, R * 0.78, cx, cy, R);
+    rim.addColorStop(0, "rgba(0,0,0,0)");
+    rim.addColorStop(1, "rgba(124, 117, 255, 0.22)");
+    ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = "rgba(129, 140, 248, 0.52)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+    // Great-circle exposure arcs with multi-segment glowing comet tails
     const cityMap = Object.fromEntries(GLOBE_CITIES.map(c => [c.id, c]));
     GLOBE_ARCS.forEach(([aId, bId, hubId], idx) => {
       const ca = cityMap[aId], cb = cityMap[bId]; if (!ca || !cb) return;
       const va = latLonToVec3(ca.lat, ca.lon), vb = latLonToVec3(cb.lat, cb.lon);
       const shock = Number(hubs[hubId] || 0);
-      const col = shock >= 0.12 ? dirColor("BULLISH") : (shock <= -0.12 ? dirColor("BEARISH") : "#7c75ff");
-      const pts = [];
-      for (let k = 0; k <= 24; k++) {
-        const f = k / 24, x = va[0] * (1 - f) + vb[0] * f, y = va[1] * (1 - f) + vb[1] * f, z = va[2] * (1 - f) + vb[2] * f;
-        const len = Math.hypot(x, y, z) || 1, lift = 1 + Math.sin(f * Math.PI) * 0.24;
+      const col = shock >= 0.12 ? dirColor("BULLISH") : (shock <= -0.12 ? dirColor("BEARISH") : "#818cf8");
+      const pts = [], SEG = 36;
+      const dot = va[0]*vb[0] + va[1]*vb[1] + va[2]*vb[2];
+      const angSpan = Math.acos(Math.max(-1, Math.min(1, dot)));
+      const arcH = 0.12 + Math.min(0.32, angSpan * 0.13);
+      for (let k = 0; k <= SEG; k++) {
+        const f = k / SEG, x = va[0] * (1 - f) + vb[0] * f, y = va[1] * (1 - f) + vb[1] * f, z = va[2] * (1 - f) + vb[2] * f;
+        const len = Math.hypot(x, y, z) || 1, lift = 1 + Math.sin(f * Math.PI) * arcH;
         pts.push(rot3D([(x / len) * lift, (y / len) * lift, (z / len) * lift], s3d.yaw, s3d.pitch));
       }
-      ctx.strokeStyle = hexToRgba(col, 0.52); ctx.lineWidth = 1.5; ctx.beginPath(); let st = false;
-      pts.forEach(p => { if (p[2] > -0.25) { const sx = cx + p[0] * R, sy = cy - p[1] * R; if (!st) { ctx.moveTo(sx, sy); st = true; } else ctx.lineTo(sx, sy); } else st = false; });
+      ctx.strokeStyle = hexToRgba(col, 0.34); ctx.lineWidth = 1.25; ctx.beginPath(); let st = false;
+      pts.forEach(p => { if (p[2] > -0.15) { const sx = cx + p[0] * R, sy = cy - p[1] * R; if (!st) { ctx.moveTo(sx, sy); st = true; } else ctx.lineTo(sx, sy); } else st = false; });
       ctx.stroke();
-      const pf = (s3d.t * 0.35 + idx * 0.17) % 1, pt = pts[Math.min(24, Math.floor(pf * 24))];
-      if (pt && pt[2] > -0.1) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx + pt[0] * R, cy - pt[1] * R, 2.8, 0, Math.PI * 2); ctx.fill(); }
+      // Glowing comet trail
+      const headF = (s3d.t * 0.28 + idx * 0.17) % 1;
+      for (let tail = 0; tail < 6; tail++) {
+        const tf = (headF - tail * 0.022 + 1) % 1;
+        const tp = pts[Math.min(SEG, Math.floor(tf * SEG))];
+        if (tp && tp[2] > -0.05) {
+          ctx.fillStyle = tail === 0 ? "#ffffff" : hexToRgba(col, 0.92 - tail * 0.14);
+          ctx.beginPath(); ctx.arc(cx + tp[0] * R, cy - tp[1] * R, tail === 0 ? 2.6 : Math.max(0.9, 2.3 - tail * 0.28), 0, Math.PI * 2); ctx.fill();
+        }
+      }
     });
+
+    // City pins with ripple ring on HKEX/KRX and crisp dark-pill labels
     GLOBE_CITIES.map(c => ({ c, p: rot3D(latLonToVec3(c.lat, c.lon), s3d.yaw, s3d.pitch) })).sort((a, b) => a.p[2] - b.p[2]).forEach(({ c, p }) => {
-      if (p[2] < -0.12) return;
+      if (p[2] < -0.08) return;
       const sx = cx + p[0] * R, sy = cy - p[1] * R, shock = Number(hubs[c.hub] || 0);
-      const col = shock >= 0.12 ? dirColor("BULLISH") : (shock <= -0.12 ? dirColor("BEARISH") : "#7c75ff");
-      const alpha = Math.max(0.28, Math.min(1, p[2] + 0.35));
+      const col = shock >= 0.12 ? dirColor("BULLISH") : (shock <= -0.12 ? dirColor("BEARISH") : "#818cf8");
+      const alpha = Math.max(0.32, Math.min(1, p[2] + 0.42));
       const isHov = s3d.hoverItem && s3d.hoverItem.id === c.id;
-      const rad = (c.kind === "exchange" ? 5.6 : 4.2) + (isHov ? 2.2 : 0);
-      ctx.fillStyle = hexToRgba(col, 0.28 * alpha); ctx.beginPath(); ctx.arc(sx, sy, rad + 5, 0, Math.PI * 2); ctx.fill();
+      const rad = (c.kind === "exchange" ? 5.2 : 3.8) + (isHov ? 2.0 : 0);
+      if (c.kind === "exchange" && s3d.spin) {
+        const pr = 6 + ((s3d.t * 14 + (c.id === "HK" ? 0 : 7)) % 14);
+        ctx.strokeStyle = hexToRgba(col, (1 - (pr - 6) / 14) * 0.65 * alpha); ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.arc(sx, sy, pr, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.fillStyle = hexToRgba(col, 0.30 * alpha); ctx.beginPath(); ctx.arc(sx, sy, rad + 4, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = hexToRgba(col, alpha); ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = `rgba(255,255,255,${0.85 * alpha})`; ctx.lineWidth = 1.2; ctx.stroke();
-      ctx.font = `${isHov ? 700 : 600} 10px -apple-system, Inter, sans-serif`; ctx.fillStyle = `rgba(241,245,249,${alpha})`;
-      ctx.fillText(c.id, sx + rad + 5, sy + 3.5);
+      ctx.strokeStyle = `rgba(255,255,255,${0.9 * alpha})`; ctx.lineWidth = 1.2; ctx.stroke();
+      const tag = c.lbl || c.id;
+      ctx.font = `700 9.5px ui-monospace, monospace`;
+      const tw = ctx.measureText(tag).width + 9;
+      const lx = c.id === "BJ" ? sx - rad - tw - 4 : (c.id === "HK" ? sx - rad - tw - 4 : sx + rad + 5);
+      const ly = c.id === "BJ" ? sy - 11 : (c.id === "HK" ? sy + 2 : sy - 7);
+      ctx.fillStyle = `rgba(9, 14, 26, ${0.78 * alpha})`;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, tw, 14, 4) : ctx.rect(lx, ly, tw, 14); ctx.fill();
+      ctx.strokeStyle = hexToRgba(col, 0.55 * alpha); ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.fillStyle = `rgba(248, 250, 252, ${alpha})`;
+      ctx.fillText(tag, lx + 4.5, ly + 10.2);
       hits.push({ kind: "city", id: c.id, x: sx, y: sy, r: 16, data: c, shock });
     });
   } else {
