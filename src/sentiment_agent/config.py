@@ -10,9 +10,9 @@ import yaml
 from pydantic import BaseModel, Field
 
 
-def load_dotenv_file(env_path: Path | None = None) -> None:
+def load_dotenv_file(env_path: Path | str | None = None) -> None:
     """Minimal .env loader (avoids hard dependency on python-dotenv)."""
-    path = env_path or Path(".env")
+    path = Path(env_path) if env_path is not None else Path(".env")
     if not path.exists():
         return
     for raw_line in path.read_text(encoding="utf-8").splitlines():

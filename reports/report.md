@@ -1,7 +1,7 @@
 # HengSeng & KRX Sentiment Price Prediction — Executive Report
 
-- **Generated (UTC):** 2026-12-24 12:07:48 UTC
-- **Mode:** OFFLINE DEMO (Synthetic Data)
+- **Generated (UTC):** 2026-12-24 12:45:51 UTC
+- **Mode:** LIVE (Apify + Exa/Tavily)
 - **Assets:** 10 (5 HKEX Hang Seng + 5 KRX KOSPI)
 - **Interactive Visual Report:** `reports/report.html`
 
@@ -11,21 +11,21 @@
 
 | Rank | Ticker | Name | Price | Mentions | Sentiment | News | Dir | Position | Support / Resistance | n+1 Forecast | 90% Interval |
 |---:|---|---|---:|---:|---:|---:|---|---|---|---|---|
-| 1 | `1810.HK` | Xiaomi Corporation | HK$49.04 | 193 | +0.50 | +0.99 | **BULLISH** | LONG | HK$46.64 / HK$50.29 | HK$48.98 (-0.12%) | HK$46.51 – HK$51.39 |
-| 2 | `0700.HK` | Tencent Holdings | HK$455.76 | 206 | +0.41 | +1.00 | **BULLISH** | LONG | HK$437.43 / HK$479.52 | HK$457.20 (+0.32%) | HK$434.26 – HK$479.57 |
-| 3 | `3690.HK` | Meituan | HK$170.26 | 150 | +0.22 | +0.40 | **BULLISH** | LONG | HK$167.88 / HK$175.32 | HK$170.01 (-0.14%) | HK$161.44 – HK$178.37 |
-| 4 | `0005.HK` | HSBC Holdings | HK$63.09 | 120 | +0.09 | +0.20 | **NEUTRAL** | LONG | HK$62.62 / HK$64.71 | HK$63.24 (+0.24%) | HK$60.06 – HK$66.34 |
-| 5 | `9988.HK` | Alibaba Group | HK$56.94 | 164 | -0.07 | -0.00 | **NEUTRAL** | LONG | HK$56.38 / HK$59.34 | HK$56.85 (-0.16%) | HK$53.98 – HK$59.64 |
+| 1 | `0700.HK` | Tencent Holdings | HK$359.00 | 10 | +0.15 | +0.23 | **BULLISH** | UNKNOWN | HK$357.30 / HK$363.20 | HK$359.52 (+0.14%) | HK$347.57 – HK$374.80 |
+| 2 | `1810.HK` | Xiaomi Corporation | HK$25.28 | 10 | +0.11 | +0.10 | **BULLISH** | UNKNOWN | HK$24.36 / HK$25.49 | HK$25.33 (+0.19%) | HK$24.49 – HK$26.40 |
+| 3 | `0005.HK` | HSBC Holdings | HK$123.40 | 10 | +0.11 | +0.09 | **BULLISH** | UNKNOWN | HK$120.00 / HK$124.45 | HK$123.32 (-0.06%) | HK$119.22 – HK$128.58 |
+| 4 | `3690.HK` | Meituan | HK$71.35 | 10 | +0.11 | +0.07 | **BULLISH** | UNKNOWN | HK$67.81 / HK$72.42 | HK$71.28 (-0.10%) | HK$68.91 – HK$74.32 |
+| 5 | `9988.HK` | Alibaba Group | HK$83.75 | 10 | +0.10 | +0.05 | **BULLISH** | UNKNOWN | HK$83.07 / HK$86.21 | HK$83.70 (-0.06%) | HK$80.91 – HK$87.26 |
 
 ## KRX (KOSPI) — Ranked by Combined Sentiment
 
 | Rank | Ticker | Name | Price | Mentions | Sentiment | News | Dir | Position | Support / Resistance | n+1 Forecast | 90% Interval |
 |---:|---|---|---:|---:|---:|---:|---|---|---|---|---|
-| 1 | `000660.KS` | SK hynix | ₩202,903 | 250 | +0.43 | +0.75 | **BULLISH** | LONG | ₩194,810 / ₩206,546 | ₩203,453 (+0.27%) | ₩193,239 – ₩213,412 |
-| 2 | `035420.KS` | NAVER Corp | ₩245,913 | 171 | +0.38 | +1.00 | **BULLISH** | LONG | ₩240,296 / ₩247,934 | ₩247,144 (+0.50%) | ₩234,766 – ₩259,215 |
-| 3 | `005380.KS` | Hyundai Motor | ₩183,646 | 161 | -0.17 | -0.25 | **BEARISH** | SHORT | ₩183,351 / ₩183,668 | ₩182,553 (-0.60%) | ₩173,309 – ₩191,567 |
-| 4 | `005930.KS` | Samsung Electronics | ₩52,872 | 242 | -0.25 | +0.00 | **BEARISH** | SHORT | ₩51,979 / ₩53,048 | ₩52,873 (+0.00%) | ₩50,211 – ₩55,468 |
-| 5 | `373220.KS` | LG Energy Solution | ₩291,941 | 225 | -0.60 | -0.99 | **BEARISH** | SHORT | ₩283,879 / ₩298,554 | ₩292,497 (+0.19%) | ₩277,802 – ₩306,827 |
+| 1 | `373220.KS` | LG Energy Solution | ₩338,500 | 51 | +0.25 | +0.20 | **BULLISH** | SHORT | ₩330,000 / ₩344,167 | ₩338,522 (+0.01%) | ₩327,258 – ₩352,929 |
+| 2 | `000660.KS` | SK hynix | ₩1,178,000 | 56 | +0.16 | +0.38 | **BULLISH** | SHORT | ₩1,170,139 / ₩1,216,333 | ₩1,178,009 (+0.00%) | ₩1,138,809 – ₩1,228,146 |
+| 3 | `005380.KS` | Hyundai Motor | ₩326,500 | 51 | +0.16 | +0.00 | **BULLISH** | SHORT | ₩308,556 / ₩327,250 | ₩324,155 (-0.72%) | ₩313,290 – ₩338,051 |
+| 4 | `005930.KS` | Samsung Electronics | ₩183,700 | 52 | +0.11 | +0.25 | **BULLISH** | SHORT | ₩178,640 / ₩187,580 | ₩183,751 (+0.03%) | ₩177,639 – ₩191,570 |
+| 5 | `035420.KS` | NAVER Corp | ₩158,500 | 50 | +0.01 | +0.04 | **NEUTRAL** | UNKNOWN | ₩155,040 / ₩158,700 | ₩157,548 (-0.60%) | ₩152,274 – ₩164,294 |
 
 ## Walk-Forward Out-of-Sample Validation & Ablation
 
@@ -35,10 +35,10 @@
 
 | Model | OOS Bars | MAPE % | MAE | RMSE | Dir. Acc % | Spearman IC | Avg Hit Ret % |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Naive (Random Walk) | 775 | 1.015% | 1167.26 | 2149.50 | **50.00%** | +0.0000 | +0.0000% |
-| Technical Only (Ridge) | 775 | 1.018% | 1176.29 | 2169.50 | **49.81%** | -0.0452 | -0.0601% |
-| Tech + Sentiment (Ridge) | 775 | 1.019% | 1182.86 | 2177.97 | **52.65%** | +0.0595 | +0.0968% |
-| Tech + Sentiment (Ensemble) | 775 | 1.019% | 1179.56 | 2168.93 | **51.88%** | +0.0625 | +0.0803% |
+| Naive (Random Walk) | 960 | 0.664% | 1978.45 | 6506.57 | **50.00%** | +0.0000 | +0.0000% |
+| Technical Only (Ridge) | 960 | 0.682% | 2017.74 | 6611.15 | **49.15%** | -0.0661 | -0.0833% |
+| Tech + Sentiment (Ridge) | 960 | 0.682% | 2023.80 | 6590.73 | **48.82%** | -0.0485 | -0.0813% |
+| Tech + Sentiment (Ensemble) | 960 | 0.680% | 2010.07 | 6540.44 | **49.61%** | -0.0214 | -0.0470% |
 
 ![Price Forecast Showcase](assets/price_forecast_showcase.png)
 
