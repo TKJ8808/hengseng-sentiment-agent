@@ -705,5 +705,140 @@
     "ledger_total_logged": 10,
     "n_event_study_cats": 3
   },
-  "smart_money_live_count": 5
+  "smart_money_live_count": 5,
+  "institutional_audit": {
+    "observed_sharpe": -8.77,
+    "n_trials_assumed": 6,
+    "dsr_probability": 0.0,
+    "dsr_significant": false,
+    "skewness": -2.998,
+    "excess_kurtosis": 15.632,
+    "portfolio_idio_ic": -0.003,
+    "portfolio_idio_ir": 0.48,
+    "ticker_alpha": [
+      {
+        "ticker": "0005.HK",
+        "exchange": "HKEX",
+        "n_oos": 102,
+        "beta_to_exchange": 0.7,
+        "raw_ic": 0.043,
+        "idio_ic": -0.124,
+        "idio_hit_rate_pct": 54.9
+      },
+      {
+        "ticker": "000660.KS",
+        "exchange": "KRX",
+        "n_oos": 90,
+        "beta_to_exchange": 1.46,
+        "raw_ic": 0.083,
+        "idio_ic": 0.147,
+        "idio_hit_rate_pct": 54.4
+      },
+      {
+        "ticker": "005380.KS",
+        "exchange": "KRX",
+        "n_oos": 90,
+        "beta_to_exchange": 1.05,
+        "raw_ic": -0.159,
+        "idio_ic": -0.023,
+        "idio_hit_rate_pct": 48.9
+      },
+      {
+        "ticker": "005930.KS",
+        "exchange": "KRX",
+        "n_oos": 90,
+        "beta_to_exchange": 1.17,
+        "raw_ic": -0.029,
+        "idio_ic": 0.041,
+        "idio_hit_rate_pct": 50.0
+      },
+      {
+        "ticker": "035420.KS",
+        "exchange": "KRX",
+        "n_oos": 90,
+        "beta_to_exchange": 0.81,
+        "raw_ic": -0.058,
+        "idio_ic": -0.133,
+        "idio_hit_rate_pct": 45.6
+      },
+      {
+        "ticker": "0700.HK",
+        "exchange": "HKEX",
+        "n_oos": 102,
+        "beta_to_exchange": 1.05,
+        "raw_ic": -0.037,
+        "idio_ic": 0.087,
+        "idio_hit_rate_pct": 53.9
+      },
+      {
+        "ticker": "1810.HK",
+        "exchange": "HKEX",
+        "n_oos": 102,
+        "beta_to_exchange": 1.0,
+        "raw_ic": -0.333,
+        "idio_ic": -0.117,
+        "idio_hit_rate_pct": 47.1
+      },
+      {
+        "ticker": "3690.HK",
+        "exchange": "HKEX",
+        "n_oos": 102,
+        "beta_to_exchange": 1.11,
+        "raw_ic": -0.167,
+        "idio_ic": -0.078,
+        "idio_hit_rate_pct": 50.0
+      },
+      {
+        "ticker": "373220.KS",
+        "exchange": "KRX",
+        "n_oos": 90,
+        "beta_to_exchange": 0.57,
+        "raw_ic": 0.019,
+        "idio_ic": 0.077,
+        "idio_hit_rate_pct": 53.3
+      },
+      {
+        "ticker": "9988.HK",
+        "exchange": "HKEX",
+        "n_oos": 102,
+        "beta_to_exchange": 1.2,
+        "raw_ic": -0.013,
+        "idio_ic": 0.069,
+        "idio_hit_rate_pct": 52.0
+      }
+    ],
+    "execution_models": [
+      {
+        "name": "Naive Equal-Weight (Close Fill)",
+        "total_return_pct": -16.95,
+        "annualized_sharpe": -6.91,
+        "max_drawdown_pct": -18.16,
+        "total_cost_pct": 11.39,
+        "avg_turnover_per_bar": 0.594,
+        "n_bars": 192
+      },
+      {
+        "name": "Vol-Scaled + APAC Friction + Borrow",
+        "total_return_pct": -14.99,
+        "annualized_sharpe": -8.77,
+        "max_drawdown_pct": -15.23,
+        "total_cost_pct": 9.61,
+        "avg_turnover_per_bar": 0.309,
+        "n_bars": 192
+      }
+    ],
+    "data_quality": {
+      "passed": true,
+      "total_rows": 525,
+      "n_tickers": 10,
+      "n_exchanges": 2,
+      "duplicate_bar_count": 0,
+      "non_monotonic_tickers": [],
+      "missing_sentiment_pct": 0.0,
+      "effective_sample_size_est": 126.5,
+      "warnings": [
+        "Low temporal depth (105 unique bars); multi-regime stats require 2+ years."
+      ]
+    }
+  }
 }

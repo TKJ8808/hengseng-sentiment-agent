@@ -28,6 +28,7 @@ from sentiment_agent.ingestion.sample_data import generate_synthetic_dataset
 from sentiment_agent.ingestion.smart_money import build_smart_money_flows
 from sentiment_agent.modeling.backtest import run_cost_aware_backtest
 from sentiment_agent.modeling.features import build_ticker_feature_frame
+from sentiment_agent.modeling.institutional_audit import run_institutional_audit
 from sentiment_agent.modeling.predictor import run_walk_forward_and_predict
 from sentiment_agent.modeling.quant_lab import build_quant_lab
 from sentiment_agent.models import (
@@ -342,6 +343,11 @@ def run_pipeline(
         cache_dir=settings.cache_dir,
         live=not is_demo,
     )
+    inst_audit = run_institutional_audit(
+        panel_df=panel_df,
+        oos_df=wf.oos_predictions_df,
+        n_trials=6,
+    )
     entropy_by_ticker: Dict[str, Dict[str, Any]] = {}
     debate_by_ticker: Dict[str, Dict[str, Any]] = {}
     ticker_details: Dict[str, Dict[str, Any]] = {}
@@ -582,6 +588,7 @@ def run_pipeline(
             "n_event_study_cats": len(quant_lab.event_study),
         },
         "smart_money_live_count": sum(1 for x in smart_money if x.status == "live"),
+        "institutional_audit": inst_audit.model_dump(mode="json"),
         "sync_meta": sync_meta,
     }
 
