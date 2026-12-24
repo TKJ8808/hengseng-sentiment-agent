@@ -448,7 +448,7 @@ def build_macro_context(
             tag = "US Tariff / FX Sensitive"
         elif cn_pct >= 0.70:
             tag = "China Stimulus / Policy Sensitive"
-        elif geo.get("korea", 0.0) >= 0.50:
+        elif geo.get("korea", 0.0) >= 50.0:
             tag = "Domestic Korea / BoK Sensitive"
         else:
             tag = "Globally Diversified"

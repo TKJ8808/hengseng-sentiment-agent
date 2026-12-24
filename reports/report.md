@@ -1,6 +1,6 @@
 # HengSeng & KRX Sentiment Price Prediction — Executive Report
 
-- **Generated (UTC):** 2026-12-24 18:06:40 UTC
+- **Generated (UTC):** 2026-12-24 18:09:20 UTC
 - **Mode:** LIVE (Apify + Exa/Tavily)
 - **Assets:** 10 (5 HKEX Hang Seng + 5 KRX KOSPI)
 - **Interactive Visual Report:** `reports/report.html`

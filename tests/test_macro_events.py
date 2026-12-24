@@ -54,6 +54,11 @@ class TestMacroEvents(unittest.TestCase):
         hy = next(t for t in ctx.ticker_macro_risk if t.ticker == "005380.KS")
         self.assertEqual(hy.key_risk_tag, "US Tariff / FX Sensitive")
         self.assertLess(hy.event_shock_score, 0.0)
+        # Ensure 1% Korea revenue on HSBC does NOT trigger Domestic Korea tag
+        hsbc = next(t for t in ctx.ticker_macro_risk if t.ticker == "0005.HK")
+        self.assertEqual(hsbc.key_risk_tag, "Globally Diversified")
+        nv = next(t for t in ctx.ticker_macro_risk if t.ticker == "035420.KS")
+        self.assertEqual(nv.key_risk_tag, "Domestic Korea / BoK Sensitive")
 
 
 if __name__ == "__main__":
