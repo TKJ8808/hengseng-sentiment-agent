@@ -1176,7 +1176,7 @@ function getDisplayText(item, isNews = false) {
   const orig = isNews ? item.title : item.txt;
   const srcLang = item.lang || (/[가-힣]/.test(orig) ? "ko" : (/[\u4e00-\u9fff]/.test(orig) ? "zh" : "en"));
   const tgt = state.targetLang;
-  if (tgt === "orig" || state.showOrigIds.has(isNews ? orig.slice(0, 32) : item.id)) {
+  if (tgt === "orig" || state.showOrigIds.has(item.id || orig.slice(0, 32))) {
     return { text: orig, badge: srcLang.toUpperCase(), translated: false, srcLang };
   }
   if (tgt === "en" && !isNews && item.txt_en && item.txt_en !== orig) {
@@ -1193,31 +1193,46 @@ function getDisplayText(item, isNews = false) {
   const fallback = (tgt !== "en" && item.txt_en) ? item.txt_en : orig;
   return { text: fallback, badge: srcLang.toUpperCase(), translated: false, needsFetch: true, srcLang };
 }
-async function hydrateVisibleTranslations(row) {
+async function hydrateVisibleTranslations() {
   const tgt = state.targetLang;
   if (tgt === "orig") return;
-  const nodes = document.querySelectorAll("[data-tr-text]");
-  const jobs = [];
+  const scope = document.querySelector(".page-view.active") || document;
+  const nodes = Array.from(scope.querySelectorAll("[data-tr-text]"));
+  const queue = [];
   nodes.forEach(node => {
     const raw = node.dataset.trText;
-    const id = node.dataset.trId;
+    const id = node.dataset.trId || raw.slice(0, 32);
     if (!raw || state.showOrigIds.has(id)) return;
     const key = tgt + "|" + raw;
-    if (trCache[key]) return;
-    // Skip English->English
-    if (tgt === "en" && !/[가-힣\u4e00-\u9fff]/.test(raw)) return;
-    node.classList.add("is-translating");
-    jobs.push(translateLive(raw, tgt).then(tr => {
-      if (state.targetLang !== tgt || state.showOrigIds.has(id)) return;
-      node.textContent = tr;
-      const bdg = node.closest(".driver-item")?.querySelector(".tr-badge");
+    if (trCache[key]) {
+      node.textContent = trCache[key];
+      const bdg = node.closest(".driver-item, .debate-arg")?.querySelector(".tr-badge");
       if (bdg) {
-        const sL = /[가-힣]/.test(raw) ? "KO" : (/[\u4e00-\u9fff]/.test(raw) ? "ZH" : "EN");
+        const sL = /[가-힣]/.test(raw) ? "KO" : (/[\u4e00-\u9fff]/.test(raw) ? "ZH" : (/[\u3040-\u30ff]/.test(raw) ? "JA" : "EN"));
         bdg.textContent = `${sL}→${tgt.toUpperCase()}`;
       }
-    }).catch(() => {}).finally(() => node.classList.remove("is-translating")));
+      return;
+    }
+    // Skip English->English when no CJK/Hangul/Kana/Cyrillic/Arabic script present
+    if (tgt === "en" && !/[가-힣\u4e00-\u9fff\u3040-\u30ff\u0600-\u06ff]/.test(raw)) return;
+    queue.push({ node, raw, id });
   });
-  if (jobs.length) await Promise.allSettled(jobs);
+  const CONCURRENCY = 5;
+  for (let i = 0; i < queue.length; i += CONCURRENCY) {
+    const batch = queue.slice(i, i + CONCURRENCY);
+    await Promise.allSettled(batch.map(({ node, raw, id }) => {
+      node.classList.add("is-translating");
+      return translateLive(raw, tgt).then(tr => {
+        if (state.targetLang !== tgt || state.showOrigIds.has(id)) return;
+        node.textContent = tr;
+        const bdg = node.closest(".driver-item, .debate-arg")?.querySelector(".tr-badge");
+        if (bdg) {
+          const sL = /[가-힣]/.test(raw) ? "KO" : (/[\u4e00-\u9fff]/.test(raw) ? "ZH" : (/[\u3040-\u30ff]/.test(raw) ? "JA" : "EN"));
+          bdg.textContent = `${sL}→${tgt.toUpperCase()}`;
+        }
+      }).catch(() => {}).finally(() => node.classList.remove("is-translating"));
+    }));
+  }
 }
 
 const tt = document.getElementById("tooltip");
@@ -1269,6 +1284,7 @@ function navigatePage(page) {
   document.getElementById("pageSubtitle").innerHTML = meta.sub;
   hideTip();
   window.scrollTo({ top: 0, behavior: "instant" });
+  hydrateVisibleTranslations();
 }
 
 function isDark() { return document.body.classList.contains("dark"); }
@@ -1939,13 +1955,20 @@ function renderDebateCard(row) {
   const totW = Math.max(0.01, bullW + bearW);
   const bullPct = Math.round((bullW / totW) * 100);
 
-  const renderArg = (a, isBull) => `<div class="debate-arg">
-    <div>${esc(a.claim)}</div>
-    <div class="arg-foot">
-      <code class="badge-tier3" style="font-size:9.5px;color:var(--text-secondary);max-width:74%;overflow:hidden;text-overflow:ellipsis;">${esc(a.citation)}</code>
-      <span class="arg-wt"><span class="arg-wt-bar"><i style="width:${Math.round((a.weight||0)*100)}%;background:${isBull?'var(--bull)':'var(--bear)'};"></i></span>${Math.round((a.weight||0)*100)}%</span>
-    </div>
-  </div>`;
+  const renderArg = (a, isBull) => {
+    const aid = "deb_" + (a.citation || a.claim).slice(0, 28);
+    const dt = getDisplayText({ title: a.claim, id: aid }, true);
+    return `<div class="debate-arg">
+      <div class="tr-body" data-tr-id="${esc(aid)}" data-tr-text="${esc(a.claim)}">${esc(dt.text)}</div>
+      <div class="arg-foot">
+        <span style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:76%;">
+          <code class="badge-tier3" style="font-size:9.5px;color:var(--text-secondary);max-width:100%;overflow:hidden;text-overflow:ellipsis;">${esc(a.citation)}</code>
+          ${dt.srcLang !== "en" || state.targetLang !== "en" ? `<span class="tr-badge" style="font-size:9px;padding:1px 5px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-weight:700;">${esc(dt.badge)}</span>` : ""}
+        </span>
+        <span class="arg-wt"><span class="arg-wt-bar"><i style="width:${Math.round((a.weight||0)*100)}%;background:${isBull?'var(--bull)':'var(--bear)'};"></i></span>${Math.round((a.weight||0)*100)}%</span>
+      </div>
+    </div>`;
+  };
 
   document.getElementById("debateBody").innerHTML = `
     <div class="arbiter-bar">
@@ -2581,21 +2604,37 @@ function renderMacroPage(rows) {
 
   const evs = (MACRO.events || []).filter(e => state.eventCat === "ALL" || e.category === state.eventCat);
   document.getElementById("macroEventsList").innerHTML = evs.length
-    ? evs.map(e => `<div class="driver-item ${e.direction}">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-          <a href="${esc(e.url || '#')}" target="_blank" rel="noopener">${esc(e.title)}</a>
-          <span class="badge ${e.direction}" style="flex-shrink:0;">Sev ${e.severity}/5</span>
-        </div>
-        <div class="driver-meta">
-          <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <code>${esc(EVENT_LABELS[e.category] || e.category)}</code>
-            <code>${esc(e.ticker)}</code>
-            <span style="font-weight:700;color:${dirColor(e.direction)};">Impact ${e.impact_score>=0?'+':''}${e.impact_score.toFixed(2)}</span>
-          </span>
-          <span>${esc(e.source)} &middot; ${String(e.timestamp_utc).slice(5, 16).replace('T', ' ')}Z</span>
-        </div>
-      </div>`).join("")
+    ? evs.map(e => {
+        const eid = "ev_" + String(e.title || "").slice(0, 32);
+        const dt = getDisplayText({ title: e.title, id: eid }, true);
+        const isShowingOrig = state.showOrigIds.has(eid);
+        const showToggle = state.targetLang !== "orig" && (dt.srcLang !== state.targetLang);
+        return `<div class="driver-item ${e.direction}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <a href="${esc(e.url || '#')}" target="_blank" rel="noopener" class="tr-body" data-tr-id="${esc(eid)}" data-tr-text="${esc(e.title)}">${esc(dt.text)}</a>
+            <span class="badge ${e.direction}" style="flex-shrink:0;">Sev ${e.severity}/5</span>
+          </div>
+          <div class="driver-meta">
+            <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <code>${esc(EVENT_LABELS[e.category] || e.category)}</code>
+              <code>${esc(e.ticker)}</code>
+              <span class="tr-badge" style="font-size:9.5px;padding:1px 6px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-weight:700;">${esc(dt.badge)}</span>
+              ${showToggle ? `<a href="#" class="tr-ev-toggle" data-id="${esc(eid)}" style="font-size:10px;color:var(--muted);font-weight:600;">${isShowingOrig ? 'Translate' : 'Original'}</a>` : ""}
+              <span style="font-weight:700;color:${dirColor(e.direction)};">Impact ${e.impact_score>=0?'+':'−'}${Math.abs(e.impact_score).toFixed(2)}</span>
+            </span>
+            <span>${esc(e.source)} &middot; ${String(e.timestamp_utc).slice(5, 16).replace('T', ' ')}Z</span>
+          </div>
+        </div>`;
+      }).join("")
     : `<div class="card-sub" style="padding:24px;text-align:center;">No events match this filter.</div>`;
+  document.querySelectorAll(".tr-ev-toggle").forEach(a => a.addEventListener("click", ev => {
+    ev.preventDefault();
+    const id = a.dataset.id;
+    if (state.showOrigIds.has(id)) state.showOrigIds.delete(id);
+    else state.showOrigIds.add(id);
+    renderMacroPage(window.__CURRENT_ROWS__ || []);
+  }));
+  hydrateVisibleTranslations();
 }
 
 function renderAll() {
@@ -2673,7 +2712,10 @@ document.querySelectorAll(".info-dot[data-info]").forEach(el => {
 document.getElementById("langSelect").addEventListener("change", e => {
   state.targetLang = e.target.value;
   state.showOrigIds.clear();
-  renderDeepDive(window.__CURRENT_ROWS__ || []);
+  const rows = window.__CURRENT_ROWS__ || [];
+  renderDeepDive(rows);
+  renderMacroPage(rows);
+  hydrateVisibleTranslations();
 });
 function setConvention(conv) {
   const valid = ["western", "krx", "asia", "cvd"].includes(conv) ? conv : "western";
