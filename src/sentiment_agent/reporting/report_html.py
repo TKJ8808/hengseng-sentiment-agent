@@ -72,13 +72,13 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
     --grid-line: #1e293b;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     background: var(--canvas-bg); color: var(--text); font-size: 13.5px; line-height: 1.45;
     -webkit-font-smoothing: antialiased;
   }
-  .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+  .app { display: grid; grid-template-columns: 242px minmax(0, 1fr); min-height: 100vh; }
 
   /* SIDEBAR */
   aside.sidebar {
@@ -233,15 +233,17 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
 
   /* CARDS & GRIDS */
   .card {
-    background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
-    box-shadow: var(--shadow);
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px;
+    box-shadow: var(--shadow); min-width: 0;
   }
   .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
   .card-title { font-size: 14.5px; font-weight: 700; color: var(--text); margin: 0; }
   .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .hero-grid { display: grid; grid-template-columns: 2.05fr 1fr; gap: 18px; }
-  .mid-grid { display: grid; grid-template-columns: 1fr 2.25fr; gap: 18px; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr); gap: 18px; }
+  .mid-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+  #secMarket th, #secMarket td { padding: 10px 8px; }
+  #secMarket table { font-size: 12px; }
   .kpi-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
   .kpi-card {
     background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px;
@@ -442,6 +444,7 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
           <div class="date-slider-wrap">
             <span class="date-tag" id="dateStartLbl">—</span>
             <input type="range" id="dateStart" min="0" max="0" value="0" />
+            <span style="color:var(--dim);font-size:11px;">&rarr;</span>
             <input type="range" id="dateEnd" min="0" max="0" value="0" />
             <span class="date-tag" id="dateEndLbl">—</span>
           </div>
@@ -1110,8 +1113,8 @@ function renderComparisons(rows) {
   document.getElementById("bubbleChart").innerHTML = `<svg viewBox="0 0 ${bw} ${bh}" width="100%" style="display:block;">
     <line x1="${pl}" y1="${yZero}" x2="${bw - pr}" y2="${yZero}" stroke="${mut}" stroke-dasharray="5 4" opacity="0.5"/>
     <line x1="${xMed}" y1="${pt}" x2="${xMed}" y2="${bh - pb}" stroke="${grd}" stroke-dasharray="4 4"/>
-    <text x="${bw - pr - 6}" y="${pt + 13}" fill="#10b981" font-size="10" font-weight="700" text-anchor="end">HIGH-CONVICTION BULL</text>
-    <text x="${bw - pr - 6}" y="${bh - pb - 8}" fill="#ef4444" font-size="10" font-weight="700" text-anchor="end">HIGH-CONVICTION BEAR</text>
+    <text x="${bw - pr - 6}" y="${pt + 16}" fill="#10b981" font-size="10" font-weight="700" text-anchor="end">HIGH-CONVICTION BULL</text>
+    <text x="${bw - pr - 6}" y="${bh - pb - 10}" fill="#ef4444" font-size="10" font-weight="700" text-anchor="end">HIGH-CONVICTION BEAR</text>
     ${[-0.75, -0.5, 0, 0.5, 0.75].map(v => `<text x="${pl - 8}" y="${sy(v) + 3.5}" fill="${mut}" font-size="10" text-anchor="end">${v>0?'+':''}${v.toFixed(2)}</text>`).join("")}
     <text x="${(pl + bw - pr)/2}" y="${bh - 10}" fill="${mut}" font-size="11" text-anchor="middle">Social Mention Volume</text>
     ${rows.map(r => {

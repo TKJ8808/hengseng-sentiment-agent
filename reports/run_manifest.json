@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-24T11:55:00.558401+00:00",
+  "generated_at_utc": "2026-12-24T11:57:17.085360+00:00",
   "mode": "demo",
   "lookback_days": 10,
   "bar_interval": "1h",
@@ -449,7 +449,7 @@
   "best_model": "Technical Only (Ridge)",
   "horizon_note": "Walk-forward CV evaluates next 1h bar returns (strict UTC embargo) to avoid small-sample overfitting from 10 daily bars; daily n+1 prices use conservative damped projection with sqrt(time)-scaled conformal residual 90% intervals.",
   "sync_meta": {
-    "pipeline_run_utc": "2026-12-24T11:55:00.558401+00:00",
+    "pipeline_run_utc": "2026-12-24T11:57:17.085360+00:00",
     "apify_last_post_utc": "2026-12-24T07:58:00+00:00",
     "news_last_item_utc": "2026-12-24T03:43:00+00:00",
     "price_last_bar_utc": "2026-12-24T08:00:00+00:00",
