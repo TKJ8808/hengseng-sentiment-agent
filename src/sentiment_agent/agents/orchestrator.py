@@ -25,9 +25,11 @@ from sentiment_agent.ingestion.krx_sources import fetch_krx_social_posts
 from sentiment_agent.ingestion.market_data import fetch_price_bars
 from sentiment_agent.ingestion.news_exa import NewsIngestor
 from sentiment_agent.ingestion.sample_data import generate_synthetic_dataset
+from sentiment_agent.ingestion.smart_money import build_smart_money_flows
 from sentiment_agent.modeling.backtest import run_cost_aware_backtest
 from sentiment_agent.modeling.features import build_ticker_feature_frame
 from sentiment_agent.modeling.predictor import run_walk_forward_and_predict
+from sentiment_agent.modeling.quant_lab import build_quant_lab
 from sentiment_agent.models import (
     DirectionLabel,
     NewsItem,
@@ -328,6 +330,18 @@ def run_pipeline(
         enabled=not is_demo,
     )
     summary_by_ticker = {s.ticker: s for s in summaries}
+    quant_lab = build_quant_lab(
+        panel_df=panel_df,
+        oos_df=wf.oos_predictions_df,
+        summaries=summaries,
+        macro_events=macro_ctx.events,
+        ledger_path=(None if is_demo else (settings.cache_dir.parent / "memory" / "predictions_ledger.jsonl")),
+    )
+    smart_money = build_smart_money_flows(
+        summaries=summaries,
+        cache_dir=settings.cache_dir,
+        live=not is_demo,
+    )
     entropy_by_ticker: Dict[str, Dict[str, Any]] = {}
     debate_by_ticker: Dict[str, Dict[str, Any]] = {}
     ticker_details: Dict[str, Dict[str, Any]] = {}
@@ -556,6 +570,18 @@ def run_pipeline(
             }
             for t, d in debate_by_ticker.items()
         },
+        "quant_lab": {
+            "meta_enabled": quant_lab.meta_enabled,
+            "meta_baseline_trades": quant_lab.meta_baseline_trades,
+            "meta_gated_trades": quant_lab.meta_gated_trades,
+            "meta_gated_net_pct": quant_lab.meta_gated_net_pct,
+            "conformal_empirical_cov_pct": quant_lab.conformal_empirical_cov_pct,
+            "brier_score": quant_lab.brier_score,
+            "ece": quant_lab.ece,
+            "ledger_total_logged": quant_lab.ledger_total_logged,
+            "n_event_study_cats": len(quant_lab.event_study),
+        },
+        "smart_money_live_count": sum(1 for x in smart_money if x.status == "live"),
         "sync_meta": sync_meta,
     }
 
@@ -576,6 +602,8 @@ def run_pipeline(
         backtest=backtest,
         macro_context=macro_ctx,
         knowledge_graph=kg_payload,
+        quant_lab=quant_lab,
+        smart_money=smart_money,
     )
     export_paths = write_markdown_and_exports(
         output_dir=out_dir,

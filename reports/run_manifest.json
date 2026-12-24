@@ -34,7 +34,7 @@
     },
     "naver_finance": {
       "actor_id": "apify/cheerio-scraper",
-      "description": "Scrapes Naver Finance Stock Discussion Boards (종목토론실, static EUC-KR HTML tables)",
+      "description": "Scrapes Naver Finance Stock Discussion Boards (\uc885\ubaa9\ud1a0\ub860\uc2e4, static EUC-KR HTML tables)",
       "max_items_per_ticker": 80,
       "max_items_per_channel": 80
     },
@@ -693,5 +693,17 @@
       "lihkg",
       "naver_finance"
     ]
-  }
+  },
+  "quant_lab": {
+    "meta_enabled": true,
+    "meta_baseline_trades": 140,
+    "meta_gated_trades": 4,
+    "meta_gated_net_pct": 0.07,
+    "conformal_empirical_cov_pct": 90.4,
+    "brier_score": 0.2548,
+    "ece": 0.075,
+    "ledger_total_logged": 10,
+    "n_event_study_cats": 3
+  },
+  "smart_money_live_count": 5
 }

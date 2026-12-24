@@ -1069,6 +1069,60 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
           </div>
         </div>
 
+        <div id="quantLabWrap" style="display:flex;flex-direction:column;gap:14px;">
+          <section style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;" id="qlKpiRow"></section>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Brier Calibration &amp; Reliability Curve</h3>
+                  <div class="card-sub">Predicted P(up) vs. realized hit rate &middot; Diagonal = perfectly calibrated forecaster</div>
+                </div>
+              </div>
+              <div id="qlCalibChart"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Event-Study CAR &amp; Alpha Decay</h3>
+                  <div class="card-sub">Signed Cumulative Abnormal Return (%) from t&#8722;2 to t+8 bars by event category</div>
+                </div>
+              </div>
+              <div id="qlCarChart"></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Conformal 90% Bounds &amp; Meta-Gate</h3>
+                  <div class="card-sub">Distribution-free intervals &middot; P(trade survives fees) &amp; ABSTAIN risk flags</div>
+                </div>
+              </div>
+              <div class="table-wrap"><table><thead><tr><th>Ticker</th><th class="num">90% Band</th><th class="num">Width</th><th class="num">Meta P</th><th class="ctr">Status</th></tr></thead><tbody id="qlConformalBody"></tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Smart-Money vs. Retail Flow (APAC)</h3>
+                  <div class="card-sub">KRX foreign/inst vs. retail 5D flow (Naver live) &middot; Honest HKEX Southbound status</div>
+                </div>
+              </div>
+              <div class="table-wrap"><table><thead><tr><th>Ticker</th><th class="num">Smart Flow</th><th class="num">Social</th><th class="num">Spread</th><th class="ctr">Signal</th></tr></thead><tbody id="qlSmartBody"></tbody></table></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div><h3 class="card-title">Post-Mortem Pillar Scorecard</h3><div class="card-sub">Rolling hit rate, IC &amp; adaptive suggested weights across OOS bars</div></div></div>
+              <div class="table-wrap"><table><thead><tr><th>Pillar</th><th class="num">Obs</th><th class="num">Hit %</th><th class="num">IC</th><th class="num">Weight</th></tr></thead><tbody id="qlPillarBody"></tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3 class="card-title">Last 10 Audited Calls (Grounded Memory)</h3><div class="card-sub">Immutable timestamped checks of which pillar matched the realized move</div></div></div>
+              <div class="driver-list" style="max-height:240px;" id="qlPostmortemList"></div>
+            </div>
+          </div>
+        </div>
+
         <footer class="footer">
           <div>
             <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--primary);margin-bottom:6px;">Last Sync Timestamps (UTC)</div>
@@ -1172,6 +1226,8 @@ const GLOBAL_METRICS = {{ metrics_json }};
 const BACKTEST = {{ backtest_json }};
 const MACRO = {{ macro_json }};
 const KG_DATA = {{ kg_json }};
+const QUANT_LAB = {{ quant_lab_json }};
+const SMART_MONEY = {{ smart_money_json }};
 const SYNC_META = {{ sync_json }};
 const ALL_DATES = {{ dates_json }};
 
@@ -2419,6 +2475,95 @@ function renderValidation(rows) {
       <td class="num">${ml.spearman_ic >= 0 ? '+' : '−'}${Math.abs(ml.spearman_ic).toFixed(3)}</td>
     </tr>`;
   }).join("");
+  if (typeof renderQuantLab === "function") renderQuantLab(rows);
+}
+
+function renderQuantLab(rows) {
+  const ql = QUANT_LAB || {};
+  const mut = cMuted(), txt = cText(), grd = cGrid(), pri = cPrimary();
+  const kpiEl = document.getElementById("qlKpiRow");
+  if (!kpiEl) return;
+  if (!ql.pillar_scores && !ql.conformal_bands) {
+    document.getElementById("quantLabWrap").style.display = "none";
+    return;
+  }
+  document.getElementById("quantLabWrap").style.display = "flex";
+  const trSaved = (ql.meta_baseline_trades || 0) - (ql.meta_gated_trades || 0);
+  kpiEl.innerHTML = `
+    <div class="kpi-card"><div class="kpi-lbl">Meta-Gate Trades</div><div class="kpi-val" style="color:var(--primary);">${ql.meta_gated_trades || 0} <span style="font-size:12px;color:var(--muted);font-weight:500;">/ ${ql.meta_baseline_trades || 0}</span></div><div class="kpi-sub">${trSaved >= 0 ? trSaved + ' filtered' : 'active'} &middot; Net ${(ql.meta_gated_net_pct||0)>=0?'+':''}${(ql.meta_gated_net_pct||0).toFixed(2)}%</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Conformal 90% Coverage</div><div class="kpi-val" style="color:${(ql.conformal_empirical_cov_pct||0)>=85?'var(--bull-text)':'var(--neu-text)'};">${(ql.conformal_empirical_cov_pct||0).toFixed(1)}%</div><div class="kpi-sub">Avg width ${(ql.conformal_avg_width_pct||0).toFixed(2)}% &middot; ${ql.conformal_abstain_count||0} abstain</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Brier Score (vs Base)</div><div class="kpi-val" style="color:${(ql.brier_score||0.25)<=(ql.brier_baseline||0.25)?'var(--bull-text)':'var(--bear-text)'};">${(ql.brier_score||0.25).toFixed(4)}</div><div class="kpi-sub">Base ${(ql.brier_baseline||0.25).toFixed(4)} &middot; ECE ${(ql.ece||0).toFixed(3)}</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Audit Ledger</div><div class="kpi-val">${(ql.ledger_total_scored||0).toLocaleString()}</div><div class="kpi-sub">${ql.ledger_total_logged||0} live snapshots logged</div></div>
+  `;
+
+  // Reliability Curve SVG
+  const bins = ql.reliability_bins || [];
+  const rw = 480, rh = 200, rp = 44;
+  if (bins.length >= 2) {
+    const mn = Math.max(0, Math.min(...bins.map(b => Math.min(b.pred_mean, b.actual_rate))) - 8);
+    const mx = Math.min(100, Math.max(...bins.map(b => Math.max(b.pred_mean, b.actual_rate))) + 8);
+    const sx = v => rp + ((v - mn) / Math.max(1, mx - mn)) * (rw - rp - 18);
+    const sy = v => 16 + ((mx - v) / Math.max(1, mx - mn)) * (rh - 46);
+    const pts = bins.map(b => [sx(b.pred_mean), sy(b.actual_rate)]);
+    document.getElementById("qlCalibChart").innerHTML = `<svg viewBox="0 0 ${rw} ${rh}" width="100%" style="display:block;">
+      <line x1="${sx(mn)}" y1="${sy(mn)}" x2="${sx(mx)}" y2="${sy(mx)}" stroke="${mut}" stroke-dasharray="4 3" opacity="0.5"/>
+      <path d="M ${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L ')}" fill="none" stroke="${pri}" stroke-width="2.2"/>
+      ${bins.map((b,i)=>`<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="4.5" fill="${pri}" stroke="#fff" stroke-width="1.4"><title>${b.bin_label}: pred ${b.pred_mean}% vs actual ${b.actual_rate}% (n=${b.count})</title></circle>`).join("")}
+      <text x="${rp}" y="${rh-8}" fill="${mut}" font-size="9.5">Predicted P(up) ${mn.toFixed(0)}%–${mx.toFixed(0)}% · Dashed = Perfect</text>
+    </svg>`;
+  } else {
+    document.getElementById("qlCalibChart").innerHTML = `<div class="card-sub" style="padding:28px;text-align:center;">Insufficient OOS bins.</div>`;
+  }
+
+  // Event-Study CAR SVG
+  const es = ql.event_study || [];
+  const cw = 480, ch = 200, cp = 42;
+  if (es.length) {
+    const offs = es[0].offsets;
+    const allY = es.flatMap(s => s.car_pct).concat([0]);
+    const yLo = Math.min(...allY) - 0.15, yHi = Math.max(...allY) + 0.15;
+    const sx = i => cp + (i / Math.max(1, offs.length - 1)) * (cw - cp - 16);
+    const sy = v => 22 + ((yHi - v) / Math.max(0.1, yHi - yLo)) * (ch - 52);
+    const pal = ["#5750f1", "#10b981", "#ef4444", "#f59e0b", "#0ea5e9", "#8b5cf6"];
+    document.getElementById("qlCarChart").innerHTML = `<svg viewBox="0 0 ${cw} ${ch}" width="100%" style="display:block;">
+      <line x1="${cp}" y1="${sy(0)}" x2="${cw-16}" y2="${sy(0)}" stroke="${mut}" stroke-dasharray="3 3" opacity="0.5"/>
+      ${es.slice(0,4).map((s,si)=>`<path d="M ${s.car_pct.map((v,i)=>sx(i).toFixed(1)+','+sy(v).toFixed(1)).join(' L ')}" fill="none" stroke="${pal[si%pal.length]}" stroke-width="2" opacity="0.88"/>`).join("")}
+      <text x="${cp}" y="13" fill="${mut}" font-size="9">${es.slice(0,4).map((s,si)=>`<tspan fill="${pal[si%pal.length]}" font-weight="700">● ${esc((EVENT_LABELS[s.category]||s.category).split(' ')[0])} (pk t+${s.peak_offset}) </tspan>`).join("")}</text>
+      ${offs.map((o,i)=>`<text x="${sx(i)}" y="${ch-10}" fill="${mut}" font-size="9" text-anchor="middle">${o>=0?'t+'+o:'t'+o}</text>`).join("")}
+    </svg>`;
+  } else {
+    document.getElementById("qlCarChart").innerHTML = `<div class="card-sub" style="padding:28px;text-align:center;">No event-aligned CAR paths available.</div>`;
+  }
+
+  // Conformal & Meta-Gate Table
+  const probs = ql.meta_ticker_probs || {};
+  document.getElementById("qlConformalBody").innerHTML = (ql.conformal_bands || []).map(b => {
+    const cur = b.ticker.endsWith(".KS") ? "KRW" : "HKD";
+    const mp = probs[b.ticker] !== undefined ? (probs[b.ticker] * 100).toFixed(0) + "%" : "—";
+    const st = b.abstain_flag ? `<span class="badge CAUTION">ABSTAIN</span>` : `<span class="badge HIGH_CONVICTION">ACTIVE</span>`;
+    return `<tr><td><strong>${esc(b.ticker)}</strong></td><td class="num">${fmtPx(b.conf_low_price,cur)}–${fmtPx(b.conf_high_price,cur)}</td><td class="num">${b.width_pct.toFixed(2)}%</td><td class="num">${mp}</td><td class="ctr">${st}</td></tr>`;
+  }).join("");
+
+  // Smart-Money Table
+  const smList = Array.isArray(SMART_MONEY) ? SMART_MONEY : [];
+  document.getElementById("qlSmartBody").innerHTML = smList.map(x => {
+    if (x.status !== "live") {
+      return `<tr><td><strong>${esc(x.ticker)}</strong></td><td class="num card-sub">—</td><td class="num">${x.social_sentiment>=0?'+':'−'}${Math.abs(x.social_sentiment).toFixed(2)}</td><td class="num card-sub">—</td><td class="ctr"><span class="badge-tier3">${esc(x.exchange==='HKEX'?'HKEX N/A':'OFFLINE')}</span></td></tr>`;
+    }
+    const cls = x.regime_tag === "SMART_ACCUMULATION" ? "BULLISH" : (x.regime_tag === "CROWD_EUPHORIA_TRAP" ? "BEARISH" : "NEUTRAL");
+    return `<tr><td><strong>${esc(x.ticker)}</strong></td><td class="num ${x.smart_flow_score>=0?'pos-txt':'neg-txt'}">${x.smart_flow_score>=0?'+':'−'}${Math.abs(x.smart_flow_score).toFixed(2)}</td><td class="num">${x.social_sentiment>=0?'+':'−'}${Math.abs(x.social_sentiment).toFixed(2)}</td><td class="num">${x.divergence_spread>=0?'+':'−'}${Math.abs(x.divergence_spread).toFixed(2)}</td><td class="ctr"><span class="badge ${cls}" style="font-size:9px;">${esc(x.regime_tag.replace(/_/g,' '))}</span></td></tr>`;
+  }).join("");
+
+  // Pillar Scorecard & Post-Mortems
+  document.getElementById("qlPillarBody").innerHTML = (ql.pillar_scores || []).map(p =>
+    `<tr><td><strong>${esc(p.pillar)}</strong></td><td class="num">${p.n_obs}</td><td class="num ${p.hit_rate_pct>=50?'pos-txt':'neg-txt'}">${p.hit_rate_pct.toFixed(1)}%</td><td class="num">${p.ic>=0?'+':'−'}${Math.abs(p.ic).toFixed(3)}</td><td class="num">${p.suggested_weight.toFixed(1)}%</td></tr>`
+  ).join("");
+  document.getElementById("qlPostmortemList").innerHTML = (ql.recent_postmortems || []).map(pm =>
+    `<div class="driver-item ${pm.outcome==='HIT'?'BULLISH':(pm.outcome==='MISS'?'BEARISH':'NEUTRAL')}" style="padding:7px 10px;font-size:11.5px;">
+      <div style="display:flex;justify-content:space-between;gap:8px;"><strong>${esc(pm.ticker)} &middot; ${esc(pm.pred_dir)}</strong><span class="badge ${pm.outcome==='HIT'?'BULLISH':(pm.outcome==='MISS'?'BEARISH':'NEUTRAL')}" style="font-size:9.5px;">${esc(pm.outcome)} ${pm.actual_ret_pct>=0?'+':'−'}${Math.abs(pm.actual_ret_pct).toFixed(2)}%</span></div>
+      <div class="card-sub" style="margin-top:2px;">${esc(pm.note)} &middot; ${esc(pm.timestamp_utc)}</div>
+    </div>`
+  ).join("");
 }
 
 const EVENT_LABELS = {
@@ -3442,6 +3587,8 @@ def write_html_report(
     backtest: Optional[Any] = None,
     macro_context: Optional[Any] = None,
     knowledge_graph: Optional[Any] = None,
+    quant_lab: Optional[Any] = None,
+    smart_money: Optional[Any] = None,
 ) -> Path:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     details = ticker_details or {}
@@ -3471,6 +3618,8 @@ def write_html_report(
         backtest_json=json.dumps(backtest.model_dump(mode="json") if backtest is not None else {}, ensure_ascii=False),
         macro_json=json.dumps(macro_context.model_dump(mode="json") if macro_context is not None else {}, ensure_ascii=False),
         kg_json=json.dumps(knowledge_graph.model_dump(mode="json") if knowledge_graph is not None else {}, ensure_ascii=False),
+        quant_lab_json=json.dumps(quant_lab.model_dump(mode="json") if quant_lab is not None else {}, ensure_ascii=False),
+        smart_money_json=json.dumps([x.model_dump(mode="json") for x in smart_money] if smart_money else [], ensure_ascii=False),
         sync_json=json.dumps(meta, ensure_ascii=False),
         dates_json=json.dumps(all_dates, ensure_ascii=False),
     )
