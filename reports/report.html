@@ -139,6 +139,24 @@
     border: 1px solid var(--border); color: var(--text-secondary);
   }
   .conv-note.show { display: inline-flex; }
+  /* 3D GLOBE & CONTAGION GALAXY */
+  .stage3d-wrap {
+    position: relative; width: 100%; height: 360px; border-radius: var(--radius-sm); overflow: hidden;
+    background: radial-gradient(ellipse at 50% 42%, #172442 0%, #0b1120 62%, #070b14 100%);
+    border: 1px solid rgba(148, 163, 184, 0.22); user-select: none; touch-action: none;
+  }
+  .stage3d-wrap canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  .stage3d-wrap canvas:active { cursor: grabbing; }
+  .stage3d-hud {
+    position: absolute; left: 12px; bottom: 10px; right: 12px; display: flex;
+    justify-content: space-between; align-items: center; gap: 10px; pointer-events: none;
+    font-size: 10.5px; font-family: var(--mono); color: rgba(226, 232, 240, 0.85);
+  }
+  .stage3d-chip {
+    background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.25);
+    backdrop-filter: blur(6px); padding: 4px 10px; border-radius: var(--radius-pill);
+    pointer-events: auto; display: inline-flex; align-items: center; gap: 8px;
+  }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; overflow-x: hidden; }
   body {
@@ -1049,6 +1067,28 @@
       <div class="page-view" id="page-macro">
         <div class="card" id="macroRegimeCard"></div>
         <section style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;" id="crossAssetGrid"></section>
+        <div class="card" id="globe3dCard">
+          <div class="card-head" style="flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <div>
+              <h3 class="card-title">3D Macro Exposure Globe &amp; Contagion Galaxy <span class="badge-tier3" style="margin-left:6px;">Offline 3D</span></h3>
+              <div class="card-sub">Drag to orbit &middot; Hover pins/nodes for live shock &amp; revenue exposure &middot; Click stocks in Galaxy mode to inspect</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <div class="tab-pills" id="mode3dTabs">
+                <button class="active" data-m3d="globe">3D Globe</button>
+                <button data-m3d="galaxy">3D Galaxy</button>
+              </div>
+              <button class="btn-outline" id="toggle3dSpin" style="font-size:11px;padding:4px 10px;">Pause</button>
+            </div>
+          </div>
+          <div class="stage3d-wrap" id="stage3dWrap">
+            <canvas id="canvas3d"></canvas>
+            <div class="stage3d-hud">
+              <span class="stage3d-chip" id="hud3dInfo">Drag to rotate · Hover a hub pin</span>
+              <span class="stage3d-chip" id="hud3dAction" style="display:none;"></span>
+            </div>
+          </div>
+        </div>
         <div class="card" id="kgCard">
           <div class="card-head" style="flex-wrap:wrap;gap:10px;margin-bottom:10px;">
             <div>
@@ -1292,6 +1332,7 @@ function navigatePage(page) {
   hideTip();
   window.scrollTo({ top: 0, behavior: "instant" });
   hydrateVisibleTranslations();
+  if (page === "macro" && typeof ensure3dRunning === "function") ensure3dRunning();
 }
 
 function isDark() { return document.body.classList.contains("dark"); }
@@ -2529,6 +2570,7 @@ function renderKnowledgeGraph() {
 
 function renderMacroPage(rows) {
   renderKnowledgeGraph();
+  if (typeof ensure3dRunning === "function") ensure3dRunning();
   if (!MACRO || (!MACRO.cross_assets?.length && !MACRO.events?.length && !MACRO.ticker_macro_risk?.length)) {
     document.getElementById("macroRegimeCard").innerHTML = `<div class="card-sub">No macro context available for this run.</div>`;
     return;
@@ -2865,6 +2907,247 @@ document.addEventListener("keydown", ev => {
     closeCmd();
   }
 });
+
+// =========================================================================
+// ZERO-DEPENDENCY 3D MACRO EXPOSURE GLOBE & CONTAGION GALAXY (HTML5 Canvas)
+// =========================================================================
+const s3d = {
+  mode: "globe",
+  yaw: 1.88,
+  pitch: 0.36,
+  spin: !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  dragging: false,
+  lastX: 0,
+  lastY: 0,
+  hoverItem: null,
+  rafId: null,
+  t: 0,
+};
+
+const GLOBE_CITIES = [
+  { id: "HK", name: "Hong Kong (HKEX)", lat: 22.3, lon: 114.2, kind: "exchange", hub: "HUB_CHINA_STIM", geoKey: "china_hk" },
+  { id: "KR", name: "Seoul (KRX)", lat: 37.6, lon: 127.0, kind: "exchange", hub: "HUB_AI_NVDA", geoKey: "korea" },
+  { id: "BJ", name: "Beijing (PBoC / Policy)", lat: 39.9, lon: 116.4, kind: "hub", hub: "HUB_CHINA_STIM", geoKey: "china_hk" },
+  { id: "TK", name: "Tokyo (BoJ / FX)", lat: 35.7, lon: 139.7, kind: "hub", hub: "HUB_BOJ_FX", geoKey: "row" },
+  { id: "US", name: "Washington (Fed / Tariffs)", lat: 38.9, lon: -77.0, kind: "hub", hub: "HUB_US_TARIFF", geoKey: "us" },
+  { id: "SV", name: "Silicon Valley (NVIDIA / AI)", lat: 37.4, lon: -122.0, kind: "hub", hub: "HUB_AI_NVDA", geoKey: "us" },
+  { id: "EU", name: "Europe / Prosus (Board)", lat: 52.3, lon: 4.9, kind: "hub", hub: "HUB_PROSUS", geoKey: "row" },
+  { id: "SG", name: "Singapore (APAC Flow)", lat: 1.35, lon: 103.8, kind: "hub", hub: "HUB_EV_TESLA", geoKey: "row" },
+];
+
+const GLOBE_ARCS = [
+  ["HK", "BJ", "HUB_CHINA_STIM"],
+  ["HK", "US", "HUB_US_TARIFF"],
+  ["HK", "EU", "HUB_PROSUS"],
+  ["HK", "SG", "HUB_FED_RATES"],
+  ["KR", "SV", "HUB_AI_NVDA"],
+  ["KR", "US", "HUB_US_TARIFF"],
+  ["KR", "TK", "HUB_BOJ_FX"],
+  ["KR", "BJ", "HUB_CHINA_STIM"],
+  ["HK", "KR", "HUB_EV_TESLA"],
+];
+
+function latLonToVec3(latDeg, lonDeg) {
+  const lat = (latDeg * Math.PI) / 180, lon = (lonDeg * Math.PI) / 180;
+  return [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
+}
+function rot3D(v, yaw, pitch) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const x1 = v[0] * cy + v[2] * sy;
+  const z1 = -v[0] * sy + v[2] * cy;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  return [x1, v[1] * cp - z1 * sp, v[1] * sp + z1 * cp];
+}
+function cityExposureStats(geoKey) {
+  const list = (MACRO && MACRO.ticker_macro_risk) ? MACRO.ticker_macro_risk : [];
+  if (!list.length) return { avg: 0, top: "" };
+  const vals = list.map(g => ({ t: g.ticker, v: Number((g.geo_exposure || {})[geoKey] || 0) }));
+  const avg = vals.reduce((a, x) => a + x.v, 0) / vals.length;
+  const top = vals.sort((a, b) => b.v - a.v).slice(0, 2).map(x => `${x.t} ${x.v}%`).join(" · ");
+  return { avg: avg.toFixed(0), top };
+}
+function buildGalaxyNodes() {
+  const nodes = (KG_DATA && KG_DATA.nodes) ? KG_DATA.nodes : [];
+  const out = [];
+  const hk = nodes.filter(n => n.exchange === "HKEX");
+  const kr = nodes.filter(n => n.exchange === "KRX");
+  const hb = nodes.filter(n => n.kind === "hub");
+  hk.forEach((n, i) => {
+    const a = (i / Math.max(1, hk.length)) * Math.PI * 2 + 0.3;
+    out.push({ ...n, p: [-0.95, Math.sin(a) * 0.58, Math.cos(a) * 0.58] });
+  });
+  kr.forEach((n, i) => {
+    const a = (i / Math.max(1, kr.length)) * Math.PI * 2 + 0.8;
+    out.push({ ...n, p: [0.95, Math.sin(a) * 0.58, Math.cos(a) * 0.58] });
+  });
+  hb.forEach((n, i) => {
+    const a = (i / Math.max(1, hb.length)) * Math.PI * 2;
+    out.push({ ...n, p: [Math.cos(a) * 0.18, Math.sin(a) * 0.72, Math.cos(a) * 0.62] });
+  });
+  return out;
+}
+function render3dFrame() {
+  const canvas = document.getElementById("canvas3d");
+  const wrap = document.getElementById("stage3dWrap");
+  if (!canvas || !wrap) return;
+  const w = wrap.clientWidth || 900, h = wrap.clientHeight || 360;
+  if (!w || !h) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  if (s3d.spin && !s3d.dragging) s3d.yaw += s3d.mode === "globe" ? 0.0028 : 0.0036;
+  s3d.t += 0.016;
+
+  ctx.fillStyle = "rgba(148, 163, 184, 0.25)";
+  for (let i = 0; i < 42; i++) {
+    ctx.beginPath(); ctx.arc((i * 197.3) % w, (i * 113.7) % h, (i % 3 === 0) ? 1.2 : 0.7, 0, Math.PI * 2); ctx.fill();
+  }
+  const cx = w / 2, cy = h / 2, hits = [];
+
+  if (s3d.mode === "globe") {
+    const R = Math.min(w, h) * 0.38;
+    const hubs = (KG_DATA && KG_DATA.hub_shocks) ? KG_DATA.hub_shocks : {};
+    const glow = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.22);
+    glow.addColorStop(0, "rgba(87, 80, 241, 0.16)"); glow.addColorStop(0.7, "rgba(56, 189, 248, 0.06)"); glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, Math.PI * 2); ctx.fill();
+
+    const shell = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.3, R * 0.08, cx, cy, R);
+    shell.addColorStop(0, "rgba(37, 56, 98, 0.85)"); shell.addColorStop(1, "rgba(9, 14, 26, 0.96)");
+    ctx.fillStyle = shell; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(124, 117, 255, 0.35)"; ctx.lineWidth = 1.2; ctx.stroke();
+
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.13)"; ctx.lineWidth = 0.8;
+    for (let lat = -60; lat <= 60; lat += 30) {
+      ctx.beginPath(); let first = true;
+      for (let lon = -180; lon <= 180; lon += 10) {
+        const p = rot3D(latLonToVec3(lat, lon), s3d.yaw, s3d.pitch);
+        if (p[2] > 0) { const x = cx + p[0] * R, y = cy - p[1] * R; if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y); } else first = true;
+      }
+      ctx.stroke();
+    }
+    for (let lon = -180; lon < 180; lon += 30) {
+      ctx.beginPath(); let first = true;
+      for (let lat = -85; lat <= 85; lat += 8) {
+        const p = rot3D(latLonToVec3(lat, lon), s3d.yaw, s3d.pitch);
+        if (p[2] > 0) { const x = cx + p[0] * R, y = cy - p[1] * R; if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y); } else first = true;
+      }
+      ctx.stroke();
+    }
+    const cityMap = Object.fromEntries(GLOBE_CITIES.map(c => [c.id, c]));
+    GLOBE_ARCS.forEach(([aId, bId, hubId], idx) => {
+      const ca = cityMap[aId], cb = cityMap[bId]; if (!ca || !cb) return;
+      const va = latLonToVec3(ca.lat, ca.lon), vb = latLonToVec3(cb.lat, cb.lon);
+      const shock = Number(hubs[hubId] || 0);
+      const col = shock >= 0.12 ? dirColor("BULLISH") : (shock <= -0.12 ? dirColor("BEARISH") : "#7c75ff");
+      const pts = [];
+      for (let k = 0; k <= 24; k++) {
+        const f = k / 24, x = va[0] * (1 - f) + vb[0] * f, y = va[1] * (1 - f) + vb[1] * f, z = va[2] * (1 - f) + vb[2] * f;
+        const len = Math.hypot(x, y, z) || 1, lift = 1 + Math.sin(f * Math.PI) * 0.24;
+        pts.push(rot3D([(x / len) * lift, (y / len) * lift, (z / len) * lift], s3d.yaw, s3d.pitch));
+      }
+      ctx.strokeStyle = hexToRgba(col, 0.52); ctx.lineWidth = 1.5; ctx.beginPath(); let st = false;
+      pts.forEach(p => { if (p[2] > -0.25) { const sx = cx + p[0] * R, sy = cy - p[1] * R; if (!st) { ctx.moveTo(sx, sy); st = true; } else ctx.lineTo(sx, sy); } else st = false; });
+      ctx.stroke();
+      const pf = (s3d.t * 0.35 + idx * 0.17) % 1, pt = pts[Math.min(24, Math.floor(pf * 24))];
+      if (pt && pt[2] > -0.1) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx + pt[0] * R, cy - pt[1] * R, 2.8, 0, Math.PI * 2); ctx.fill(); }
+    });
+    GLOBE_CITIES.map(c => ({ c, p: rot3D(latLonToVec3(c.lat, c.lon), s3d.yaw, s3d.pitch) })).sort((a, b) => a.p[2] - b.p[2]).forEach(({ c, p }) => {
+      if (p[2] < -0.12) return;
+      const sx = cx + p[0] * R, sy = cy - p[1] * R, shock = Number(hubs[c.hub] || 0);
+      const col = shock >= 0.12 ? dirColor("BULLISH") : (shock <= -0.12 ? dirColor("BEARISH") : "#7c75ff");
+      const alpha = Math.max(0.28, Math.min(1, p[2] + 0.35));
+      const isHov = s3d.hoverItem && s3d.hoverItem.id === c.id;
+      const rad = (c.kind === "exchange" ? 5.6 : 4.2) + (isHov ? 2.2 : 0);
+      ctx.fillStyle = hexToRgba(col, 0.28 * alpha); ctx.beginPath(); ctx.arc(sx, sy, rad + 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hexToRgba(col, alpha); ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = `rgba(255,255,255,${0.85 * alpha})`; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.font = `${isHov ? 700 : 600} 10px -apple-system, Inter, sans-serif`; ctx.fillStyle = `rgba(241,245,249,${alpha})`;
+      ctx.fillText(c.id, sx + rad + 5, sy + 3.5);
+      hits.push({ kind: "city", id: c.id, x: sx, y: sy, r: 16, data: c, shock });
+    });
+  } else {
+    const scale = Math.min(w, h) * 0.44, persp = 3.2;
+    const proj = buildGalaxyNodes().map(n => {
+      const rp = rot3D(n.p, s3d.yaw, s3d.pitch), k = persp / (persp - rp[2]);
+      return { n, x: cx + rp[0] * scale * k, y: cy - rp[1] * scale * k, z: rp[2], k };
+    });
+    const byId = Object.fromEntries(proj.map(o => [o.n.id, o]));
+    ((KG_DATA && KG_DATA.edges) ? KG_DATA.edges : []).forEach((e, idx) => {
+      const a = byId[e.source], b = byId[e.target]; if (!a || !b) return;
+      const shock = Number(e.active_shock || 0);
+      const col = shock >= 0.12 ? dirColor("BULLISH") : (shock <= -0.12 ? dirColor("BEARISH") : "#7c75ff");
+      const active = s3d.hoverItem && (s3d.hoverItem.id === e.source || s3d.hoverItem.id === e.target);
+      ctx.strokeStyle = hexToRgba(col, active ? 0.90 : 0.24); ctx.lineWidth = active ? 2.2 : 1.0;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      if (Math.abs(shock) >= 0.25 || active) {
+        const pf = (s3d.t * 0.45 + idx * 0.13) % 1;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(a.x + (b.x - a.x) * pf, a.y + (b.y - a.y) * pf, active ? 2.9 : 2.0, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+    proj.sort((a, b) => a.z - b.z).forEach(({ n, x, y, k }) => {
+      const col = kgNodeColor(Number(n.score || 0));
+      const isHov = s3d.hoverItem && s3d.hoverItem.id === n.id;
+      const rad = ((n.kind === "hub" ? 7.5 : 10) * k) + (isHov ? 3 : 0);
+      const g = ctx.createRadialGradient(x - rad * 0.3, y - rad * 0.3, 1, x, y, rad * 1.4);
+      g.addColorStop(0, "#ffffff"); g.addColorStop(0.28, col); g.addColorStop(1, hexToRgba(col, 0.15));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad * 1.25, 0, Math.PI * 2); ctx.fill();
+      ctx.font = `${isHov ? 700 : 600} ${Math.max(9, Math.round(9.5 * k))}px ui-monospace, monospace`;
+      ctx.fillStyle = "rgba(241,245,249,0.92)"; ctx.textAlign = "center";
+      ctx.fillText(n.kind === "hub" ? n.subtitle : n.label.split(".")[0], x, y - rad - 4);
+      ctx.textAlign = "start";
+      hits.push({ kind: "kg", id: n.id, x, y, r: rad + 8, data: n, shock: Number(n.score || 0) });
+    });
+  }
+  window.__S3D_HITS__ = hits;
+  s3d.rafId = state.activePage === "macro" ? requestAnimationFrame(render3dFrame) : null;
+}
+function ensure3dRunning() {
+  if (!s3d.rafId && document.getElementById("canvas3d")) s3d.rafId = requestAnimationFrame(render3dFrame);
+}
+(function wire3dStage() {
+  const canvas = document.getElementById("canvas3d"), info = document.getElementById("hud3dInfo"), act = document.getElementById("hud3dAction"), spinBtn = document.getElementById("toggle3dSpin");
+  if (!canvas) return;
+  spinBtn.textContent = s3d.spin ? "Pause" : "Rotate";
+  spinBtn.addEventListener("click", () => { s3d.spin = !s3d.spin; spinBtn.textContent = s3d.spin ? "Pause" : "Rotate"; });
+  document.querySelectorAll("#mode3dTabs button").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("#mode3dTabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); s3d.mode = btn.dataset.m3d; s3d.hoverItem = null;
+    if (act) act.style.display = "none";
+    info.textContent = s3d.mode === "globe" ? "Drag to rotate · Hover a hub pin" : "Drag to orbit · Click any stock sphere";
+    ensure3dRunning();
+  }));
+  canvas.addEventListener("pointerdown", e => { s3d.dragging = true; s3d.lastX = e.clientX; s3d.lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", e => {
+    const rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    if (s3d.dragging) { s3d.yaw += (e.clientX - s3d.lastX) * 0.008; s3d.pitch = Math.max(-1.1, Math.min(1.1, s3d.pitch + (e.clientY - s3d.lastY) * 0.007)); s3d.lastX = e.clientX; s3d.lastY = e.clientY; return; }
+    const hit = (window.__S3D_HITS__ || []).slice().reverse().find(h => Math.hypot(mx - h.x, my - h.y) <= h.r) || null;
+    s3d.hoverItem = hit; if (!hit) { hideTip(); return; }
+    if (hit.kind === "city") {
+      const st = cityExposureStats(hit.data.geoKey);
+      info.textContent = `${hit.data.name} · Shock ${hit.shock>=0?'+':'−'}${Math.abs(hit.shock).toFixed(2)} · Avg exposure ${st.avg}%`;
+      showTip(e, `<div class="tip-head"><div class="tip-title">${esc(hit.data.name)}</div><span class="badge ${hit.shock>=0.12?'BULLISH':(hit.shock<=-0.12?'BEARISH':'NEUTRAL')}">${hit.shock>=0?'+':'−'}${Math.abs(hit.shock).toFixed(2)}</span></div><div class="tip-grid"><div>Avg Portfolio Exposure<b>${st.avg}%</b></div><div>Linked Hub<b>${esc(hit.data.hub.replace("HUB_",""))}</b></div><div style="grid-column:1/-1;">Top Exposed<b>${esc(st.top || "—")}</b></div></div>`);
+    } else {
+      const n = hit.data, c = (KG_DATA.contagion || {})[n.id];
+      info.textContent = `${n.label} (${n.subtitle}) · Net ${hit.shock>=0?'+':'−'}${Math.abs(hit.shock).toFixed(2)}`;
+      showTip(e, `<div class="tip-head"><div class="tip-title">${esc(n.label)}</div><span class="badge ${hit.shock>=0.12?'BULLISH':(hit.shock<=-0.12?'BEARISH':'NEUTRAL')}">${hit.shock>=0?'+':'−'}${Math.abs(hit.shock).toFixed(2)}</span></div><div style="font-size:11px;color:var(--muted);">${esc(n.subtitle)} · ${esc(n.sector)}</div>${c ? `<div class="tip-foot"><span>Direct ${c.direct_shock>=0?'+':''}${c.direct_shock.toFixed(2)} · Prop ${c.propagated_shock>=0?'+':''}${c.propagated_shock.toFixed(2)}</span><span>Click to jump →</span></div>` : ""}`);
+    }
+  });
+  const stopDrag = () => { s3d.dragging = false; };
+  canvas.addEventListener("pointerup", stopDrag); canvas.addEventListener("pointercancel", stopDrag);
+  canvas.addEventListener("mouseleave", () => { s3d.hoverItem = null; hideTip(); });
+  canvas.addEventListener("click", () => {
+    if (s3d.hoverItem && s3d.hoverItem.kind === "kg" && s3d.hoverItem.data.kind === "stock") {
+      const tid = s3d.hoverItem.data.id;
+      act.style.display = "inline-flex";
+      act.innerHTML = `<a href="#" style="color:#a5b4fc;text-decoration:none;font-weight:700;" id="hudJumpLink">Open ${esc(tid)} Deep Dive →</a>`;
+      document.getElementById("hudJumpLink").addEventListener("click", ev => { ev.preventDefault(); state.selectedTicker = tid; renderAll(); navigatePage("deepdive"); });
+    }
+  });
+})();
 
 renderAll();
 </script>
