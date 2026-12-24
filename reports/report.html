@@ -7,7 +7,8 @@
 <script>
   try {
     if (localStorage.getItem("crowdpulse_theme") === "dark") document.documentElement.classList.add("pre-dark");
-    if (localStorage.getItem("crowdpulse_cvd") === "1") document.documentElement.classList.add("pre-cvd");
+    var _c = localStorage.getItem("crowdpulse_conv") || (localStorage.getItem("crowdpulse_cvd") === "1" ? "cvd" : "western");
+    if (_c && _c !== "western") document.documentElement.setAttribute("data-pre-conv", _c);
   } catch (e) {}
 </script>
 <style>
@@ -62,31 +63,82 @@
     --primary: #7c75ff;
     --primary-hover: #6c63ff;
     --primary-soft: rgba(124, 117, 255, 0.16);
-    --bull-bg: rgba(16, 185, 129, 0.15);
-    --bull-text: #34d399;
-    --bear-bg: rgba(239, 68, 68, 0.15);
-    --bear-text: #f87171;
+    --bull-bg: rgba(46, 168, 133, 0.14);
+    --bull: #2ea885;            /* muted emerald to prevent retinal halation */
+    --bull-text: #4ec4a2;
+    --bear-bg: rgba(217, 99, 95, 0.14);
+    --bear: #d9635f;            /* muted coral/brick instead of neon red */
+    --bear-text: #eb8480;
     --neu-bg: rgba(245, 158, 11, 0.15);
     --neu-text: #fbbf24;
     --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 3px rgba(0, 0, 0, 0.32);
     --grid-line: #1e293b;
   }
-  html.pre-cvd body, body.cvd {
-    --bull: #0d9488;
-    --bull-text: #0f766e;
-    --bull-bg: #f0fdfa;
-    --bear: #ea580c;
-    --bear-text: #c2410c;
-    --bear-bg: #fff7ed;
+  /* Color-Blind Safe (Teal / Burnt Orange) */
+  html[data-pre-conv="cvd"] body, body[data-conv="cvd"] {
+    --bull: #0d9488; --bull-text: #0f766e; --bull-bg: #f0fdfa;
+    --bear: #ea580c; --bear-text: #c2410c; --bear-bg: #fff7ed;
   }
-  html.pre-dark.pre-cvd body, body.dark.cvd {
-    --bull: #14b8a6;
-    --bull-text: #2dd4bf;
-    --bull-bg: rgba(45, 212, 191, 0.14);
-    --bear: #f97316;
-    --bear-text: #fb923c;
-    --bear-bg: rgba(251, 146, 60, 0.14);
+  html.pre-dark[data-pre-conv="cvd"] body, body.dark[data-conv="cvd"] {
+    --bull: #14b8a6; --bull-text: #2dd4bf; --bull-bg: rgba(45, 212, 191, 0.14);
+    --bear: #f97316; --bear-text: #fb923c; --bear-bg: rgba(251, 146, 60, 0.14);
   }
+  /* KRX Regional Convention (Red Up / Blue Down) */
+  html[data-pre-conv="krx"] body, body[data-conv="krx"] {
+    --bull: #dc4c46; --bull-text: #b91c1c; --bull-bg: #fef2f2;
+    --bear: #2563eb; --bear-text: #1d4ed8; --bear-bg: #eff6ff;
+  }
+  html.pre-dark[data-pre-conv="krx"] body, body.dark[data-conv="krx"] {
+    --bull: #e0615b; --bull-text: #f0807b; --bull-bg: rgba(224, 97, 91, 0.15);
+    --bear: #4f8ff7; --bear-text: #74a9ff; --bear-bg: rgba(79, 143, 247, 0.15);
+  }
+  /* East Asia Convention: China/Japan/Taiwan (Red Up / Green Down) */
+  html[data-pre-conv="asia"] body, body[data-conv="asia"] {
+    --bull: #dc4c46; --bull-text: #b91c1c; --bull-bg: #fef2f2;
+    --bear: #0f966e; --bear-text: #047857; --bear-bg: #ecfdf5;
+  }
+  html.pre-dark[data-pre-conv="asia"] body, body.dark[data-conv="asia"] {
+    --bull: #e0615b; --bull-text: #f0807b; --bull-bg: rgba(224, 97, 91, 0.15);
+    --bear: #2ea885; --bear-text: #4ec4a2; --bear-bg: rgba(46, 168, 133, 0.15);
+  }
+  /* Session status pill, Sentiment Heatmap & S1-Spot-R1 bar */
+  .session-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px;
+    border-radius: var(--radius-pill); background: var(--chip-bg); border: 1px solid var(--border);
+    font-size: 10.5px; font-weight: 600; font-family: var(--mono); color: var(--text-secondary);
+    cursor: help; white-space: nowrap;
+  }
+  .sess-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .sess-dot.open { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22); }
+  .sess-dot.lunch { background: #f59e0b; }
+  .sess-dot.closed { background: #94a3b8; }
+  .hm-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hm-tile {
+    flex: 1 1 150px; min-width: 120px; padding: 11px 12px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); cursor: pointer; display: flex; flex-direction: column;
+    justify-content: space-between; gap: 5px; transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast);
+  }
+  .hm-tile:hover { transform: translateY(-1px); border-color: var(--primary); }
+  .hm-tile.active { outline: 2px solid var(--primary); outline-offset: -1px; }
+  .hm-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .hm-sym { font-weight: 800; font-size: 12.5px; letter-spacing: -0.01em; }
+  .hm-score { font-weight: 700; font-size: 11.5px; font-family: var(--mono); }
+  .hm-name { font-size: 11px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hm-foot { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); font-family: var(--mono); }
+  .sr-bar-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 116px; }
+  .sr-track { position: relative; height: 5px; border-radius: 99px; background: var(--chip-bg); overflow: visible; }
+  .sr-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--primary-soft); }
+  .sr-pin {
+    position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--primary); border: 1.5px solid var(--card-bg); transform: translate(-50%, -50%);
+  }
+  .sr-nums { display: flex; justify-content: space-between; font-size: 10px; font-family: var(--mono); }
+  .conv-note {
+    display: none; align-items: center; gap: 6px; font-size: 11px; font-weight: 600;
+    padding: 3px 9px; border-radius: var(--radius-pill); background: var(--chip-bg);
+    border: 1px solid var(--border); color: var(--text-secondary);
+  }
+  .conv-note.show { display: inline-flex; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; overflow-x: hidden; }
   body {
@@ -533,7 +585,8 @@
 <script>
   try {
     if (localStorage.getItem("crowdpulse_theme") === "dark") document.body.classList.add("dark");
-    if (localStorage.getItem("crowdpulse_cvd") === "1") document.body.classList.add("cvd");
+    var _c2 = localStorage.getItem("crowdpulse_conv") || (localStorage.getItem("crowdpulse_cvd") === "1" ? "cvd" : "western");
+    document.body.setAttribute("data-conv", _c2 || "western");
   } catch (e) {}
 </script>
 <div id="tooltip"></div>
@@ -642,6 +695,7 @@
         <span class="kbd" id="cmdTrigger" title="Open Command Palette (Ctrl/Cmd+K)">⌘ K</span>
       </div>
       <div class="topbar-right">
+        <span class="session-pill" id="sessionStatus" title="Exchange trading hours (HKT / KST)">HKEX — · KRX —</span>
         <select id="langSelect" class="clean-sel" title="Translate social posts & news" style="font-size:11.5px;padding:5px 9px;border-radius:9px;">
           <option value="en" selected>&#127760; English</option>
           <option value="orig">Original</option>
@@ -660,9 +714,12 @@
           <button data-ex="HKEX">HKEX</button>
           <button data-ex="KRX">KRX</button>
         </div>
-        <button class="icon-btn" id="cvdToggle" title="Toggle color-blind safe (teal/orange) palette">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
+        <select id="convSelect" class="clean-sel" title="Market Color Convention (Western / KRX / Asia / CVD)" style="font-size:11px;padding:5px 8px;border-radius:8px;">
+          <option value="western">▲Grn ▼Red</option>
+          <option value="krx">▲Red ▼Blu (KRX)</option>
+          <option value="asia">▲Red ▼Grn (Asia)</option>
+          <option value="cvd">▲Teal ▼Org (CVD)</option>
+        </select>
         <button class="icon-btn" id="themeToggle" title="Toggle light / dark mode">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -741,6 +798,17 @@
         </section>
 
         <section class="kpi-row" id="kpiRow"></section>
+
+        <div class="card" id="heatmapCard">
+          <div class="card-head" style="margin-bottom:10px;align-items:center;">
+            <div>
+              <h3 class="card-title">Market Sentiment Heatmap</h3>
+              <div class="card-sub">Tile width weighted by social buzz &middot; Shaded by engagement-weighted sentiment &middot; Click to focus, double-click for Deep Dive</div>
+            </div>
+            <span class="conv-note" id="convLegendNote"></span>
+          </div>
+          <div class="hm-grid" id="heatmapGrid"></div>
+        </div>
       </div>
 
       <!-- PAGE 2: MARKET OVERVIEW -->
@@ -966,7 +1034,7 @@
               <div>Apify Social<strong>2026-12-24 18:27:18Z</strong></div>
               <div>Exa / Tavily News<strong>2026-12-24 12:39:50Z</strong></div>
               <div>Price Bars<strong>2026-12-24 06:00:00Z</strong></div>
-              <div>Generated<strong>2026-12-24 18:28:09Z</strong></div>
+              <div>Generated<strong>2026-12-24 18:28:03Z</strong></div>
             </div>
           </div>
           <div class="export-btns">
@@ -1211,7 +1279,8 @@ function navigatePage(page) {
 }
 
 function isDark() { return document.body.classList.contains("dark"); }
-function isCvd() { return document.body.classList.contains("cvd"); }
+function getConv() { return document.body.getAttribute("data-conv") || "western"; }
+function isCvd() { return getConv() === "cvd"; }
 function cGrid() { return isDark() ? "#1e293b" : "#edf2f7"; }
 function cMuted() { return isDark() ? "#94a3b8" : "#4b5563"; }
 function cText() { return isDark() ? "#f1f5f9" : "#111827"; }
@@ -1225,9 +1294,92 @@ function esc(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
 function dirColor(d) {
-  if (d === "BULLISH") return isCvd() ? "#0d9488" : "#10b981";
-  if (d === "BEARISH") return isCvd() ? "#ea580c" : "#ef4444";
+  const c = getConv(), dk = isDark();
+  if (d === "BULLISH") {
+    if (c === "cvd") return dk ? "#14b8a6" : "#0d9488";
+    if (c === "krx" || c === "asia") return dk ? "#e0615b" : "#dc4c46";
+    return dk ? "#2ea885" : "#10b981";
+  }
+  if (d === "BEARISH") {
+    if (c === "cvd") return dk ? "#f97316" : "#ea580c";
+    if (c === "krx") return dk ? "#4f8ff7" : "#2563eb";
+    if (c === "asia") return dk ? "#2ea885" : "#0f966e";
+    return dk ? "#d9635f" : "#ef4444";
+  }
   return "#f59e0b";
+}
+function hexToRgba(hex, a) {
+  const h = hex.replace("#", "");
+  const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function updateSessionPill() {
+  const el = document.getElementById("sessionStatus");
+  if (!el) return;
+  const now = new Date();
+  const utcMin = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const hktMin = (utcMin + 480) % 1440;
+  const kstMin = (utcMin + 540) % 1440;
+  const hktDay = new Date(now.getTime() + 480 * 60000).getUTCDay();
+  const kstDay = new Date(now.getTime() + 540 * 60000).getUTCDay();
+  const isWknd = d => d === 0 || d === 6;
+  const hkState = isWknd(hktDay) ? "closed" : ((hktMin >= 570 && hktMin < 720) || (hktMin >= 780 && hktMin < 960) ? "open" : (hktMin >= 720 && hktMin < 780 ? "lunch" : "closed"));
+  const krState = isWknd(kstDay) ? "closed" : ((kstMin >= 540 && kstMin < 930) ? "open" : "closed");
+  const fmtHM = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  el.innerHTML = `<span class="sess-dot ${hkState}"></span>HKEX ${hkState.toUpperCase()} <span style="opacity:.4">|</span> <span class="sess-dot ${krState}"></span>KRX ${krState.toUpperCase()}`;
+  el.title = `HKT ${fmtHM(hktMin)} (09:30–12:00 / 13:00–16:00) · KST ${fmtHM(kstMin)} (09:00–15:30)`;
+}
+function srRangeBar(spot, sup, res, cur) {
+  if (sup === undefined || res === undefined || res <= sup) {
+    return `<span class="card-sub"><span style="color:var(--bull-text);">${fmtPx(sup, cur)}</span> / <span style="color:var(--bear-text);">${fmtPx(res, cur)}</span></span>`;
+  }
+  const pct = Math.max(4, Math.min(96, ((spot - sup) / Math.max(1e-6, res - sup)) * 100));
+  return `<div class="sr-bar-wrap" title="Spot sits ${pct.toFixed(0)}% between S1 (${fmtPx(sup, cur)}) and R1 (${fmtPx(res, cur)})">
+    <div class="sr-track"><div class="sr-fill" style="width:${pct.toFixed(0)}%;"></div><div class="sr-pin" style="left:${pct.toFixed(0)}%;"></div></div>
+    <div class="sr-nums"><span style="color:var(--bull-text);">${fmtPx(sup, cur)}</span><span style="color:var(--bear-text);">${fmtPx(res, cur)}</span></div>
+  </div>`;
+}
+function renderHeatmap(rows) {
+  const grid = document.getElementById("heatmapGrid");
+  const note = document.getElementById("convLegendNote");
+  if (!grid) return;
+  const c = getConv();
+  const noteMap = {
+    krx: "KRX Color Mode: ▲ Red Up · ▼ Blue Down",
+    asia: "Asia Color Mode: ▲ Red Up · ▼ Green Down",
+    cvd: "CVD Safe Mode: ▲ Teal Up · ▼ Orange Down",
+  };
+  if (note) {
+    note.textContent = noteMap[c] || "";
+    note.classList.toggle("show", Boolean(noteMap[c]));
+  }
+  if (!rows.length) {
+    grid.innerHTML = emptyStateHtml("No assets in selected filter");
+    return;
+  }
+  const sorted = rows.slice().sort((a, b) => (b.f_mentions + b.f_news_cnt) - (a.f_mentions + a.f_news_cnt));
+  grid.innerHTML = sorted.map(r => {
+    const s = r.f_combined || 0;
+    const mag = Math.min(1, Math.abs(s) / 0.55);
+    const col = dirColor(s >= 0.05 ? "BULLISH" : (s <= -0.05 ? "BEARISH" : "NEUTRAL"));
+    const bg = Math.abs(s) < 0.05 ? "var(--hover-bg)" : hexToRgba(col, isDark() ? (0.10 + mag * 0.22) : (0.07 + mag * 0.16));
+    const grow = Math.max(1, Math.round(Math.sqrt(Math.max(1, r.f_mentions + r.f_news_cnt)) * 10));
+    const ret = r.prediction.predicted_return_pct;
+    const arrow = s >= 0.05 ? "▲" : (s <= -0.05 ? "▼" : "—");
+    return `<div class="hm-tile ${r.ticker === state.selectedTicker ? 'active' : ''}" data-t="${r.ticker}" style="background:${bg};flex-grow:${grow};">
+      <div class="hm-top"><span class="hm-sym">${r.ticker.split('.')[0]} <span style="font-size:9.5px;color:var(--muted);font-weight:600;">${r.exchange}</span></span><span class="hm-score" style="color:${col};">${arrow} ${s>=0?'+':'−'}${Math.abs(s).toFixed(2)}</span></div>
+      <div class="hm-name">${esc(r.asset_name)}</div>
+      <div class="hm-foot"><span>${r.f_mentions} posts</span><span style="color:${ret>=0?'var(--bull-text)':'var(--bear-text)'};font-weight:700;">n+1 ${ret>=0?'+':'−'}${Math.abs(ret).toFixed(2)}%</span></div>
+    </div>`;
+  }).join("");
+  const byT = Object.fromEntries(rows.map(r => [r.ticker, r]));
+  grid.querySelectorAll(".hm-tile").forEach(el => {
+    const r = byT[el.dataset.t];
+    el.addEventListener("click", () => { state.selectedTicker = r.ticker; renderAll(); });
+    el.addEventListener("dblclick", () => { state.selectedTicker = r.ticker; renderAll(); navigatePage("deepdive"); });
+    el.addEventListener("mousemove", ev => showTip(ev, tickerTipHtml(r, "Click to focus · Double-click Deep Dive")));
+    el.addEventListener("mouseleave", hideTip);
+  });
 }
 function resetAllFilters() {
   state.exchange = "ALL";
@@ -1426,14 +1578,14 @@ function renderHeroAndWatchlist(rows) {
         (smcData.order_blocks || []).filter(z => !z.mitigated).slice(0, 4).forEach(z => {
           const yTop = yOf(Math.min(mx, z.high)), yBot = yOf(Math.max(mn, z.low));
           const zh = Math.max(4, yBot - yTop);
-          const col = z.direction === "BULLISH" ? "#10b981" : "#ef4444";
+          const col = dirColor(z.direction);
           layer += `<rect x="${pl}" y="${yTop.toFixed(1)}" width="${plotW.toFixed(1)}" height="${zh.toFixed(1)}" fill="${col}" fill-opacity="0.14" stroke="${col}" stroke-opacity="0.45" stroke-width="0.9"/>
                     <text x="${pl + 5}" y="${(yTop + 10).toFixed(1)}" fill="${col}" font-size="8.5" font-weight="700">${z.direction === 'BULLISH' ? 'BULL OB' : 'BEAR OB'} (${z.strength.toFixed(0)})</text>`;
         });
         (smcData.fair_value_gaps || []).filter(z => !z.mitigated).slice(0, 3).forEach(z => {
           const yTop = yOf(Math.min(mx, z.high)), yBot = yOf(Math.max(mn, z.low));
           const zh = Math.max(3, yBot - yTop);
-          const col = z.direction === "BULLISH" ? "#5750f1" : "#f59e0b";
+          const col = z.direction === "BULLISH" ? cPrimary() : "#f59e0b";
           layer += `<rect x="${pl + plotW * 0.25}" y="${yTop.toFixed(1)}" width="${(plotW * 0.75).toFixed(1)}" height="${zh.toFixed(1)}" fill="${col}" fill-opacity="0.10" stroke="${col}" stroke-dasharray="3 2" stroke-opacity="0.55" stroke-width="0.9"/>
                     <text x="${(pl + plotW - 4).toFixed(1)}" y="${(yTop + 9).toFixed(1)}" fill="${col}" font-size="8" font-weight="700" text-anchor="end">FVG</text>`;
         });
@@ -1445,7 +1597,7 @@ function renderHeroAndWatchlist(rows) {
       }
       const cw = Math.max(3, Math.min(8, plotW / ohlc.length * 0.6));
       layer += ohlc.map((b, i) => {
-        const x = xOf(i), col = b.c >= b.o ? "#10b981" : "#ef4444";
+        const x = xOf(i), col = dirColor(b.c >= b.o ? "BULLISH" : "BEARISH");
         const yT = yOf(Math.max(b.o, b.c)), yB = yOf(Math.min(b.o, b.c));
         return `<line x1="${x}" y1="${yOf(b.h)}" x2="${x}" y2="${yOf(b.l)}" stroke="${col}" stroke-width="1.3"/>
                 <rect x="${x - cw/2}" y="${yT}" width="${cw}" height="${Math.max(1.5, yB - yT)}" rx="1" fill="${col}"/>`;
@@ -1464,34 +1616,57 @@ function renderHeroAndWatchlist(rows) {
         layer += `<line x1="${pl}" y1="${sBase}" x2="${w - pr}" y2="${sBase}" stroke="${grd}" stroke-width="1"/>` +
           ohlc.map((b, i) => {
             const sh = Math.abs(b.s) * 18, sy = b.s >= 0 ? sBase - sh : sBase;
-            return `<rect x="${(xOf(i) - bw/2).toFixed(1)}" y="${sy.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1.5, sh).toFixed(1)}" rx="1.5" fill="${b.s >= 0 ? '#10b981' : '#ef4444'}" opacity="0.78"/>`;
+            return `<rect x="${(xOf(i) - bw/2).toFixed(1)}" y="${sy.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1.5, sh).toFixed(1)}" rx="1.5" fill="${dirColor(b.s >= 0 ? 'BULLISH' : 'BEARISH')}" opacity="0.80"/>`;
           }).join("");
       }
     }
 
+    const bullC = dirColor("BULLISH"), bearC = dirColor("BEARISH");
     const xTicks = [0, Math.floor(ohlc.length / 3), Math.floor(ohlc.length * 2 / 3), ohlc.length - 1];
-    document.getElementById("overlayChart").innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;">
+    document.getElementById("overlayChart").innerHTML = `<svg id="ovSvg" viewBox="0 0 ${w} ${h}" width="100%" style="display:block;cursor:crosshair;">
       ${[0, 0.25, 0.5, 0.75, 1].map(f => {
         const v = mn + (mx - mn) * (1 - f), yy = yOf(v);
         return `<line x1="${pl}" y1="${yy}" x2="${w - pr}" y2="${yy}" stroke="${grd}" stroke-width="1"/>
                 <text x="${pl - 8}" y="${yy + 3.5}" fill="${mut}" font-size="10" text-anchor="end">${fmtPx(v, row.currency)}</text>`;
       }).join("")}
-      ${res && state.priceMode !== "sent" ? `<line x1="${pl}" y1="${yOf(res)}" x2="${w - pr}" y2="${yOf(res)}" stroke="#ef4444" stroke-dasharray="4 4" stroke-width="1" opacity="0.65"/><text x="${w - pr + 5}" y="${yOf(res) + 3}" fill="#ef4444" font-size="9.5" font-weight="600">R1</text>` : ''}
-      ${sup && state.priceMode !== "sent" ? `<line x1="${pl}" y1="${yOf(sup)}" x2="${w - pr}" y2="${yOf(sup)}" stroke="#10b981" stroke-dasharray="4 4" stroke-width="1" opacity="0.65"/><text x="${w - pr + 5}" y="${yOf(sup) + 3}" fill="#10b981" font-size="9.5" font-weight="600">S1</text>` : ''}
+      ${res && state.priceMode !== "sent" ? `<line x1="${pl}" y1="${yOf(res)}" x2="${w - pr}" y2="${yOf(res)}" stroke="${bearC}" stroke-dasharray="4 4" stroke-width="1" opacity="0.72"/><text x="${w - pr + 5}" y="${yOf(res) + 3}" fill="${bearC}" font-size="9.5" font-weight="700">R1</text>` : ''}
+      ${sup && state.priceMode !== "sent" ? `<line x1="${pl}" y1="${yOf(sup)}" x2="${w - pr}" y2="${yOf(sup)}" stroke="${bullC}" stroke-dasharray="4 4" stroke-width="1" opacity="0.72"/><text x="${w - pr + 5}" y="${yOf(sup) + 3}" fill="${bullC}" font-size="9.5" font-weight="700">S1</text>` : ''}
       ${layer}
       <polygon points="${lastX},${lastY} ${predX},${hiY} ${predX},${loY}" fill="rgba(87,80,241,0.12)"/>
       <line x1="${lastX}" y1="${lastY}" x2="${predX}" y2="${predY}" stroke="${pri}" stroke-width="1.8" stroke-dasharray="4 3"/>
       <circle cx="${predX}" cy="${predY}" r="4.5" fill="${pri}" stroke="#fff" stroke-width="1.6"/>
       <text x="${predX}" y="${Math.max(12, predY - 9)}" fill="${pri}" font-size="10" font-weight="700" text-anchor="end">n+1</text>
       ${xTicks.map(idx => `<text x="${xOf(idx)}" y="${h - 8}" fill="${mut}" font-size="10" text-anchor="middle">${ohlc[idx].t.slice(5, 10)}</text>`).join("")}
+      <g id="ovCross" style="display:none;pointer-events:none;">
+        <line id="ovCrossV" y1="${pt}" y2="${h - pb}" stroke="${mut}" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.7"/>
+        <line id="ovCrossH" x1="${pl}" x2="${w - pr}" stroke="${mut}" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.7"/>
+        <circle id="ovCrossDot" r="3.5" fill="${pri}" stroke="#fff" stroke-width="1.4"/>
+        <rect id="ovPxBg" x="${w - pr}" width="45" height="15" rx="3" fill="${pri}"/>
+        <text id="ovPxTxt" x="${w - pr + 22.5}" fill="#fff" font-size="8.5" font-weight="700" text-anchor="middle"></text>
+        <rect id="ovTmBg" y="${h - pb + 3}" width="64" height="14" rx="3" fill="${pri}"/>
+        <text id="ovTmTxt" y="${h - pb + 13}" fill="#fff" font-size="8" font-weight="700" text-anchor="middle"></text>
+      </g>
       ${ohlc.map((b, i) => `<rect class="ov-hit" data-i="${i}" x="${(xOf(i) - plotW/ohlc.length/2).toFixed(1)}" y="${pt}" width="${(plotW/ohlc.length).toFixed(1)}" height="${h - pt - pb}" fill="transparent"/>`).join("")}
     </svg>`;
+    const crossG = document.getElementById("ovCross");
+    const cv = document.getElementById("ovCrossV"), ch = document.getElementById("ovCrossH"), cd = document.getElementById("ovCrossDot");
+    const pxBg = document.getElementById("ovPxBg"), pxTxt = document.getElementById("ovPxTxt");
+    const tmBg = document.getElementById("ovTmBg"), tmTxt = document.getElementById("ovTmTxt");
     document.querySelectorAll(".ov-hit").forEach(el => {
-      const b = ohlc[Number(el.dataset.i)];
-      el.addEventListener("mousemove", ev => showTip(ev,
-        `<strong>${b.t}</strong><br/>O: ${fmtPx(b.o, row.currency)} &middot; H: ${fmtPx(b.h, row.currency)}<br/>L: ${fmtPx(b.l, row.currency)} &middot; C: <b>${fmtPx(b.c, row.currency)}</b><br/>Sentiment: <b style="color:${b.s>=0?'#10b981':'#ef4444'}">${b.s>=0?'+':''}${b.s.toFixed(2)}</b>`
-      ));
-      el.addEventListener("mouseleave", hideTip);
+      const idx = Number(el.dataset.i), b = ohlc[idx];
+      el.addEventListener("mousemove", ev => {
+        const cx = xOf(idx), cy = yOf(b.c);
+        crossG.style.display = "inline";
+        cv.setAttribute("x1", cx); cv.setAttribute("x2", cx);
+        ch.setAttribute("y1", cy); ch.setAttribute("y2", cy);
+        cd.setAttribute("cx", cx); cd.setAttribute("cy", cy);
+        pxBg.setAttribute("y", Math.max(2, cy - 7.5)); pxTxt.setAttribute("y", Math.max(12.5, cy + 3));
+        pxTxt.textContent = row.currency === "KRW" ? Math.round(b.c).toLocaleString("en-US") : b.c.toFixed(1);
+        const tx = Math.max(pl, Math.min(w - pr - 64, cx - 32));
+        tmBg.setAttribute("x", tx); tmTxt.setAttribute("x", tx + 32); tmTxt.textContent = b.t.slice(5, 16);
+        showTip(ev, `<strong>${b.t}</strong><br/>O: ${fmtPx(b.o, row.currency)} &middot; H: ${fmtPx(b.h, row.currency)}<br/>L: ${fmtPx(b.l, row.currency)} &middot; C: <b>${fmtPx(b.c, row.currency)}</b><br/>Sentiment: <b style="color:${dirColor(b.s>=0?'BULLISH':'BEARISH')}">${b.s>=0?'+':'−'}${Math.abs(b.s).toFixed(2)}</b>`);
+      });
+      el.addEventListener("mouseleave", () => { crossG.style.display = "none"; hideTip(); });
     });
   }
 
@@ -1602,7 +1777,7 @@ function renderPulseAndMarket(rows) {
           <div class="${ret >= 0 ? 'pos-txt' : 'neg-txt'}" style="font-size:11.5px;">${ret >= 0 ? '+' : '−'}${Math.abs(ret).toFixed(2)}% n+1</div></td>
       <td class="num" style="font-weight:600;">${r.f_mentions} <span class="card-sub">(${r.f_news_cnt} news)</span></td>
       <td class="num"><span class="${r.f_combined >= 0 ? 'pos-txt' : 'neg-txt'}">${r.f_combined >= 0 ? '+' : '−'}${Math.abs(r.f_combined).toFixed(2)}</span> <span class="badge ${r.f_dir}" style="margin-left:4px;">${r.f_dir}</span>${crowdTag}</td>
-      <td class="num card-sub"><span style="color:var(--bull-text);font-weight:600;">${fmtPx(sup, r.currency)}</span> / <span style="color:var(--bear-text);font-weight:600;">${fmtPx(res, r.currency)}</span></td>
+      <td class="num">${srRangeBar(r.current_price, sup, res, r.currency)}</td>
       <td class="ctr"><span class="badge ${r.dominant_position}">${r.dominant_position}</span></td>
     </tr>`;
   }).join("") : `<tr><td colspan="7">${emptyStateHtml("No tickers match the current filters")}</td></tr>`;
@@ -2438,6 +2613,7 @@ function renderAll() {
   renderTickerStrip(rows);
   renderHeroAndWatchlist(rows);
   renderKPIs(rows);
+  renderHeatmap(rows);
   renderPulseAndMarket(rows);
   renderComparisons(rows);
   renderDeepDive(rows);
@@ -2506,20 +2682,27 @@ document.getElementById("langSelect").addEventListener("change", e => {
   state.showOrigIds.clear();
   renderDeepDive(window.__CURRENT_ROWS__ || []);
 });
+function setConvention(conv) {
+  const valid = ["western", "krx", "asia", "cvd"].includes(conv) ? conv : "western";
+  document.documentElement.removeAttribute("data-pre-conv");
+  document.body.setAttribute("data-conv", valid);
+  const sel = document.getElementById("convSelect");
+  if (sel) sel.value = valid;
+  try { localStorage.setItem("crowdpulse_conv", valid); } catch {}
+  renderAll();
+}
 function toggleTheme() {
   document.documentElement.classList.remove("pre-dark");
   const dark = document.body.classList.toggle("dark");
   try { localStorage.setItem("crowdpulse_theme", dark ? "dark" : "light"); } catch {}
   renderAll();
 }
-function toggleCvd() {
-  document.documentElement.classList.remove("pre-cvd");
-  const cvd = document.body.classList.toggle("cvd");
-  try { localStorage.setItem("crowdpulse_cvd", cvd ? "1" : "0"); } catch {}
-  renderAll();
-}
+function toggleCvd() { setConvention(getConv() === "cvd" ? "western" : "cvd"); }
 document.getElementById("themeToggle").addEventListener("click", toggleTheme);
-document.getElementById("cvdToggle").addEventListener("click", toggleCvd);
+document.getElementById("convSelect").addEventListener("change", e => setConvention(e.target.value));
+(function syncConvSel(){ const s = document.getElementById("convSelect"); if (s) s.value = getConv(); })();
+updateSessionPill();
+setInterval(updateSessionPill, 60000);
 document.getElementById("kgResetBtn").addEventListener("click", () => { kgLockedId = null; renderKnowledgeGraph(); });
 document.getElementById("sidebarCsvBtn").addEventListener("click", downloadCsv);
 document.getElementById("tableCsvBtn").addEventListener("click", downloadCsv);
@@ -2556,7 +2739,10 @@ function buildCmdCatalog() {
   }));
   [
     { label: "Toggle Dark Mode", meta: "Theme", run: toggleTheme },
-    { label: "Toggle Color-Blind Safe Palette (CVD)", meta: "A11y", run: toggleCvd },
+    { label: "Colors: Western / HKEX (▲Green ▼Red)", meta: "Palette", run: () => setConvention("western") },
+    { label: "Colors: KRX Style (▲Red ▼Blue)", meta: "Palette", run: () => setConvention("krx") },
+    { label: "Colors: Asia Style (▲Red ▼Green)", meta: "Palette", run: () => setConvention("asia") },
+    { label: "Colors: CVD Safe (▲Teal ▼Orange)", meta: "A11y", run: () => setConvention("cvd") },
     { label: "Switch Exchange: All", meta: "Filter", run: () => { state.exchange = "ALL"; state.filterSingleTicker = "ALL"; document.querySelectorAll("#exSelector button").forEach(b => b.classList.toggle("active", b.dataset.ex === "ALL")); renderAll(); } },
     { label: "Switch Exchange: HKEX", meta: "Filter", run: () => { state.exchange = "HKEX"; state.filterSingleTicker = "ALL"; document.querySelectorAll("#exSelector button").forEach(b => b.classList.toggle("active", b.dataset.ex === "HKEX")); renderAll(); } },
     { label: "Switch Exchange: KRX", meta: "Filter", run: () => { state.exchange = "KRX"; state.filterSingleTicker = "ALL"; document.querySelectorAll("#exSelector button").forEach(b => b.classList.toggle("active", b.dataset.ex === "KRX")); renderAll(); } },
