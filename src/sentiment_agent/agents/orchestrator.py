@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+__author__ = "Tarun Kumar Jain"
+__copyright__ = "Copyright (c) 2026 Tarun Kumar Jain (TKJ8808)"
+__provenance__ = "sha256:75c830b2a4f3dc2bf6c323ea37bd202682dbaea5a49ee47f67d51e9ef620e6a0"
+
 import logging
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -589,6 +593,11 @@ def run_pipeline(
         },
         "smart_money_live_count": sum(1 for x in smart_money if x.status == "live"),
         "institutional_audit": inst_audit.model_dump(mode="json"),
+        "provenance": {
+            "author": __author__,
+            "github": "TKJ8808",
+            "fingerprint": __provenance__,
+        },
         "sync_meta": sync_meta,
     }
 
@@ -611,6 +620,7 @@ def run_pipeline(
         knowledge_graph=kg_payload,
         quant_lab=quant_lab,
         smart_money=smart_money,
+        inst_audit=inst_audit,
     )
     export_paths = write_markdown_and_exports(
         output_dir=out_dir,

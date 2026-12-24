@@ -1,6 +1,14 @@
 # HengSeng & KRX Sentiment Price Prediction Agent
 
-A Python-based multi-source equity sentiment & `n+1` price prediction pipeline covering **5 HKEX (Hang Seng)** and **5 KRX (KOSPI)** blue-chip stocks. Built with strict UTC causal alignment, multilingual retail-slang extraction (Cantonese/Traditional Chinese, Korean, and English), hybrid technical + crowd support/resistance levels, purged walk-forward out-of-sample validation with ablation, and a self-contained interactive visual dashboard.
+[![CI](https://github.com/TKJ8808/hengseng-sentiment-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/TKJ8808/hengseng-sentiment-agent/actions/workflows/ci.yml)
+![Tests](https://img.shields.io/badge/tests-44%20passing-10b981)
+![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-5750f1)
+
+A Python-based multi-source equity sentiment & `n+1` price prediction pipeline covering **5 HKEX (Hang Seng)** and **5 KRX (KOSPI)** blue-chip stocks — built with strict UTC causal alignment, multilingual extraction (Cantonese/ZH, KO, EN), Smart Money Structure (SMC), Macro/Geopolitics & Events, Crowd Entropy/Herding, Economic Knowledge Graph contagion, Adversarial Bull vs. Bear Debate, Quant Lab (Meta-Labeling, Split Conformal 90% bounds, Brier Calibration, Event-Study CAR, Live KRX Smart-Money flows), and Institutional Execution Audit (DSR, Beta-Neutral Alpha, `N_eff`).
+
+> **Key Docs:** [Research Memo (`docs/RESEARCH_MEMO.md`)](docs/RESEARCH_MEMO.md) · [UI Research (`docs/UI_ENHANCEMENT_RESEARCH.md`)](docs/UI_ENHANCEMENT_RESEARCH.md) · [Interactive Report (`reports/report.html`)](reports/report.html) · [License (`LICENSE`)](LICENSE)
+>
+> **Author & Provenance:** Copyright © 2026 **Tarun Kumar Jain** (`TKJ8808`) · `sha256:75c830b2a4f3dc2bf6c323ea37bd202682dbaea5a49ee47f67d51e9ef620e6a0`
 
 ---
 

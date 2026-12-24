@@ -840,5 +840,10 @@
         "Low temporal depth (105 unique bars); multi-regime stats require 2+ years."
       ]
     }
+  },
+  "provenance": {
+    "author": "Tarun Kumar Jain",
+    "github": "TKJ8808",
+    "fingerprint": "sha256:75c830b2a4f3dc2bf6c323ea37bd202682dbaea5a49ee47f67d51e9ef620e6a0"
   }
 }

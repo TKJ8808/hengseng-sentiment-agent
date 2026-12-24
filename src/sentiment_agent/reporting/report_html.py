@@ -16,6 +16,9 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="author" content="Tarun Kumar Jain (TKJ8808)" />
+<meta name="copyright" content="Copyright (c) 2026 Tarun Kumar Jain — All Rights Reserved" />
+<meta name="provenance" content="sha256:75c830b2a4f3dc2bf6c323ea37bd202682dbaea5a49ee47f67d51e9ef620e6a0" />
 <title>Stocks — HengSeng &amp; KRX Sentiment Agent</title>
 <script>
   try {
@@ -1123,6 +1126,18 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
           </div>
         </div>
 
+        <div class="card" id="instAuditCard" style="display:none;">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Institutional Audit: DSR, Beta-Neutral Alpha &amp; APAC Execution</h3>
+              <div class="card-sub">Deflated Sharpe Ratio (multiple-testing correction) &middot; Idiosyncratic residuals &middot; Effective sample size (N<sub>eff</sub>)</div>
+            </div>
+            <span id="iaDqBadge"></span>
+          </div>
+          <div class="entropy-grid" id="iaKpiGrid" style="margin-bottom:12px;"></div>
+          <div class="table-wrap"><table><thead><tr><th>Execution Model</th><th class="num">Total Return</th><th class="num">Ann. Sharpe</th><th class="num">Max DD</th><th class="num">Total Friction</th><th class="num">Turnover/Bar</th></tr></thead><tbody id="iaExecBody"></tbody></table></div>
+        </div>
+
         <footer class="footer">
           <div>
             <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--primary);margin-bottom:6px;">Last Sync Timestamps (UTC)</div>
@@ -1228,6 +1243,7 @@ const MACRO = {{ macro_json }};
 const KG_DATA = {{ kg_json }};
 const QUANT_LAB = {{ quant_lab_json }};
 const SMART_MONEY = {{ smart_money_json }};
+const INST_AUDIT = {{ inst_audit_json }};
 const SYNC_META = {{ sync_json }};
 const ALL_DATES = {{ dates_json }};
 
@@ -2564,6 +2580,24 @@ function renderQuantLab(rows) {
       <div class="card-sub" style="margin-top:2px;">${esc(pm.note)} &middot; ${esc(pm.timestamp_utc)}</div>
     </div>`
   ).join("");
+
+  // Institutional Audit Card (DSR, Beta-Neutral, N_eff & APAC Execution)
+  const ia = INST_AUDIT || {};
+  const iaCard = document.getElementById("instAuditCard");
+  if (iaCard && ia.data_quality) {
+    iaCard.style.display = "block";
+    const dq = ia.data_quality;
+    document.getElementById("iaDqBadge").innerHTML = `<span class="badge ${dq.passed?'HIGH_CONVICTION':'CAUTION'}">${dq.passed?'DQ PASS':'DQ WARN'} · N_eff ${dq.effective_sample_size_est}</span>`;
+    document.getElementById("iaKpiGrid").innerHTML = `
+      <div class="entropy-tile"><div class="entropy-lbl">Deflated Sharpe (DSR)</div><div class="entropy-val" style="color:${ia.dsr_significant?'var(--bull-text)':'var(--bear-text)'};">${(ia.dsr_probability*100).toFixed(1)}%</div><div class="card-sub" style="margin:0;">N_trials=${ia.n_trials_assumed} · SR ${(ia.observed_sharpe||0).toFixed(2)}</div></div>
+      <div class="entropy-tile"><div class="entropy-lbl">Idiosyncratic IC / IR</div><div class="entropy-val">${(ia.portfolio_idio_ic||0)>=0?'+':'−'}${Math.abs(ia.portfolio_idio_ic||0).toFixed(3)}</div><div class="card-sub" style="margin:0;">Beta-neutral IR ${(ia.portfolio_idio_ir||0)>=0?'+':''}${(ia.portfolio_idio_ir||0).toFixed(2)}</div></div>
+      <div class="entropy-tile"><div class="entropy-lbl">Return Distribution</div><div class="entropy-val">Sk ${(ia.skewness||0).toFixed(2)}</div><div class="card-sub" style="margin:0;">Excess Kurtosis ${(ia.excess_kurtosis||0).toFixed(2)}</div></div>
+      <div class="entropy-tile"><div class="entropy-lbl">Effective Sample (N_eff)</div><div class="entropy-val">${dq.effective_sample_size_est}</div><div class="card-sub" style="margin:0;">of ${dq.total_rows} rows (${dq.duplicate_bar_count} dup)</div></div>
+    `;
+    document.getElementById("iaExecBody").innerHTML = (ia.execution_models || []).map(em =>
+      `<tr><td><strong>${esc(em.name)}</strong></td><td class="num ${em.total_return_pct>=0?'pos-txt':'neg-txt'}">${em.total_return_pct>=0?'+':'−'}${Math.abs(em.total_return_pct).toFixed(2)}%</td><td class="num">${em.annualized_sharpe.toFixed(2)}</td><td class="num">${em.max_drawdown_pct.toFixed(2)}%</td><td class="num">−${em.total_cost_pct.toFixed(2)}%</td><td class="num">${em.avg_turnover_per_bar.toFixed(3)}</td></tr>`
+    ).join("");
+  }
 }
 
 const EVENT_LABELS = {
@@ -3589,6 +3623,7 @@ def write_html_report(
     knowledge_graph: Optional[Any] = None,
     quant_lab: Optional[Any] = None,
     smart_money: Optional[Any] = None,
+    inst_audit: Optional[Any] = None,
 ) -> Path:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     details = ticker_details or {}
@@ -3620,6 +3655,7 @@ def write_html_report(
         kg_json=json.dumps(knowledge_graph.model_dump(mode="json") if knowledge_graph is not None else {}, ensure_ascii=False),
         quant_lab_json=json.dumps(quant_lab.model_dump(mode="json") if quant_lab is not None else {}, ensure_ascii=False),
         smart_money_json=json.dumps([x.model_dump(mode="json") for x in smart_money] if smart_money else [], ensure_ascii=False),
+        inst_audit_json=json.dumps(inst_audit.model_dump(mode="json") if inst_audit is not None else {}, ensure_ascii=False),
         sync_json=json.dumps(meta, ensure_ascii=False),
         dates_json=json.dumps(all_dates, ensure_ascii=False),
     )
