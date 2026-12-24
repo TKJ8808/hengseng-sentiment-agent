@@ -319,10 +319,34 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
 
   #tooltip {
     position: fixed; pointer-events: none; z-index: 9999; display: none;
-    background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
-    padding: 9px 12px; font-size: 11.5px; color: var(--text); max-width: 280px;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 13px; font-size: 11.5px; color: var(--text); width: 256px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+    backdrop-filter: blur(8px);
+    transition: opacity .12s ease;
   }
+  .tip-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .tip-title { font-weight: 700; font-size: 12.5px; }
+  .tip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 11px; color: var(--muted); }
+  .tip-grid b { display: block; color: var(--text); font-size: 11.5px; margin-top: 1px; }
+  .tip-foot { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-soft); font-size: 10.5px; color: var(--primary); font-weight: 600; display: flex; justify-content: space-between; }
+  .page-view { display: none; flex-direction: column; gap: 18px; }
+  .page-view.active { display: flex; animation: fadeUp .18s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .dd-bar {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .dd-metrics { display: flex; flex-wrap: wrap; gap: 16px; }
+  .dd-m { font-size: 11px; color: var(--muted); }
+  .dd-m strong { display: block; color: var(--text); font-size: 14px; margin-top: 1px; }
+  .info-dot {
+    display: inline-flex; width: 15px; height: 15px; border-radius: 50%;
+    border: 1px solid var(--border); color: var(--dim); font-size: 9.5px; font-weight: 700;
+    align-items: center; justify-content: center; cursor: help; margin-left: 5px;
+  }
+  .info-dot:hover { border-color: var(--primary); color: var(--primary); }
   footer.footer {
     background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px;
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
@@ -343,6 +367,7 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
   @media print {
     aside.sidebar, header.topbar, .filter-bar, .export-btns, .tab-pills, #tooltip { display: none !important; }
     .app { grid-template-columns: 1fr; }
+    .page-view { display: flex !important; }
     .card, .kpi-card, footer.footer { box-shadow: none; break-inside: avoid; }
   }
 </style>
@@ -365,15 +390,26 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
     <div>
       <div class="nav-group-title">Main Menu</div>
       <nav class="nav-list">
-        <button class="nav-item active" data-jump="secOverview">
+        <button class="nav-item active" data-page="overview">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-          Dashboard
+          Overview
         </button>
-        <button class="nav-item nav-sub active" data-jump="secOverview">Stocks &amp; Sentiment</button>
-        <button class="nav-item nav-sub" data-jump="secMarket">Market Overview</button>
-        <button class="nav-item nav-sub" data-jump="secCompare">Buzz vs Sentiment</button>
-        <button class="nav-item nav-sub" data-jump="secDeepDive">Ticker Deep Dive</button>
-        <button class="nav-item nav-sub" data-jump="secValidation">Model Validation</button>
+        <button class="nav-item" data-page="market">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+          Market Overview
+        </button>
+        <button class="nav-item" data-page="compare">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="14" r="4"/><circle cx="16" cy="8" r="3"/><circle cx="17" cy="17" r="2.5"/></svg>
+          Buzz vs Sentiment
+        </button>
+        <button class="nav-item" data-page="deepdive">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          Ticker Deep Dive
+        </button>
+        <button class="nav-item" data-page="validation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Model Validation
+        </button>
       </nav>
     </div>
 
@@ -424,8 +460,8 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
       <!-- PAGE HEAD -->
       <div class="page-head">
         <div>
-          <h1>Stocks</h1>
-          <div class="subtitle">Monitor HKEX &amp; KRX social sentiment, Exa news flow, and <code>n+1</code> forecasts effortlessly.</div>
+          <h1 id="pageTitle">Stocks</h1>
+          <div class="subtitle" id="pageSubtitle">Monitor HKEX &amp; KRX social sentiment, Exa news flow, and <code>n+1</code> forecasts effortlessly.</div>
         </div>
         <span class="mode-badge">{{ 'Offline Demo · Synthetic Data' if is_demo else 'Live Apify + Exa Data' }}</span>
       </div>
@@ -451,97 +487,100 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- HORIZONTAL TICKER STRIP (Signature NextAdmin element) -->
+      <!-- HORIZONTAL TICKER STRIP (Always accessible at top of every page) -->
       <div class="ticker-strip" id="tickerStrip"></div>
 
-      <!-- HERO ROW: Performance/Overlay Chart + My Watchlist -->
-      <section class="hero-grid">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-sub" id="heroLabel">Asset Performance &amp; Sentiment</div>
-              <div class="hero-price" id="heroPrice">—</div>
-              <div class="hero-delta" id="heroDelta">—</div>
+      <!-- PAGE 1: OVERVIEW -->
+      <div class="page-view active" id="page-overview">
+        <section class="hero-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-sub" id="heroLabel">Asset Performance &amp; Sentiment</div>
+                <div class="hero-price" id="heroPrice">—</div>
+                <div class="hero-delta" id="heroDelta">—</div>
+              </div>
+              <div class="tab-pills" id="priceModeToggle">
+                <button class="active" data-mode="line">Line</button>
+                <button data-mode="candle">Candles</button>
+                <button data-mode="sent">Sent Bars</button>
+              </div>
             </div>
-            <div class="tab-pills" id="priceModeToggle">
-              <button class="active" data-mode="line">Line</button>
-              <button data-mode="candle">Candles</button>
-              <button data-mode="sent">Sent Bars</button>
+            <div id="overlayChart"></div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;">
+            <div class="card-head" style="margin-bottom:8px;">
+              <div>
+                <h3 class="card-title">Watchlist</h3>
+                <div class="card-sub">Hover any stock for quick preview</div>
+              </div>
+              <span style="color:var(--muted);font-size:12px;" id="watchCount">5 assets</span>
+            </div>
+            <div class="watch-list" id="watchList"></div>
+            <button class="btn-outline" style="margin-top:auto;width:100%;" id="jumpMarketBtn">Open Market Overview &rarr;</button>
+          </div>
+        </section>
+
+        <section class="kpi-row" id="kpiRow"></section>
+      </div>
+
+      <!-- PAGE 2: MARKET OVERVIEW -->
+      <div class="page-view" id="page-market">
+        <section class="mid-grid" id="secMarket">
+          <div class="card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <h3 class="card-title">Signal Pulse</h3>
+              <div class="tab-pills" id="pulseTabs">
+                <button class="active" data-pulse="trending">Trending</button>
+                <button data-pulse="gainer">Bullish</button>
+                <button data-pulse="loser">Bearish</button>
+              </div>
+            </div>
+            <div id="pulseList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Market Overview</h3>
+                <div class="card-sub">Hover any row for details &middot; Click to open Ticker Deep Dive</div>
+              </div>
+              <button class="btn-outline" id="tableCsvBtn">Export CSV &nearr;</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-sort="ticker">Symbol</th>
+                    <th>Trend (10D)</th>
+                    <th data-sort="predicted_return_pct">Price &rarr; n+1</th>
+                    <th data-sort="social_mentions">Mentions</th>
+                    <th data-sort="weighted_sentiment">Sentiment</th>
+                    <th>S1 / R1</th>
+                    <th data-sort="predicted_direction">Position</th>
+                  </tr>
+                </thead>
+                <tbody id="summaryTableBody"></tbody>
+              </table>
             </div>
           </div>
-          <div id="overlayChart"></div>
-        </div>
+        </section>
+      </div>
 
-        <div class="card" style="display:flex;flex-direction:column;">
-          <div class="card-head" style="margin-bottom:8px;">
-            <div>
-              <h3 class="card-title">Watchlist</h3>
-              <div class="card-sub">Top active assets in window</div>
-            </div>
-            <span style="color:var(--muted);font-size:12px;" id="watchCount">5 assets</span>
-          </div>
-          <div class="watch-list" id="watchList"></div>
-          <button class="btn-outline" style="margin-top:auto;width:100%;" id="jumpMarketBtn">View All in Market Overview</button>
-        </div>
-      </section>
-
-      <!-- EXECUTIVE KPI ROW -->
-      <section class="kpi-row" id="kpiRow"></section>
-
-      <!-- SIGNATURE SECOND ROW: Signal Pulse + Market Overview Table -->
-      <section class="mid-grid" id="secMarket">
-        <div class="card">
-          <div class="card-head" style="margin-bottom:10px;">
-            <h3 class="card-title">Signal Pulse</h3>
-            <div class="tab-pills" id="pulseTabs">
-              <button class="active" data-pulse="trending">Trending</button>
-              <button data-pulse="gainer">Bullish</button>
-              <button data-pulse="loser">Bearish</button>
-            </div>
-          </div>
-          <div id="pulseList"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h3 class="card-title">Market Overview</h3>
-              <div class="card-sub">Click any row to inspect deep-dive signals &middot; Click headers to sort</div>
-            </div>
-            <button class="btn-outline" id="tableCsvBtn">Export CSV &nearr;</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th data-sort="ticker">Symbol</th>
-                  <th>Trend (10D)</th>
-                  <th data-sort="predicted_return_pct">Price &rarr; n+1</th>
-                  <th data-sort="social_mentions">Mentions</th>
-                  <th data-sort="weighted_sentiment">Sentiment</th>
-                  <th>S1 / R1</th>
-                  <th data-sort="predicted_direction">Position</th>
-                </tr>
-              </thead>
-              <tbody id="summaryTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- CROSS-TICKER VISUAL COMPARISONS -->
-      <section id="secCompare" style="display:flex;flex-direction:column;gap:18px;">
+      <!-- PAGE 3: CROSS-TICKER COMPARISONS -->
+      <div class="page-view" id="page-compare">
         <div class="grid-2">
           <div class="card">
             <div class="card-head" style="margin-bottom:8px;">
-              <h3 class="card-title">Social Mention Volume</h3>
+              <h3 class="card-title">Social Mention Volume <span class="info-dot" data-info="Total deduplicated, spam-filtered posts across Apify sources in the selected UTC date window.">?</span></h3>
               <span class="card-sub" id="volChartScope"></span>
             </div>
             <div id="mentionBarChart"></div>
           </div>
           <div class="card">
             <div class="card-head" style="margin-bottom:8px;">
-              <h3 class="card-title">Weighted Sentiment Ranking</h3>
+              <h3 class="card-title">Weighted Sentiment Ranking <span class="info-dot" data-info="72% engagement-weighted social sentiment + 28% Exa news sentiment, scaled from -1 (bearish) to +1 (bullish).">?</span></h3>
               <span class="card-sub" id="sentChartScope"></span>
             </div>
             <div id="sentimentBarChart"></div>
@@ -551,8 +590,8 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
         <div class="card">
           <div class="card-head">
             <div>
-              <h3 class="card-title">Buzz vs. Sentiment Bubble Chart</h3>
-              <div class="card-sub">X = Mention Volume &middot; Y = Weighted Sentiment &middot; Size = Engagement &middot; Color = Predicted Direction</div>
+              <h3 class="card-title">Buzz vs. Sentiment Bubble Chart <span class="info-dot" data-info="Top-right = High-Conviction Bullish (lots of buzz + positive mood). Bottom-right = High-Conviction Bearish. Bubble size = total engagement.">?</span></h3>
+              <div class="card-sub">Hover any bubble for quick summary &middot; Click to open Ticker Deep Dive</div>
             </div>
             <div style="display:flex;gap:12px;font-size:11.5px;font-weight:600;">
               <span style="color:var(--bull-text);">&#9679; Bullish</span>
@@ -562,38 +601,41 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
           </div>
           <div id="bubbleChart"></div>
         </div>
-      </section>
+      </div>
 
-      <!-- SINGLE-TICKER DEEP DIVE -->
-      <section id="secDeepDive" class="grid-2">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h3 class="card-title" id="ddDivTitle">Source Divergence Breakdown</h3>
-              <div class="card-sub">Retail social platforms vs. Exa financial news</div>
+      <!-- PAGE 4: SINGLE-TICKER DEEP DIVE -->
+      <div class="page-view" id="page-deepdive">
+        <div class="dd-bar" id="ddHeroBar"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title" id="ddDivTitle">Source Divergence Breakdown</h3>
+                <div class="card-sub">Retail social platforms vs. Exa financial news</div>
+              </div>
+              <span id="divBadge"></span>
             </div>
-            <span id="divBadge"></span>
+            <div id="sourceDivergenceChart"></div>
           </div>
-          <div id="sourceDivergenceChart"></div>
-        </div>
 
-        <div class="card">
-          <div class="card-head" style="margin-bottom:10px;">
-            <div>
-              <h3 class="card-title" id="ddDriverTitle">Top Signal Drivers</h3>
-              <div class="card-sub">Highest-engagement posts &amp; most relevant Exa news</div>
+          <div class="card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <div>
+                <h3 class="card-title" id="ddDriverTitle">Top Signal Drivers</h3>
+                <div class="card-sub">Highest-engagement posts &amp; most relevant Exa news</div>
+              </div>
+              <div class="tab-pills" id="driverTabs">
+                <button class="active" data-drv="social">Social Posts</button>
+                <button data-drv="news">Exa News</button>
+              </div>
             </div>
-            <div class="tab-pills" id="driverTabs">
-              <button class="active" data-drv="social">Social Posts</button>
-              <button data-drv="news">Exa News</button>
-            </div>
+            <div class="driver-list" id="driversList"></div>
           </div>
-          <div class="driver-list" id="driversList"></div>
         </div>
-      </section>
+      </div>
 
-      <!-- MODEL PERFORMANCE & OUT-OF-SAMPLE VALIDATION -->
-      <section id="secValidation" style="display:flex;flex-direction:column;gap:18px;">
+      <!-- PAGE 5: MODEL PERFORMANCE & VALIDATION -->
+      <div class="page-view" id="page-validation">
         <div class="grid-2">
           <div class="card">
             <div class="card-head">
@@ -646,25 +688,24 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
             </table>
           </div>
         </div>
-      </section>
 
-      <!-- METADATA & EXPORT FOOTER -->
-      <footer class="footer">
-        <div>
-          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--primary);margin-bottom:6px;">Last Sync Timestamps (UTC)</div>
-          <div class="sync-grid">
-            <div>Apify Social<strong>{{ sync_meta.apify_last_post_utc[:19].replace('T', ' ') }}Z</strong></div>
-            <div>Exa / Tavily News<strong>{{ sync_meta.news_last_item_utc[:19].replace('T', ' ') }}Z</strong></div>
-            <div>Price Bars<strong>{{ sync_meta.price_last_bar_utc[:19].replace('T', ' ') }}Z</strong></div>
-            <div>Generated<strong>{{ generated_at }}Z</strong></div>
+        <footer class="footer">
+          <div>
+            <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--primary);margin-bottom:6px;">Last Sync Timestamps (UTC)</div>
+            <div class="sync-grid">
+              <div>Apify Social<strong>{{ sync_meta.apify_last_post_utc[:19].replace('T', ' ') }}Z</strong></div>
+              <div>Exa / Tavily News<strong>{{ sync_meta.news_last_item_utc[:19].replace('T', ' ') }}Z</strong></div>
+              <div>Price Bars<strong>{{ sync_meta.price_last_bar_utc[:19].replace('T', ' ') }}Z</strong></div>
+              <div>Generated<strong>{{ generated_at }}Z</strong></div>
+            </div>
           </div>
-        </div>
-        <div class="export-btns">
-          <button class="btn-primary" id="exportCsvBtn">Download CSV</button>
-          <button class="btn-outline" id="exportHtmlBtn">Export HTML</button>
-          <button class="btn-outline" id="printPdfBtn">Print / PDF</button>
-        </div>
-      </footer>
+          <div class="export-btns">
+            <button class="btn-primary" id="exportCsvBtn">Download CSV</button>
+            <button class="btn-outline" id="exportHtmlBtn">Export HTML</button>
+            <button class="btn-outline" id="printPdfBtn">Print / PDF</button>
+          </div>
+        </footer>
+      </div>
     </main>
   </div>
 </div>
@@ -697,7 +738,16 @@ const BRAND_COLORS = {
   "373220.KS": "#7c3aed"
 };
 
+const PAGE_META = {
+  overview: { title: "Stocks", sub: "Monitor HKEX &amp; KRX social sentiment, Exa news flow, and <code>n+1</code> forecasts effortlessly." },
+  market: { title: "Market Overview", sub: "Ranked asset leaderboard with 10-day trends, Signal Pulse, S/R levels, and crowd positions." },
+  compare: { title: "Buzz vs. Sentiment", sub: "Spot high-conviction crowd signals across HKEX &amp; KRX in 2 seconds." },
+  deepdive: { title: "Ticker Deep Dive", sub: "Inspect source divergence, top retail posts, Exa news headlines, and price levels." },
+  validation: { title: "Model Validation", sub: "Strict walk-forward out-of-sample CV, Naive baseline ablation, sync timestamps, and exports." },
+};
+
 const state = {
+  activePage: "overview",
   exchange: "ALL",
   search: "",
   selectedTicker: SUMMARIES.find(s => s.ticker === "0700.HK")?.ticker || (SUMMARIES[0]?.ticker || ""),
@@ -715,10 +765,47 @@ const state = {
 const tt = document.getElementById("tooltip");
 function showTip(ev, html) {
   tt.innerHTML = html; tt.style.display = "block";
-  tt.style.left = Math.max(8, Math.min(window.innerWidth - 295, ev.clientX + 14)) + "px";
-  tt.style.top = Math.max(8, Math.min(window.innerHeight - 140, ev.clientY + 14)) + "px";
+  const tw = 266, th = tt.offsetHeight || 140;
+  let x = ev.clientX + 16, y = ev.clientY + 14;
+  if (x + tw > window.innerWidth - 10) x = ev.clientX - tw - 14;
+  if (y + th > window.innerHeight - 10) y = ev.clientY - th - 14;
+  tt.style.left = Math.max(8, x) + "px";
+  tt.style.top = Math.max(8, y) + "px";
 }
 function hideTip() { tt.style.display = "none"; }
+
+function tickerTipHtml(r, cta = "Click to open Deep Dive →") {
+  const ret = r.prediction.predicted_return_pct;
+  const sup = r.sr_levels.support_levels?.[0], res = r.sr_levels.resistance_levels?.[0];
+  const cats = (r.top_catalysts || []).slice(0, 2).join(" · ") || r.sector;
+  return `<div class="tip-head">
+      <div class="tip-title">${esc(r.ticker)} <span style="font-weight:500;color:var(--muted);">· ${esc(r.exchange)}</span></div>
+      <span class="badge ${r.f_dir}">${r.f_dir}</span>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">${esc(r.asset_name)} (${esc(r.local_name)})</div>
+    <div class="tip-grid">
+      <div>Price<b>${fmtPx(r.current_price, r.currency)}</b></div>
+      <div>n+1 Forecast<b style="color:${ret>=0?'var(--bull-text)':'var(--bear-text)'}">${ret>=0?'+':''}${ret.toFixed(2)}%</b></div>
+      <div>Mentions<b>${r.f_mentions} posts (${r.f_news_cnt} news)</b></div>
+      <div>Sentiment<b style="color:${dirColor(r.f_dir)}">${r.f_combined>=0?'+':''}${r.f_combined.toFixed(2)}</b></div>
+      <div>S1 / R1<b>${fmtPx(sup, r.currency)} / ${fmtPx(res, r.currency)}</b></div>
+      <div>RSI-14 / Pos<b>${r.sr_levels.rsi_14.toFixed(0)} · ${r.dominant_position}</b></div>
+    </div>
+    <div class="tip-foot"><span style="color:var(--muted);font-weight:500;">${esc(cats)}</span><span>${cta}</span></div>`;
+}
+
+function navigatePage(page) {
+  state.activePage = page;
+  document.querySelectorAll(".page-view").forEach(el => el.classList.remove("active"));
+  const view = document.getElementById("page-" + page);
+  if (view) view.classList.add("active");
+  document.querySelectorAll(".nav-item[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+  const meta = PAGE_META[page] || PAGE_META.overview;
+  document.getElementById("pageTitle").innerHTML = meta.title;
+  document.getElementById("pageSubtitle").innerHTML = meta.sub;
+  hideTip();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
 
 function isDark() { return document.body.classList.contains("dark"); }
 function cGrid() { return isDark() ? "#1e293b" : "#f1f5f9"; }
@@ -866,8 +953,12 @@ function renderTickerStrip(rows) {
       <span class="${cls}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</span>
     </div>`;
   }).join("");
+  const byTk = Object.fromEntries(rows.map(r => [r.ticker, r]));
   document.querySelectorAll(".tk-chip").forEach(el => {
+    const r = byTk[el.dataset.t];
     el.addEventListener("click", () => { state.selectedTicker = el.dataset.t; renderAll(); });
+    el.addEventListener("mousemove", ev => showTip(ev, tickerTipHtml(r, "Click to focus chart →")));
+    el.addEventListener("mouseleave", hideTip);
   });
 }
 
@@ -978,8 +1069,12 @@ function renderHeroAndWatchlist(rows) {
       </div>
     </div>`;
   }).join("");
+  const byWk = Object.fromEntries(rows.map(r => [r.ticker, r]));
   document.querySelectorAll(".watch-item").forEach(el => {
+    const r = byWk[el.dataset.t];
     el.addEventListener("click", () => { state.selectedTicker = el.dataset.t; renderAll(); });
+    el.addEventListener("mousemove", ev => showTip(ev, tickerTipHtml(r, "Click to preview →")));
+    el.addEventListener("mouseleave", hideTip);
   });
 }
 
@@ -994,12 +1089,17 @@ function renderKPIs(rows) {
   const avgAcc = totalOos > 0 ? rows.reduce((a, r) => a + r.f_ml_acc * r.f_oos_n, 0) / totalOos : 50;
 
   document.getElementById("kpiRow").innerHTML = `
-    <div class="kpi-card"><div class="kpi-lbl">Total Data Ingested</div><div class="kpi-val">${(totalSocial + totalNews).toLocaleString()}</div><div class="kpi-sub">${totalSocial.toLocaleString()} social &middot; ${totalNews} news &middot; ${totalSpam} spam</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">Top Mentioned Asset</div><div class="kpi-val" style="color:var(--primary);">${topBuzz ? topBuzz.ticker : '—'}</div><div class="kpi-sub">${topBuzz ? `${topBuzz.asset_name} (${topBuzz.f_mentions})` : '—'}</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">Most Bullish Ticker</div><div class="kpi-val" style="color:var(--bull-text);">${mostBull ? mostBull.ticker : '—'}</div><div class="kpi-sub">${mostBull ? `${mostBull.f_combined >= 0 ? '+' : ''}${mostBull.f_combined.toFixed(2)} sentiment` : '—'}</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">Most Bearish Ticker</div><div class="kpi-val" style="color:var(--bear-text);">${mostBear ? mostBear.ticker : '—'}</div><div class="kpi-sub">${mostBear ? `${mostBear.f_combined >= 0 ? '+' : ''}${mostBear.f_combined.toFixed(2)} sentiment` : '—'}</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">Model Dir. Accuracy</div><div class="kpi-val" style="color:${avgAcc >= 50 ? 'var(--bull-text)' : 'var(--neu-text)'};">${avgAcc.toFixed(1)}%</div><div class="kpi-sub">OOS walk-forward (${totalOos} bars)</div></div>
+    <div class="kpi-card" data-tip="Combined count of deduplicated social posts (Apify) and relevant financial news articles (Exa/Tavily) in the selected UTC window."><div class="kpi-lbl">Total Data Ingested</div><div class="kpi-val">${(totalSocial + totalNews).toLocaleString()}</div><div class="kpi-sub">${totalSocial.toLocaleString()} social &middot; ${totalNews} news &middot; ${totalSpam} spam</div></div>
+    <div class="kpi-card" data-tip="Highest retail chatter volume over the filtered window. High buzz often precedes volatility expansion."><div class="kpi-lbl">Top Mentioned Asset</div><div class="kpi-val" style="color:var(--primary);">${topBuzz ? topBuzz.ticker : '—'}</div><div class="kpi-sub">${topBuzz ? `${topBuzz.asset_name} (${topBuzz.f_mentions})` : '—'}</div></div>
+    <div class="kpi-card" data-tip="Strongest positive engagement-weighted sentiment score (72% social + 28% Exa news)."><div class="kpi-lbl">Most Bullish Ticker</div><div class="kpi-val" style="color:var(--bull-text);">${mostBull ? mostBull.ticker : '—'}</div><div class="kpi-sub">${mostBull ? `${mostBull.f_combined >= 0 ? '+' : ''}${mostBull.f_combined.toFixed(2)} sentiment` : '—'}</div></div>
+    <div class="kpi-card" data-tip="Strongest negative engagement-weighted sentiment score. Watch for downside risk or contrarian bounce setups."><div class="kpi-lbl">Most Bearish Ticker</div><div class="kpi-val" style="color:var(--bear-text);">${mostBear ? mostBear.ticker : '—'}</div><div class="kpi-sub">${mostBear ? `${mostBear.f_combined >= 0 ? '+' : ''}${mostBear.f_combined.toFixed(2)} sentiment` : '—'}</div></div>
+    <div class="kpi-card" data-tip="Strict out-of-sample walk-forward directional hit rate across purged UTC folds vs 50% random-walk baseline."><div class="kpi-lbl">Model Dir. Accuracy</div><div class="kpi-val" style="color:${avgAcc >= 50 ? 'var(--bull-text)' : 'var(--neu-text)'};">${avgAcc.toFixed(1)}%</div><div class="kpi-sub">OOS walk-forward (${totalOos} bars)</div></div>
   `;
+  document.querySelectorAll(".kpi-card[data-tip]").forEach(el => {
+    el.style.cursor = "help";
+    el.addEventListener("mousemove", ev => showTip(ev, `<div class="tip-title" style="margin-bottom:4px;">${el.querySelector('.kpi-lbl').textContent}</div><div style="color:var(--muted);line-height:1.45;">${esc(el.dataset.tip)}</div>`));
+    el.addEventListener("mouseleave", hideTip);
+  });
 }
 
 function renderPulseAndMarket(rows) {
@@ -1030,7 +1130,7 @@ function renderPulseAndMarket(rows) {
   document.querySelectorAll(".pulse-go").forEach(btn => {
     btn.addEventListener("click", () => {
       state.selectedTicker = btn.dataset.t; renderAll();
-      document.getElementById("secDeepDive").scrollIntoView({ behavior: "smooth", block: "start" });
+      navigatePage("deepdive");
     });
   });
 
@@ -1053,11 +1153,15 @@ function renderPulseAndMarket(rows) {
       <td><span class="badge ${r.dominant_position}">${r.dominant_position}</span></td>
     </tr>`;
   }).join("");
+  const byRow = Object.fromEntries(rows.map(r => [r.ticker, r]));
   document.querySelectorAll("tr.row-click").forEach(tr => {
+    const r = byRow[tr.dataset.t];
     tr.addEventListener("click", () => {
       state.selectedTicker = tr.dataset.t; renderAll();
-      document.getElementById("secDeepDive").scrollIntoView({ behavior: "smooth", block: "start" });
+      navigatePage("deepdive");
     });
+    tr.addEventListener("mousemove", ev => showTip(ev, tickerTipHtml(r, "Click to open Deep Dive →")));
+    tr.addEventListener("mouseleave", hideTip);
   });
 }
 
@@ -1098,7 +1202,13 @@ function renderComparisons(rows) {
       </g>`;
     }).join("")}
   </svg>`;
-  document.querySelectorAll(".bar-g").forEach(g => g.addEventListener("click", () => { state.selectedTicker = g.dataset.t; renderAll(); }));
+  const byBar = Object.fromEntries(rows.map(r => [r.ticker, r]));
+  document.querySelectorAll(".bar-g").forEach(g => {
+    const r = byBar[g.dataset.t];
+    g.addEventListener("click", () => { state.selectedTicker = g.dataset.t; renderAll(); navigatePage("deepdive"); });
+    g.addEventListener("mousemove", ev => showTip(ev, tickerTipHtml(r, "Click to open Deep Dive →")));
+    g.addEventListener("mouseleave", hideTip);
+  });
 
   // Buzz vs Sentiment Bubble Chart
   const bw = 980, bh = 310, pl = 56, pr = 34, pt = 22, pb = 42;
@@ -1130,11 +1240,9 @@ function renderComparisons(rows) {
   const byT = Object.fromEntries(rows.map(r => [r.ticker, r]));
   document.querySelectorAll(".bub").forEach(el => {
     const r = byT[el.dataset.t];
-    el.addEventListener("mousemove", ev => showTip(ev,
-      `<strong>${r.ticker}</strong> (${esc(r.asset_name)})<br/>Mentions: <b>${r.f_mentions}</b> &middot; Engagement: <b>${r.f_eng.toLocaleString()}</b><br/>Sentiment: <b>${r.f_combined>=0?'+':''}${r.f_combined.toFixed(2)}</b><br/>Pred Dir: <b style="color:${dirColor(r.prediction.predicted_direction)}">${r.prediction.predicted_direction} (${r.prediction.predicted_return_pct>=0?'+':''}${r.prediction.predicted_return_pct.toFixed(2)}%)</b>`
-    ));
+    el.addEventListener("mousemove", ev => showTip(ev, tickerTipHtml(r, "Click to open Deep Dive →")));
     el.addEventListener("mouseleave", hideTip);
-    el.addEventListener("click", () => { state.selectedTicker = r.ticker; renderAll(); });
+    el.addEventListener("click", () => { state.selectedTicker = r.ticker; renderAll(); navigatePage("deepdive"); });
   });
 }
 
@@ -1142,6 +1250,22 @@ function renderDeepDive(rows) {
   const row = rows.find(r => r.ticker === state.selectedTicker) || rows[0];
   if (!row) return;
   const mut = cMuted(), txt = cText(), grd = cGrid();
+
+  document.getElementById("ddHeroBar").innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;">
+      ${monoBadge(row.ticker, row.asset_name, true)}
+      <div>
+        <div style="font-size:17px;font-weight:800;">${row.ticker} <span style="font-weight:500;color:var(--muted);font-size:13.5px;">${esc(row.asset_name)} · ${esc(row.local_name)}</span></div>
+        <div class="card-sub">${esc(row.sector)} · Crowd target: ${row.sr_levels.crowd_target_median ? `${fmtPx(row.sr_levels.crowd_target_low, row.currency)}–${fmtPx(row.sr_levels.crowd_target_high, row.currency)} (med ${fmtPx(row.sr_levels.crowd_target_median, row.currency)})` : '—'}</div>
+      </div>
+    </div>
+    <div class="dd-metrics">
+      <div class="dd-m">Current Price<strong>${fmtPx(row.current_price, row.currency)}</strong></div>
+      <div class="dd-m">n+1 Target<strong style="color:${row.prediction.predicted_return_pct>=0?'var(--bull-text)':'var(--bear-text)'}">${fmtPx(row.prediction.predicted_close_n1, row.currency)} (${row.prediction.predicted_return_pct>=0?'+':''}${row.prediction.predicted_return_pct.toFixed(2)}%)</strong></div>
+      <div class="dd-m">S1 / R1<strong><span style="color:var(--bull-text);">${fmtPx(row.sr_levels.support_levels?.[0], row.currency)}</span> / <span style="color:var(--bear-text);">${fmtPx(row.sr_levels.resistance_levels?.[0], row.currency)}</span></strong></div>
+      <div class="dd-m">Sentiment<strong><span class="badge ${row.f_dir}">${row.f_combined>=0?'+':''}${row.f_combined.toFixed(2)} ${row.f_dir}</span></strong></div>
+      <div class="dd-m">Position<strong><span class="badge ${row.dominant_position}">${row.dominant_position}</span></strong></div>
+    </div>`;
 
   document.getElementById("ddDivTitle").textContent = `${row.ticker} — Source Divergence`;
   document.getElementById("ddDriverTitle").textContent = `${row.ticker} — Top Signal Drivers`;
@@ -1158,14 +1282,26 @@ function renderDeepDive(rows) {
         ${ents.map(([src, sc], i) => {
           const y = 16 + i * 46, bw = Math.min(dHalf, Math.abs(sc) * dHalf), bx = sc >= 0 ? dxMid : dxMid - bw;
           const col = src === "exa_news" ? cPrimary() : dirColor(dirFromScore(sc));
-          return `<text x="4" y="${y + 16}" fill="${src === 'exa_news' ? cPrimary() : txt}" font-size="12" font-weight="600">${SRC_LABELS[src] || src}</text>
+          return `<g class="div-bar" data-src="${src}" data-sc="${sc.toFixed(3)}" style="cursor:help;">
+                  <text x="4" y="${y + 16}" fill="${src === 'exa_news' ? cPrimary() : txt}" font-size="12" font-weight="600">${SRC_LABELS[src] || src}</text>
                   <rect x="${dxMid - dHalf}" y="${y + 4}" width="${dHalf * 2}" height="16" rx="8" fill="${grd}"/>
                   <rect x="${bx.toFixed(1)}" y="${y + 4}" width="${Math.max(3, bw).toFixed(1)}" height="16" rx="8" fill="${col}"/>
-                  <text x="${dw - 4}" y="${y + 16}" fill="${txt}" font-size="11.5" font-weight="700" text-anchor="end">${sc>=0?'+':''}${sc.toFixed(2)}</text>`;
+                  <text x="${dw - 4}" y="${y + 16}" fill="${txt}" font-size="11.5" font-weight="700" text-anchor="end">${sc>=0?'+':''}${sc.toFixed(2)}</text>
+                  </g>`;
         }).join("")}
         <text x="${dxMid}" y="${dh - 4}" fill="${mut}" font-size="10" text-anchor="middle">Bearish (-1) &larr; 0 &rarr; Bullish (+1)</text>
       </svg>`
     : `<div class="card-sub" style="padding:28px;text-align:center;">Enable social and news sources to compare.</div>`;
+  document.querySelectorAll(".div-bar").forEach(g => {
+    const src = g.dataset.src, sc = Number(g.dataset.sc);
+    const cnt = src === "exa_news" ? row.f_news_cnt : row.f_posts.filter(p => p.src === src).length;
+    g.addEventListener("mousemove", ev => showTip(ev,
+      `<div class="tip-head"><div class="tip-title">${esc(SRC_LABELS[src] || src)}</div><span class="badge ${dirFromScore(sc)}">${dirFromScore(sc)}</span></div>
+       <div class="tip-grid"><div>Sentiment<b>${sc>=0?'+':''}${sc.toFixed(3)}</b></div><div>Items<b>${cnt}</b></div></div>
+       <div class="tip-foot"><span style="color:var(--muted);">${src==='exa_news'?'Institutional News':'Retail Social Board'}</span><span>${row.ticker}</span></div>`
+    ));
+    g.addEventListener("mouseleave", hideTip);
+  });
 
   // Signal drivers tab
   if (state.driverTab === "social") {
@@ -1208,12 +1344,29 @@ function renderValidation(rows) {
     ${GLOBAL_METRICS.map((m, i) => {
       const cx = pl + step * i + step / 2, top = yOf(m.directional_accuracy_pct), bh = (h - pb) - top;
       const lbl = m.model_name.replace(" (Random Walk)", "").replace("Tech + Sentiment", "Tech+Sent").replace("Technical Only", "Tech Only");
-      return `<rect x="${cx - barW/2}" y="${top}" width="${barW}" height="${bh}" rx="7" fill="${cols[i % cols.length]}"/>
+      return `<g class="mod-bar" data-mi="${i}" style="cursor:help;">
+              <rect x="${cx - barW/2}" y="${top}" width="${barW}" height="${bh}" rx="7" fill="${cols[i % cols.length]}"/>
               <text x="${cx}" y="${top - 6}" fill="${txt}" font-size="11" font-weight="700" text-anchor="middle">${m.directional_accuracy_pct.toFixed(1)}%</text>
               <text x="${cx}" y="${h - pb + 15}" fill="${txt}" font-size="10" font-weight="600" text-anchor="middle">${lbl}</text>
-              <text x="${cx}" y="${h - pb + 29}" fill="${mut}" font-size="9.5" text-anchor="middle">IC ${m.spearman_ic>=0?'+':''}${m.spearman_ic.toFixed(3)}</text>`;
+              <text x="${cx}" y="${h - pb + 29}" fill="${mut}" font-size="9.5" text-anchor="middle">IC ${m.spearman_ic>=0?'+':''}${m.spearman_ic.toFixed(3)}</text>
+            </g>`;
     }).join("")}
   </svg>`;
+  document.querySelectorAll(".mod-bar").forEach(g => {
+    const m = GLOBAL_METRICS[Number(g.dataset.mi)];
+    g.addEventListener("mousemove", ev => showTip(ev,
+      `<div class="tip-head"><div class="tip-title">${esc(m.model_name)}</div></div>
+       <div class="tip-grid">
+         <div>Dir. Acc<b style="color:${m.directional_accuracy_pct>50?'var(--bull-text)':'var(--text)'}">${m.directional_accuracy_pct.toFixed(2)}%</b></div>
+         <div>Spearman IC<b>${m.spearman_ic>=0?'+':''}${m.spearman_ic.toFixed(4)}</b></div>
+         <div>MAPE<b>${m.mape_pct.toFixed(3)}%</b></div>
+         <div>OOS Bars<b>${m.n_oos_samples}</b></div>
+         <div>MAE<b>${m.mae.toFixed(2)}</b></div>
+         <div>RMSE<b>${m.rmse.toFixed(2)}</b></div>
+       </div>`
+    ));
+    g.addEventListener("mouseleave", hideTip);
+  });
 
   const ow = 520, oh = 235, opl = 56, opr = 18, opt = 22, opb = 34;
   if (state.oosMode === "series") {
@@ -1338,13 +1491,14 @@ document.querySelectorAll("#oosModeToggle button").forEach(btn => btn.addEventLi
   document.querySelectorAll("#oosModeToggle button").forEach(b => b.classList.remove("active"));
   btn.classList.add("active"); state.oosMode = btn.dataset.mode; renderValidation(window.__CURRENT_ROWS__ || []);
 }));
-document.querySelectorAll(".nav-item[data-jump]").forEach(btn => btn.addEventListener("click", () => {
-  document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  const target = document.getElementById(btn.dataset.jump);
-  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+document.querySelectorAll(".nav-item[data-page]").forEach(btn => btn.addEventListener("click", () => {
+  navigatePage(btn.dataset.page);
 }));
-document.getElementById("jumpMarketBtn").addEventListener("click", () => document.getElementById("secMarket").scrollIntoView({ behavior: "smooth" }));
+document.getElementById("jumpMarketBtn").addEventListener("click", () => navigatePage("market"));
+document.querySelectorAll(".info-dot[data-info]").forEach(el => {
+  el.addEventListener("mousemove", ev => showTip(ev, `<div class="tip-title" style="margin-bottom:4px;">Metric Details</div><div style="color:var(--muted);line-height:1.45;">${esc(el.dataset.info)}</div>`));
+  el.addEventListener("mouseleave", hideTip);
+});
 document.getElementById("themeToggle").addEventListener("click", () => { document.body.classList.toggle("dark"); renderAll(); });
 document.getElementById("sidebarCsvBtn").addEventListener("click", downloadCsv);
 document.getElementById("tableCsvBtn").addEventListener("click", downloadCsv);
