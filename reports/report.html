@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HengSeng &amp; KRX Sentiment Price Prediction Report</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #131c31;
+    --card: #19243d;
+    --border: #263554;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --bull: #10b981;
+    --bull-bg: rgba(16,185,129,0.14);
+    --bear: #f43f5e;
+    --bear-bg: rgba(244,63,94,0.14);
+    --neu: #f59e0b;
+    --neu-bg: rgba(245,158,11,0.14);
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.45;
+  }
+  .wrap { max-width: 1380px; margin: 0 auto; padding: 24px 20px 60px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+    gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 22px;
+  }
+  h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .mode-pill {
+    display: inline-block; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: rgba(245,158,11,0.18);
+    color: #fbbf24;
+    border: 1px solid rgba(245,158,11,0.4);
+  }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px; margin-bottom: 22px;
+  }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px;
+  }
+  .kpi-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-size: 24px; font-weight: 700; margin-top: 6px; }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px;
+  }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.tab, select {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 13px; border-radius: 8px; font-size: 13px; cursor: pointer;
+  }
+  button.tab.active { background: var(--accent); color: #06101e; border-color: var(--accent); font-weight: 700; }
+  .section-title { font-size: 17px; font-weight: 700; margin: 26px 0 12px; display: flex; align-items: center; gap: 10px; }
+  .table-wrap {
+    overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; user-select: none; }
+  th:hover { color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr.ticker-row:hover { background: rgba(56,189,248,0.06); cursor: pointer; }
+  .badge {
+    display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  }
+  .BULLISH, .LONG { background: var(--bull-bg); color: var(--bull); }
+  .BEARISH, .SHORT { background: var(--bear-bg); color: var(--bear); }
+  .NEUTRAL, .HOLD, .FLAT, .UNKNOWN { background: var(--neu-bg); color: var(--neu); }
+  .bar-bg { width: 88px; height: 8px; background: #0f172a; border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; position: relative; }
+  .bar-fill { height: 100%; border-radius: 99px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(410px, 1fr)); gap: 16px; margin-top: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .ticker-big { font-size: 18px; font-weight: 700; }
+  .mini-meta { color: var(--muted); font-size: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .stat-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .ladder { font-size: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 10px; }
+  .ladder-row { display: flex; justify-content: space-between; padding: 2px 0; }
+  .quote {
+    font-size: 12px; color: #cbd5e1; background: rgba(15,23,42,0.7); border-left: 3px solid var(--accent);
+    padding: 7px 10px; border-radius: 4px; white-space: normal;
+  }
+  .quote.bear { border-left-color: var(--bear); }
+  .quote.bull { border-left-color: var(--bull); }
+  .chip {
+    display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px;
+    background: rgba(129,140,248,0.16); color: #c7d2fe; margin-right: 5px; margin-top: 4px;
+  }
+  .ablation-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  @media (max-width: 920px) { .ablation-grid { grid-template-columns: 1fr; } .cards { grid-template-columns: 1fr; } }
+  footer { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+  code { background: var(--card); padding: 2px 5px; border-radius: 4px; font-size: 11.5px; color: #bae6fd; }
+  .note-box {
+    background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.28);
+    border-radius: 10px; padding: 12px 14px; font-size: 12.5px; color: #bae6fd; margin-bottom: 18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>HengSeng &amp; KRX Sentiment Price Prediction Agent</h1>
+      <div class="subtitle">
+        Generated 2026-12-24 10:54 UTC &middot; Lookback: 10 trading days &middot;
+        Sources: LIHKG + AAStocks (HKEX) &middot; Naver Finance + Daum Finance (KRX) &middot; Exa News
+      </div>
+    </div>
+    <span class="mode-pill">OFFLINE DEMO DATA (SYNTHETIC)</span>
+  </header>
+
+  
+  <div class="note-box">
+    <strong>Verification / Demo Mode:</strong> This report was generated using deterministic synthetic HKEX/KRX data
+    (Cantonese/Traditional Chinese, Korean, and English posts + news + OHLCV) so the full pipeline, spam filter,
+    UTC causal alignment, walk-forward ablation, and interactive UI can be inspected immediately before inserting API keys.
+    Run <code>sentiment-agent run</code> with <code>APIFY_TOKEN</code> and <code>EXA_API_KEY</code> in <code>.env</code> for live data.
+  </div>
+  
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Assets Tracked</div>
+      <div class="kpi-val">10</div>
+      <div class="kpi-sub">5 HKEX (Hang Seng) + 5 KRX (KOSPI)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Social Posts Analyzed</div>
+      <div class="kpi-val">1882</div>
+      <div class="kpi-sub">20 spam/shill posts filtered</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">News Items (Exa/Tavily)</div>
+      <div class="kpi-val">45</div>
+      <div class="kpi-sub">Exponentially decayed into causal bars</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Best OOS Dir. Accuracy</div>
+      <div class="kpi-val" style="color: var(--bull);">52.6%</div>
+      <div class="kpi-sub">Tech + Sentiment (Ridge) (IC +0.059, n=775)</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="tabs">
+      <button class="tab active" data-ex="ALL">All Exchanges (10)</button>
+      <button class="tab" data-ex="HKEX">HKEX — Hang Seng (5)</button>
+      <button class="tab" data-ex="KRX">KRX — KOSPI (5)</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <label for="sortBy" style="color:var(--muted);font-size:12px;">Sort by:</label>
+      <select id="sortBy">
+        <option value="combined_sentiment">Sentiment Score (High → Low)</option>
+        <option value="social_mentions">Social Mentions (Most Buzzed)</option>
+        <option value="predicted_return_pct">n+1 Predicted Return (%)</option>
+        <option value="euphoria_panic_index">Euphoria / Panic Index</option>
+        <option value="sentiment_velocity">Sentiment Velocity</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="section-title">Exchange Leaderboard (Sorted by Mentions / Sentiment &amp; Direction)</div>
+  <div class="table-wrap">
+    <table id="leaderboardTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Ticker</th>
+          <th>Exchange</th>
+          <th>Price</th>
+          <th>10D %</th>
+          <th>Mentions</th>
+          <th>Sentiment</th>
+          <th>News</th>
+          <th>Direction</th>
+          <th>Crowd Pos.</th>
+          <th>Euphoria</th>
+          <th>n+1 Forecast</th>
+          <th>90% Band</th>
+        </tr>
+      </thead>
+      <tbody id="leaderboardBody"></tbody>
+    </table>
+  </div>
+
+  <div class="section-title">Per-Ticker Intelligence Cards (S/R Levels, Crowd Targets, Sparklines &amp; Drivers)</div>
+  <div class="cards" id="cardsContainer"></div>
+
+  <div class="section-title">Rigorous Walk-Forward Out-of-Sample Validation &amp; Ablation</div>
+  <div class="note-box">Walk-forward CV evaluates next 1h bar returns (strict UTC embargo) to avoid small-sample overfitting from 10 daily bars; daily n+1 prices use conservative damped projection with sqrt(time)-scaled conformal residual 90% intervals.</div>
+  <div class="ablation-grid">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>OOS Bars</th>
+            <th>MAPE %</th>
+            <th>MAE</th>
+            <th>RMSE</th>
+            <th>Dir. Acc %</th>
+            <th>Spearman IC</th>
+            <th>Hit Ret %</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <td><strong>Naive (Random Walk)</strong></td>
+            <td>775</td>
+            <td>1.015%</td>
+            <td>1167.26</td>
+            <td>2149.50</td>
+            <td style="color:var(--text)"><strong>50.00%</strong></td>
+            <td>+0.0000</td>
+            <td>+0.0000%</td>
+          </tr>
+          
+          <tr>
+            <td><strong>Technical Only (Ridge)</strong></td>
+            <td>775</td>
+            <td>1.018%</td>
+            <td>1176.29</td>
+            <td>2169.50</td>
+            <td style="color:var(--text)"><strong>49.81%</strong></td>
+            <td>-0.0452</td>
+            <td>-0.0601%</td>
+          </tr>
+          
+          <tr>
+            <td><strong>Tech + Sentiment (Ridge)</strong></td>
+            <td>775</td>
+            <td>1.019%</td>
+            <td>1182.86</td>
+            <td>2177.97</td>
+            <td style="color:var(--bull)"><strong>52.65%</strong></td>
+            <td>+0.0595</td>
+            <td>+0.0968%</td>
+          </tr>
+          
+          <tr>
+            <td><strong>Tech + Sentiment (Ensemble)</strong></td>
+            <td>775</td>
+            <td>1.019%</td>
+            <td>1179.56</td>
+            <td>2168.93</td>
+            <td style="color:var(--bull)"><strong>51.88%</strong></td>
+            <td>+0.0625</td>
+            <td>+0.0803%</td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap" style="padding:14px;">
+      <div style="font-size:12px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">Global Standardized Feature Importance (Ridge)</div>
+      
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;font-size:12px;">
+        <code>bull_bear_imbalance</code>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:140px;height:7px;background:#0f172a;border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:100.0%;background:linear-gradient(90deg,var(--accent),var(--accent2));"></div>
+          </div>
+          <span style="width:52px;text-align:right;color:var(--muted);">0.0007</span>
+        </div>
+      </div>
+      
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;font-size:12px;">
+        <code>sent_news</code>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:140px;height:7px;background:#0f172a;border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:97.4%;background:linear-gradient(90deg,var(--accent),var(--accent2));"></div>
+          </div>
+          <span style="width:52px;text-align:right;color:var(--muted);">0.0007</span>
+        </div>
+      </div>
+      
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;font-size:12px;">
+        <code>vol_6</code>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:140px;height:7px;background:#0f172a;border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:73.6%;background:linear-gradient(90deg,var(--accent),var(--accent2));"></div>
+          </div>
+          <span style="width:52px;text-align:right;color:var(--muted);">0.0005</span>
+        </div>
+      </div>
+      
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;font-size:12px;">
+        <code>atr_pct</code>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:140px;height:7px;background:#0f172a;border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:71.1%;background:linear-gradient(90deg,var(--accent),var(--accent2));"></div>
+          </div>
+          <span style="width:52px;text-align:right;color:var(--muted);">0.0005</span>
+        </div>
+      </div>
+      
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;font-size:12px;">
+        <code>sent_social_w</code>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:140px;height:7px;background:#0f172a;border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:62.5%;background:linear-gradient(90deg,var(--accent),var(--accent2));"></div>
+          </div>
+          <span style="width:52px;text-align:right;color:var(--muted);">0.0004</span>
+        </div>
+      </div>
+      
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;font-size:12px;">
+        <code>sent_velocity</code>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:140px;height:7px;background:#0f172a;border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:56.3%;background:linear-gradient(90deg,var(--accent),var(--accent2));"></div>
+          </div>
+          <span style="width:52px;text-align:right;color:var(--muted);">0.0004</span>
+        </div>
+      </div>
+      
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;font-size:12px;">
+        <code>volume_z</code>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:140px;height:7px;background:#0f172a;border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:42.4%;background:linear-gradient(90deg,var(--accent),var(--accent2));"></div>
+          </div>
+          <span style="width:52px;text-align:right;color:var(--muted);">0.0003</span>
+        </div>
+      </div>
+      
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;font-size:12px;">
+        <code>exchange_is_krx</code>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:140px;height:7px;background:#0f172a;border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:37.8%;background:linear-gradient(90deg,var(--accent),var(--accent2));"></div>
+          </div>
+          <span style="width:52px;text-align:right;color:var(--muted);">0.0003</span>
+        </div>
+      </div>
+      
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;font-size:12px;">
+        <code>ret_lag6</code>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:140px;height:7px;background:#0f172a;border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:32.2%;background:linear-gradient(90deg,var(--accent),var(--accent2));"></div>
+          </div>
+          <span style="width:52px;text-align:right;color:var(--muted);">0.0002</span>
+        </div>
+      </div>
+      
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;font-size:12px;">
+        <code>buzz_z</code>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:140px;height:7px;background:#0f172a;border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:31.3%;background:linear-gradient(90deg,var(--accent),var(--accent2));"></div>
+          </div>
+          <span style="width:52px;text-align:right;color:var(--muted);">0.0002</span>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <div class="section-title">Apify Actors &amp; Pipeline Reproducibility Manifest</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Source Key</th>
+          <th>Apify Actor ID</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td><strong>lihkg</strong></td>
+          <td><code>apify/playwright-scraper</code></td>
+          <td style="white-space:normal;">Scrapes LIHKG Finance forum threads and replies (JS-rendered SPA with x-li-* headers)</td>
+        </tr>
+        
+        <tr>
+          <td><strong>aastocks</strong></td>
+          <td><code>apify/playwright-scraper</code></td>
+          <td style="white-space:normal;">Scrapes AAStocks HK equity comment boards and sentiment tags (AJAX-rendered)</td>
+        </tr>
+        
+        <tr>
+          <td><strong>telegram</strong></td>
+          <td><code>tri_angle/telegram-scraper</code></td>
+          <td style="white-space:normal;">Optional bonus scraper for public Hong Kong and Korean finance Telegram channels</td>
+        </tr>
+        
+        <tr>
+          <td><strong>naver_finance</strong></td>
+          <td><code>apify/cheerio-scraper</code></td>
+          <td style="white-space:normal;">Scrapes Naver Finance Stock Discussion Boards (종목토론실, static EUC-KR HTML tables)</td>
+        </tr>
+        
+        <tr>
+          <td><strong>daum_finance</strong></td>
+          <td><code>apify/playwright-scraper</code></td>
+          <td style="white-space:normal;">Scrapes Daum Finance stock quote discussion tabs (#talks) and reaction counts</td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <strong>Disclaimer:</strong> Research/assessment prototype for quantitative sentiment engineering. Out-of-sample
+    walk-forward performance over a short 10-day window carries material variance and does not constitute investment advice.
+    API credentials are never embedded in this report or repository.
+  </footer>
+</div>
+
+<script>
+const DATA = [{"ticker": "0700.HK", "local_code": "00700", "asset_name": "Tencent Holdings", "local_name": "騰訊控股", "exchange": "HKEX", "currency": "HKD", "sector": "Internet / Gaming", "current_price": 455.76, "change_10d_pct": -1.92, "social_mentions": 206, "unique_posts": 664, "spam_filtered_count": 2, "news_count": 5, "source_breakdown": {"lihkg": 104, "aastocks": 102}, "weighted_sentiment": 0.177, "raw_sentiment": 0.185, "news_sentiment": 0.997, "combined_sentiment": 0.407, "sentiment_velocity": 0.298, "retail_news_divergence": -0.821, "buzz_zscore": 0.59, "direction": "BULLISH", "dominant_position": "LONG", "position_breakdown": {"LONG": 107, "FLAT": 35, "SHORT": 34, "HOLD": 6}, "bull_bear_ratio": 1.54, "euphoria_panic_index": 62.4, "sr_levels": {"support_levels": [437.43, 417.03], "resistance_levels": [479.52], "pivot": 460.55, "r1": 470.94, "s1": 445.37, "r2": 486.12, "s2": 434.98, "crowd_target_low": 444.64, "crowd_target_high": 513.56, "crowd_target_median": 478.1, "atr_14": 8.26, "rsi_14": 39.56}, "prediction": {"ticker": "0700.HK", "exchange": "HKEX", "current_price": 455.76, "predicted_close_n1": 457.2, "predicted_return_pct": 0.32, "lower_90_pct_price": 434.26, "upper_90_pct_price": 479.57, "predicted_direction": "BULLISH", "prediction_horizon_label": "2026-12-25 (Hong_Kong close)", "model_used": "Tech + Sentiment (Ensemble)", "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).", "top_feature_drivers": ["bull_bear_imbalance (+0.10% impact)", "sent_news (+0.08% impact)", "sent_social_w (+0.05% impact)"]}, "sample_bullish_post": "今日 00700 成交大增，南水狂買，估值仍然平，長線揸實睇 513.6 突破！", "sample_bearish_post": "Tencent Holdings (00700) 高位派貨跡象明顯，跌穿 455.2 就要止蝕，短期 bearish！", "sample_news_headline": "Tencent Holdings raises guidance as core demand and margin expansion beat consensus", "top_catalysts": ["flows_technicals", "earnings_guidance", "macro_tariffs", "margin_competition"], "data_mode": "demo", "sparkline_closes": [475.33, 478.38, 479.69, 475.73, 469.26, 467.69, 465.72, 468.19, 476.75, 483.19, 478.3, 475.09, 482.91, 489.84, 482.12, 479.92, 482.85, 470.12, 477.8, 475.54, 471.14, 474.31, 476.37, 476.3, 475.35, 474.37, 472.77, 472.69, 469.09, 471.44, 472.38, 473.38, 469.79, 467.13, 471.73, 468.98, 467.22, 462.25, 459.91, 462.44, 451.81, 453.22, 459.66, 455.2, 455.76]}, {"ticker": "9988.HK", "local_code": "09988", "asset_name": "Alibaba Group", "local_name": "阿里巴巴", "exchange": "HKEX", "currency": "HKD", "sector": "E-Commerce / Cloud", "current_price": 56.94, "change_10d_pct": -5.59, "social_mentions": 164, "unique_posts": 521, "spam_filtered_count": 2, "news_count": 5, "source_breakdown": {"aastocks": 82, "lihkg": 82}, "weighted_sentiment": -0.092, "raw_sentiment": -0.1, "news_sentiment": -0.001, "combined_sentiment": -0.067, "sentiment_velocity": 0.155, "retail_news_divergence": -0.091, "buzz_zscore": -0.51, "direction": "NEUTRAL", "dominant_position": "LONG", "position_breakdown": {"FLAT": 36, "LONG": 63, "SHORT": 41, "HOLD": 7}, "bull_bear_ratio": 0.81, "euphoria_panic_index": 42.3, "sr_levels": {"support_levels": [56.38, 55.51, 54.08], "resistance_levels": [59.34, 61.08, 62.96], "pivot": 57.62, "r1": 59.05, "s1": 55.51, "r2": 61.16, "s2": 54.08, "crowd_target_low": 55.4, "crowd_target_high": 64.56, "crowd_target_median": 58.6, "atr_14": 1.51, "rsi_14": 38.31}, "prediction": {"ticker": "9988.HK", "exchange": "HKEX", "current_price": 56.94, "predicted_close_n1": 56.85, "predicted_return_pct": -0.16, "lower_90_pct_price": 53.98, "upper_90_pct_price": 59.64, "predicted_direction": "NEUTRAL", "prediction_horizon_label": "2026-12-25 (Hong_Kong close)", "model_used": "Tech + Sentiment (Ensemble)", "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).", "top_feature_drivers": ["sent_news (-0.07% impact)", "volume_z (-0.03% impact)", "exchange_is_krx (-0.03% impact)"]}, "sample_bullish_post": "今日 09988 成交大增，南水狂買，估值仍然平，長線揸實睇 62.6 突破！", "sample_bearish_post": "成日衝高回落，散戶追高即被套，09988 阻力 65.3 好難穿，避開先。", "sample_news_headline": "Brokerages lift price target on Alibaba Group citing resilient cash flow and buybacks", "top_catalysts": ["flows_technicals", "earnings_guidance", "macro_tariffs", "margin_competition"], "data_mode": "demo", "sparkline_closes": [60.36, 59.38, 59.27, 60.36, 59.57, 59.57, 59.34, 59.18, 59.88, 59.64, 58.36, 60.36, 59.8, 59.93, 59.56, 60.26, 59.2, 60.57, 61.49, 61.79, 61.78, 61.98, 62.33, 61.98, 61.41, 60.51, 59.15, 60.08, 58.24, 58.99, 57.53, 57.68, 57.01, 57.9, 57.98, 57.56, 57.92, 58.71, 58.26, 58.9, 58.16, 58.21, 58.51, 57.37, 56.94]}, {"ticker": "3690.HK", "local_code": "03690", "asset_name": "Meituan", "local_name": "美團", "exchange": "HKEX", "currency": "HKD", "sector": "Local Services / Delivery", "current_price": 170.26, "change_10d_pct": 5.83, "social_mentions": 150, "unique_posts": 494, "spam_filtered_count": 2, "news_count": 5, "source_breakdown": {"lihkg": 77, "aastocks": 73}, "weighted_sentiment": 0.149, "raw_sentiment": 0.144, "news_sentiment": 0.399, "combined_sentiment": 0.219, "sentiment_velocity": 0.323, "retail_news_divergence": -0.25, "buzz_zscore": -0.72, "direction": "BULLISH", "dominant_position": "LONG", "position_breakdown": {"LONG": 74, "SHORT": 35, "FLAT": 20, "HOLD": 7}, "bull_bear_ratio": 1.4, "euphoria_panic_index": 53.1, "sr_levels": {"support_levels": [167.88, 164.51, 159.02], "resistance_levels": [175.32, 177.74, 180.42], "pivot": 174.68, "r1": 180.42, "s1": 164.51, "r2": 190.59, "s2": 158.77, "crowd_target_low": 163.79, "crowd_target_high": 190.77, "crowd_target_median": 173.1, "atr_14": 4.5, "rsi_14": 43.49}, "prediction": {"ticker": "3690.HK", "exchange": "HKEX", "current_price": 170.26, "predicted_close_n1": 170.01, "predicted_return_pct": -0.14, "lower_90_pct_price": 161.44, "upper_90_pct_price": 178.37, "predicted_direction": "NEUTRAL", "prediction_horizon_label": "2026-12-25 (Hong_Kong close)", "model_used": "Tech + Sentiment (Ensemble)", "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).", "top_feature_drivers": ["bull_bear_imbalance (-0.10% impact)", "vol_6 (-0.10% impact)", "sent_news (+0.07% impact)"]}, "sample_bullish_post": "LIHKG巴打點睇 03690？AI變現加速，破頂有望，我已經入咗貨 target 198.3。", "sample_bearish_post": "Caution on Meituan: margin pressure and weak macro weigh on 03690, watching support 161.4.", "sample_news_headline": "Meituan trades sideways ahead of sector earnings and policy briefing", "top_catalysts": ["flows_technicals", "earnings_guidance", "ai_semis", "buyback_dividend"], "data_mode": "demo", "sparkline_closes": [165.7, 163.09, 162.23, 161.02, 163.96, 168.29, 171.3, 172.28, 173.43, 175.35, 176.31, 177.21, 174.21, 176.74, 175.64, 175.95, 178.45, 181.86, 182.49, 182.84, 182.86, 181.14, 177.45, 179.04, 181.23, 180.7, 181.68, 180.63, 177.98, 172.24, 173.09, 168.93, 169.44, 171.79, 172.62, 171.41, 174.47, 176.03, 181.18, 174.87, 174.36, 178.69, 175.66, 172.26, 170.26]}, {"ticker": "1810.HK", "local_code": "01810", "asset_name": "Xiaomi Corporation", "local_name": "小米集團", "exchange": "HKEX", "currency": "HKD", "sector": "Consumer Electronics / EV", "current_price": 49.04, "change_10d_pct": 11.48, "social_mentions": 193, "unique_posts": 620, "spam_filtered_count": 2, "news_count": 5, "source_breakdown": {"lihkg": 99, "aastocks": 94}, "weighted_sentiment": 0.313, "raw_sentiment": 0.291, "news_sentiment": 0.993, "combined_sentiment": 0.503, "sentiment_velocity": -0.091, "retail_news_divergence": -0.68, "buzz_zscore": 0.25, "direction": "BULLISH", "dominant_position": "LONG", "position_breakdown": {"SHORT": 29, "LONG": 104, "FLAT": 37, "HOLD": 14}, "bull_bear_ratio": 2.18, "euphoria_panic_index": 67.2, "sr_levels": {"support_levels": [46.64, 45.56, 44.13], "resistance_levels": [50.29, 51.53], "pivot": 47.88, "r1": 50.29, "s1": 46.64, "r2": 51.53, "s2": 44.23, "crowd_target_low": 42.33, "crowd_target_high": 50.47, "crowd_target_median": 46.0, "atr_14": 0.96, "rsi_14": 71.04}, "prediction": {"ticker": "1810.HK", "exchange": "HKEX", "current_price": 49.04, "predicted_close_n1": 48.98, "predicted_return_pct": -0.12, "lower_90_pct_price": 46.51, "upper_90_pct_price": 51.39, "predicted_direction": "NEUTRAL", "prediction_horizon_label": "2026-12-25 (Hong_Kong close)", "model_used": "Tech + Sentiment (Ensemble)", "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).", "top_feature_drivers": ["sent_news (+0.07% impact)", "bull_bear_imbalance (-0.06% impact)", "vol_6 (+0.06% impact)"]}, "sample_bullish_post": "Xiaomi Corporation (01810) 突破阻力位，目標睇 50.9，已經加倉坐穩！利好消息不斷 #buy #bullish", "sample_bearish_post": "Xiaomi Corporation (01810) 高位派貨跡象明顯，跌穿 43.8 就要止蝕，短期 bearish！", "sample_news_headline": "Xiaomi Corporation announces strategic AI & product expansion ahead of next quarter", "top_catalysts": ["flows_technicals", "earnings_guidance", "ai_semis", "buyback_dividend"], "data_mode": "demo", "sparkline_closes": [42.95, 42.5, 42.68, 42.5, 43.44, 44.21, 44.32, 43.86, 43.54, 42.63, 43.87, 43.99, 43.49, 44.6, 43.81, 43.68, 44.46, 44.43, 45.87, 44.91, 45.09, 44.98, 45.52, 45.16, 45.98, 46.36, 46.33, 45.95, 46.77, 46.81, 47.26, 46.69, 46.08, 46.36, 45.84, 46.89, 46.97, 47.05, 47.61, 47.8, 48.41, 48.16, 48.19, 48.49, 49.04]}, {"ticker": "0005.HK", "local_code": "00005", "asset_name": "HSBC Holdings", "local_name": "匯豐控股", "exchange": "HKEX", "currency": "HKD", "sector": "Banking / Financials", "current_price": 63.09, "change_10d_pct": -4.88, "social_mentions": 120, "unique_posts": 362, "spam_filtered_count": 2, "news_count": 5, "source_breakdown": {"lihkg": 62, "aastocks": 58}, "weighted_sentiment": 0.05, "raw_sentiment": 0.09, "news_sentiment": 0.203, "combined_sentiment": 0.093, "sentiment_velocity": 0.492, "retail_news_divergence": -0.153, "buzz_zscore": -1.74, "direction": "NEUTRAL", "dominant_position": "LONG", "position_breakdown": {"LONG": 52, "HOLD": 4, "FLAT": 25, "SHORT": 20}, "bull_bear_ratio": 1.27, "euphoria_panic_index": 42.1, "sr_levels": {"support_levels": [62.62, 61.09, 60.16], "resistance_levels": [64.71, 66.7, 71.28], "pivot": 62.72, "r1": 64.81, "s1": 61.0, "r2": 66.53, "s2": 58.91, "crowd_target_low": 59.07, "crowd_target_high": 69.03, "crowd_target_median": 63.3, "atr_14": 0.77, "rsi_14": 51.46}, "prediction": {"ticker": "0005.HK", "exchange": "HKEX", "current_price": 63.09, "predicted_close_n1": 63.24, "predicted_return_pct": 0.24, "lower_90_pct_price": 60.06, "upper_90_pct_price": 66.34, "predicted_direction": "NEUTRAL", "prediction_horizon_label": "2026-12-25 (Hong_Kong close)", "model_used": "Tech + Sentiment (Ensemble)", "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).", "top_feature_drivers": ["bull_bear_imbalance (+0.09% impact)", "atr_pct (-0.09% impact)", "sent_social_w (+0.06% impact)"]}, "sample_bullish_post": "匯豐控股 Q4 指引勁超預期，回購支撐強，守穩 59.1 可以繼續 bullish long!", "sample_bearish_post": "成日衝高回落，散戶追高即被套，00005 阻力 66.4 好難穿，避開先。", "sample_news_headline": "HSBC Holdings faces heightened competition and cautious analyst outlook for Q1", "top_catalysts": ["flows_technicals", "earnings_guidance", "macro_tariffs", "margin_competition"], "data_mode": "demo", "sparkline_closes": [65.9, 65.51, 65.83, 65.9, 66.21, 66.3, 65.39, 65.68, 65.87, 65.75, 65.51, 65.35, 64.87, 64.79, 64.14, 64.12, 64.01, 64.08, 63.76, 63.23, 62.55, 61.73, 61.34, 61.64, 62.14, 61.85, 61.6, 61.61, 61.2, 61.2, 60.86, 60.39, 60.68, 61.26, 62.12, 62.19, 62.6, 62.76, 62.89, 63.25, 63.21, 63.14, 63.58, 64.08, 63.09]}, {"ticker": "005930.KS", "local_code": "005930", "asset_name": "Samsung Electronics", "local_name": "삼성전자", "exchange": "KRX", "currency": "KRW", "sector": "Semiconductors / Electronics", "current_price": 52872.0, "change_10d_pct": -4.44, "social_mentions": 242, "unique_posts": 761, "spam_filtered_count": 2, "news_count": 4, "source_breakdown": {"naver_finance": 119, "daum_finance": 123}, "weighted_sentiment": -0.346, "raw_sentiment": -0.333, "news_sentiment": 0.0, "combined_sentiment": -0.249, "sentiment_velocity": 0.17, "retail_news_divergence": -0.346, "buzz_zscore": 1.34, "direction": "BEARISH", "dominant_position": "SHORT", "position_breakdown": {"SHORT": 107, "HOLD": 26, "FLAT": 12, "LONG": 44}, "bull_bear_ratio": 0.47, "euphoria_panic_index": 40.7, "sr_levels": {"support_levels": [51979.0, 50524.0, 47766.0], "resistance_levels": [53048.0, 54483.0, 55918.0], "pivot": 52012.0, "r1": 54600.0, "s1": 50283.0, "r2": 56329.0, "s2": 47695.0, "crowd_target_low": 49445.0, "crowd_target_high": 57935.0, "crowd_target_median": 52459.0, "atr_14": 1260.0, "rsi_14": 58.96}, "prediction": {"ticker": "005930.KS", "exchange": "KRX", "current_price": 52872.0, "predicted_close_n1": 52873.0, "predicted_return_pct": 0.0, "lower_90_pct_price": 50211.0, "upper_90_pct_price": 55468.0, "predicted_direction": "NEUTRAL", "prediction_horizon_label": "2026-12-25 (Seoul close)", "model_used": "Tech + Sentiment (Ensemble)", "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).", "top_feature_drivers": ["bull_bear_imbalance (-0.07% impact)", "sent_social_w (-0.05% impact)", "buzz_z (-0.03% impact)"]}, "sample_bullish_post": "오늘 삼성전자 수급 미쳤다. 매도세 소화 끝나고 57,144 돌파 시도할 듯, 보유 중.", "sample_bearish_post": "Bearish divergence on Samsung Electronics; trimming position below 56,000, downside risk to 50,164.", "sample_news_headline": "Brokerages lift price target on Samsung Electronics citing resilient cash flow and buybacks", "top_catalysts": ["earnings_guidance", "flows_technicals", "macro_tariffs"], "data_mode": "demo", "sparkline_closes": [54279.0, 54534.0, 54636.0, 55429.0, 55185.0, 54620.0, 54348.0, 53990.0, 53945.0, 54336.0, 54047.0, 53829.0, 53115.0, 53468.0, 52211.0, 51796.0, 51797.0, 52000.0, 51293.0, 52202.0, 51864.0, 51024.0, 50301.0, 49947.0, 49823.0, 48773.0, 48625.0, 49080.0, 48521.0, 48362.0, 48986.0, 49538.0, 50254.0, 50569.0, 51399.0, 52661.0, 52481.0, 52277.0, 52394.0, 52039.0, 52479.0, 52660.0, 52166.0, 52963.0, 52872.0]}, {"ticker": "000660.KS", "local_code": "000660", "asset_name": "SK hynix", "local_name": "SK하이닉스", "exchange": "KRX", "currency": "KRW", "sector": "Semiconductors / HBM", "current_price": 202903.0, "change_10d_pct": -0.27, "social_mentions": 250, "unique_posts": 787, "spam_filtered_count": 2, "news_count": 4, "source_breakdown": {"naver_finance": 126, "daum_finance": 124}, "weighted_sentiment": 0.308, "raw_sentiment": 0.297, "news_sentiment": 0.75, "combined_sentiment": 0.431, "sentiment_velocity": 0.317, "retail_news_divergence": -0.442, "buzz_zscore": 1.54, "direction": "BULLISH", "dominant_position": "LONG", "position_breakdown": {"LONG": 104, "FLAT": 15, "HOLD": 45, "SHORT": 52}, "bull_bear_ratio": 2.12, "euphoria_panic_index": 74.6, "sr_levels": {"support_levels": [194810.0, 187985.0, 183524.0], "resistance_levels": [206546.0, 212436.0], "pivot": 199772.0, "r1": 207236.0, "s1": 195438.0, "r2": 211570.0, "s2": 187974.0, "crowd_target_low": 183772.0, "crowd_target_high": 215626.0, "crowd_target_median": 200440.0, "atr_14": 4906.0, "rsi_14": 62.16}, "prediction": {"ticker": "000660.KS", "exchange": "KRX", "current_price": 202903.0, "predicted_close_n1": 203453.0, "predicted_return_pct": 0.27, "lower_90_pct_price": 193239.0, "upper_90_pct_price": 213412.0, "predicted_direction": "BULLISH", "prediction_horizon_label": "2026-12-25 (Seoul close)", "model_used": "Tech + Sentiment (Ensemble)", "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).", "top_feature_drivers": ["bull_bear_imbalance (+0.07% impact)", "sent_social_w (+0.04% impact)", "vol_6 (+0.04% impact)"]}, "sample_bullish_post": "SK하이닉스 실적 서프라이즈 기대감 폭발. 지지선 180,781 확인했고 목표가 202,172 봅니다. 저점 매수 진입.", "sample_bearish_post": "실적 우려에 환율 악재까지 겹침. SK하이닉스 일단 관망 또는 비중 축소, 하단 193,912 열어둬야.", "sample_news_headline": "Market monitors upcoming product cycle and capital return update from SK hynix", "top_catalysts": ["flows_technicals", "earnings_guidance", "macro_tariffs"], "data_mode": "demo", "sparkline_closes": [204028.0, 203070.0, 199825.0, 194497.0, 192005.0, 194710.0, 199467.0, 203610.0, 199619.0, 194113.0, 191195.0, 187000.0, 187030.0, 192721.0, 190058.0, 185289.0, 187670.0, 188423.0, 190896.0, 191413.0, 190893.0, 194472.0, 200075.0, 197119.0, 191618.0, 190004.0, 186609.0, 186410.0, 185352.0, 187769.0, 188190.0, 193612.0, 195579.0, 199426.0, 198425.0, 200313.0, 200347.0, 199091.0, 196673.0, 195425.0, 198050.0, 198166.0, 201075.0, 202664.0, 202903.0]}, {"ticker": "035420.KS", "local_code": "035420", "asset_name": "NAVER Corp", "local_name": "네이버", "exchange": "KRX", "currency": "KRW", "sector": "Internet / AI", "current_price": 245913.0, "change_10d_pct": 6.65, "social_mentions": 171, "unique_posts": 500, "spam_filtered_count": 2, "news_count": 4, "source_breakdown": {"naver_finance": 92, "daum_finance": 79}, "weighted_sentiment": 0.138, "raw_sentiment": 0.137, "news_sentiment": 0.999, "combined_sentiment": 0.379, "sentiment_velocity": 0.098, "retail_news_divergence": -0.862, "buzz_zscore": -0.67, "direction": "BULLISH", "dominant_position": "LONG", "position_breakdown": {"LONG": 64, "SHORT": 48, "HOLD": 27, "FLAT": 12}, "bull_bear_ratio": 1.51, "euphoria_panic_index": 52.8, "sr_levels": {"support_levels": [240296.0, 234863.0, 224759.0], "resistance_levels": [247934.0, 257248.0, 264983.0], "pivot": 251129.0, "r1": 256745.0, "s1": 240296.0, "r2": 267578.0, "s2": 234680.0, "crowd_target_low": 229047.0, "crowd_target_high": 273916.0, "crowd_target_median": 249148.0, "atr_14": 5264.0, "rsi_14": 37.69}, "prediction": {"ticker": "035420.KS", "exchange": "KRX", "current_price": 245913.0, "predicted_close_n1": 247144.0, "predicted_return_pct": 0.5, "lower_90_pct_price": 234766.0, "upper_90_pct_price": 259215.0, "predicted_direction": "BULLISH", "prediction_horizon_label": "2026-12-25 (Seoul close)", "model_used": "Tech + Sentiment (Ensemble)", "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).", "top_feature_drivers": ["bull_bear_imbalance (+0.09% impact)", "sent_social_w (+0.06% impact)", "sent_velocity (-0.04% impact)"]}, "sample_bullish_post": "네이버 실적 서프라이즈 기대감 폭발. 지지선 227,749 확인했고 목표가 256,475 봅니다. 저점 매수 진입.", "sample_bearish_post": "Bearish divergence on NAVER Corp; trimming position below 259,523, downside risk to 229,414.", "sample_news_headline": "NAVER Corp raises guidance as core demand and margin expansion beat consensus", "top_catalysts": ["flows_technicals", "earnings_guidance", "macro_tariffs"], "data_mode": "demo", "sparkline_closes": [234657.0, 236519.0, 238364.0, 240946.0, 239203.0, 242149.0, 239262.0, 241727.0, 241874.0, 247173.0, 245106.0, 250674.0, 251232.0, 256596.0, 262259.0, 263323.0, 263570.0, 256353.0, 260241.0, 256976.0, 258281.0, 260671.0, 264543.0, 268982.0, 264294.0, 263796.0, 258583.0, 256606.0, 255947.0, 255220.0, 254581.0, 255934.0, 254853.0, 257160.0, 255573.0, 255152.0, 258933.0, 254283.0, 253544.0, 254923.0, 256359.0, 254415.0, 249600.0, 247481.0, 245913.0]}, {"ticker": "005380.KS", "local_code": "005380", "asset_name": "Hyundai Motor", "local_name": "현대차", "exchange": "KRX", "currency": "KRW", "sector": "Automotive / EV", "current_price": 183646.0, "change_10d_pct": -2.04, "social_mentions": 161, "unique_posts": 484, "spam_filtered_count": 2, "news_count": 4, "source_breakdown": {"naver_finance": 76, "daum_finance": 85}, "weighted_sentiment": -0.146, "raw_sentiment": -0.148, "news_sentiment": -0.251, "combined_sentiment": -0.175, "sentiment_velocity": -0.468, "retail_news_divergence": 0.105, "buzz_zscore": -0.8, "direction": "BEARISH", "dominant_position": "SHORT", "position_breakdown": {"SHORT": 66, "FLAT": 5, "LONG": 36, "HOLD": 28}, "bull_bear_ratio": 0.76, "euphoria_panic_index": 37.9, "sr_levels": {"support_levels": [183351.0, 178443.0, 171205.0], "resistance_levels": [183668.0, 189717.0, 192532.0], "pivot": 183228.0, "r1": 189449.0, "s1": 177426.0, "r2": 195251.0, "s2": 171205.0, "crowd_target_low": 176808.0, "crowd_target_high": 207496.0, "crowd_target_median": 191368.0, "atr_14": 4114.0, "rsi_14": 46.2}, "prediction": {"ticker": "005380.KS", "exchange": "KRX", "current_price": 183646.0, "predicted_close_n1": 182553.0, "predicted_return_pct": -0.6, "lower_90_pct_price": 173309.0, "upper_90_pct_price": 191567.0, "predicted_direction": "BEARISH", "prediction_horizon_label": "2026-12-25 (Seoul close)", "model_used": "Tech + Sentiment (Ensemble)", "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).", "top_feature_drivers": ["bull_bear_imbalance (-0.10% impact)", "sent_social_w (-0.06% impact)", "vol_6 (-0.05% impact)"]}, "sample_bullish_post": "현대차(005380) 외국인 기관 쌍끌이 매수! 200,749 돌파 가즈아! 추가 매수 완료 롱 홀딩", "sample_bearish_post": "Bearish divergence on Hyundai Motor; trimming position below 191,519, downside risk to 171,858.", "sample_news_headline": "Hyundai Motor announces strategic AI & product expansion ahead of next quarter", "top_catalysts": ["flows_technicals", "earnings_guidance", "ai_semis", "macro_tariffs"], "data_mode": "demo", "sparkline_closes": [187930.0, 188499.0, 188481.0, 190436.0, 193531.0, 195807.0, 195757.0, 192751.0, 194481.0, 193933.0, 191634.0, 196128.0, 198369.0, 198337.0, 194315.0, 198668.0, 199438.0, 198056.0, 192461.0, 194591.0, 194779.0, 197071.0, 195712.0, 194183.0, 191435.0, 189275.0, 187122.0, 185253.0, 186146.0, 188401.0, 183993.0, 183709.0, 187428.0, 184669.0, 184250.0, 182542.0, 180642.0, 180859.0, 182722.0, 181272.0, 182046.0, 182760.0, 182588.0, 178722.0, 183646.0]}, {"ticker": "373220.KS", "local_code": "373220", "asset_name": "LG Energy Solution", "local_name": "LG에너지솔루션", "exchange": "KRX", "currency": "KRW", "sector": "EV Batteries", "current_price": 291941.0, "change_10d_pct": -5.93, "social_mentions": 225, "unique_posts": 679, "spam_filtered_count": 2, "news_count": 4, "source_breakdown": {"daum_finance": 118, "naver_finance": 107}, "weighted_sentiment": -0.446, "raw_sentiment": -0.433, "news_sentiment": -0.995, "combined_sentiment": -0.6, "sentiment_velocity": 0.56, "retail_news_divergence": 0.548, "buzz_zscore": 0.71, "direction": "BEARISH", "dominant_position": "SHORT", "position_breakdown": {"SHORT": 104, "LONG": 32, "HOLD": 21, "FLAT": 10}, "bull_bear_ratio": 0.36, "euphoria_panic_index": 31.9, "sr_levels": {"support_levels": [283879.0, 268272.0], "resistance_levels": [298554.0, 314837.0, 329277.0], "pivot": 301380.0, "r1": 313215.0, "s1": 280107.0, "r2": 334488.0, "s2": 268272.0, "crowd_target_low": 283719.0, "crowd_target_high": 334604.0, "crowd_target_median": 307585.0, "atr_14": 10481.0, "rsi_14": 38.08}, "prediction": {"ticker": "373220.KS", "exchange": "KRX", "current_price": 291941.0, "predicted_close_n1": 292497.0, "predicted_return_pct": 0.19, "lower_90_pct_price": 277802.0, "upper_90_pct_price": 306827.0, "predicted_direction": "NEUTRAL", "prediction_horizon_label": "2026-12-25 (Seoul close)", "model_used": "Tech + Sentiment (Ensemble)", "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).", "top_feature_drivers": ["vol_6 (-0.11% impact)", "atr_pct (+0.10% impact)", "bull_bear_imbalance (+0.09% impact)"]}, "sample_bullish_post": "오늘 LG에너지솔루션 수급 미쳤다. 매도세 소화 끝나고 316,167 돌파 시도할 듯, 보유 중.", "sample_bearish_post": "Bearish divergence on LG Energy Solution; trimming position below 308,653, downside risk to 273,416.", "sample_news_headline": "Foreign outflows weigh on LG Energy Solution amid macro headwinds and tariff concerns", "top_catalysts": ["earnings_guidance", "flows_technicals", "macro_tariffs"], "data_mode": "demo", "sparkline_closes": [295117.0, 300378.0, 303997.0, 309696.0, 314580.0, 314008.0, 310341.0, 304525.0, 296627.0, 290202.0, 293704.0, 284886.0, 286654.0, 289430.0, 290988.0, 296567.0, 300236.0, 302209.0, 303642.0, 303097.0, 301711.0, 309223.0, 309350.0, 315676.0, 316950.0, 323988.0, 325595.0, 317512.0, 317526.0, 313517.0, 309558.0, 307922.0, 313402.0, 313710.0, 314757.0, 310673.0, 302309.0, 302187.0, 303043.0, 297190.0, 297440.0, 294957.0, 303737.0, 294137.0, 291941.0]}];
+let activeEx = "ALL";
+let sortKey = "combined_sentiment";
+
+function fmtPx(val, cur) {
+  if (val === null || val === undefined) return "—";
+  return cur === "KRW"
+    ? "₩" + Math.round(val).toLocaleString("en-US")
+    : "HK$" + Number(val).toFixed(2);
+}
+
+function makeSparkline(closes, pred, lo, hi, color) {
+  if (!closes || closes.length < 2) return "";
+  const w = 360, h = 72, pad = 6;
+  const all = closes.concat([pred, lo, hi]);
+  const minV = Math.min(...all), maxV = Math.max(...all);
+  const span = Math.max(1e-6, maxV - minV);
+  const xStep = (w - 48) / (closes.length - 1);
+  const toY = v => h - pad - ((v - minV) / span) * (h - 2 * pad);
+  const pts = closes.map((v, i) => `${(i * xStep).toFixed(1)},${toY(v).toFixed(1)}`).join(" ");
+  const lastX = (closes.length - 1) * xStep;
+  const lastY = toY(closes[closes.length - 1]);
+  const nx = w - 8;
+  const py = toY(pred), ly = toY(lo), hy = toY(hi);
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="72" style="display:block;background:#0f172a;border-radius:8px;border:1px solid #263554;">
+    <polyline fill="none" stroke="${color}" stroke-width="2" points="${pts}" />
+    <polygon points="${lastX},${lastY} ${nx},${hy} ${nx},${ly}" fill="rgba(245,158,11,0.22)" />
+    <line x1="${lastX}" y1="${lastY}" x2="${nx}" y2="${py}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 2" />
+    <circle cx="${nx}" cy="${py}" r="3.5" fill="#f59e0b" />
+  </svg>`;
+}
+
+function sortRows(rows) {
+  return rows.slice().sort((a, b) => {
+    const va = sortKey === "predicted_return_pct" ? a.prediction.predicted_return_pct : a[sortKey];
+    const vb = sortKey === "predicted_return_pct" ? b.prediction.predicted_return_pct : b[sortKey];
+    return vb - va;
+  });
+}
+
+function render() {
+  const filtered = DATA.filter(d => activeEx === "ALL" || d.exchange === activeEx);
+  const rows = sortRows(filtered);
+  const tbody = document.getElementById("leaderboardBody");
+  tbody.innerHTML = rows.map((r, i) => {
+    const sPct = Math.round((r.combined_sentiment + 1) * 50);
+    const sColor = r.combined_sentiment >= 0.12 ? "#10b981" : (r.combined_sentiment <= -0.12 ? "#f43f5e" : "#f59e0b");
+    const retSign = r.prediction.predicted_return_pct >= 0 ? "+" : "";
+    const chgColor = r.change_10d_pct >= 0 ? "var(--bull)" : "var(--bear)";
+    const prColor = r.prediction.predicted_return_pct >= 0 ? "var(--bull)" : "var(--bear)";
+    return `<tr class="ticker-row" onclick="document.getElementById('card-${r.ticker}').scrollIntoView({behavior:'smooth',block:'center'})">
+      <td>${i + 1}</td>
+      <td><strong>${r.ticker}</strong><div class="mini-meta">${r.asset_name} (${r.local_name})</div></td>
+      <td><code>${r.exchange}</code></td>
+      <td>${fmtPx(r.current_price, r.currency)}</td>
+      <td style="color:${chgColor}">${r.change_10d_pct >= 0 ? "+" : ""}${r.change_10d_pct.toFixed(2)}%</td>
+      <td><strong>${r.social_mentions}</strong><div class="mini-meta">${Object.entries(r.source_breakdown).map(([k,v]) => k+":"+v).join(" · ")}</div></td>
+      <td><span class="bar-bg"><span class="bar-fill" style="width:${sPct}%;background:${sColor};display:block;"></span></span><strong>${r.combined_sentiment >= 0 ? "+" : ""}${r.combined_sentiment.toFixed(2)}</strong></td>
+      <td>${r.news_sentiment >= 0 ? "+" : ""}${r.news_sentiment.toFixed(2)}</td>
+      <td><span class="badge ${r.direction}">${r.direction}</span></td>
+      <td><span class="badge ${r.dominant_position}">${r.dominant_position}</span></td>
+      <td>${r.euphoria_panic_index.toFixed(0)}/100</td>
+      <td style="color:${prColor}"><strong>${fmtPx(r.prediction.predicted_close_n1, r.currency)}</strong> (${retSign}${r.prediction.predicted_return_pct.toFixed(2)}%)</td>
+      <td class="mini-meta">${fmtPx(r.prediction.lower_90_pct_price, r.currency)} – ${fmtPx(r.prediction.upper_90_pct_price, r.currency)}</td>
+    </tr>`;
+  }).join("");
+
+  const cardsEl = document.getElementById("cardsContainer");
+  cardsEl.innerHTML = rows.map(r => {
+    const color = r.direction === "BULLISH" ? "#10b981" : (r.direction === "BEARISH" ? "#f43f5e" : "#38bdf8");
+    const retSign = r.prediction.predicted_return_pct >= 0 ? "+" : "";
+    const supStr = (r.sr_levels.support_levels || []).map(x => fmtPx(x, r.currency)).join(" / ");
+    const resStr = (r.sr_levels.resistance_levels || []).map(x => fmtPx(x, r.currency)).join(" / ");
+    const crowdStr = r.sr_levels.crowd_target_median
+      ? `${fmtPx(r.sr_levels.crowd_target_low, r.currency)} – ${fmtPx(r.sr_levels.crowd_target_high, r.currency)} (med ${fmtPx(r.sr_levels.crowd_target_median, r.currency)})`
+      : "—";
+    const cats = (r.top_catalysts || []).map(c => `<span class="chip">${c}</span>`).join("");
+    const drivers = (r.prediction.top_feature_drivers || []).map(d => `<li><code>${d}</code></li>`).join("");
+    return `<div class="card" id="card-${r.ticker}">
+      <div class="card-head">
+        <div>
+          <div class="ticker-big">${r.ticker} <span style="font-weight:400;color:var(--muted);font-size:14px;">${r.asset_name} · ${r.local_name}</span></div>
+          <div class="mini-meta">${r.exchange} · ${r.sector} · ${r.social_mentions} posts (${r.spam_filtered_count} spam dropped) · ${r.news_count} news</div>
+        </div>
+        <span class="badge ${r.direction}">${r.direction}</span>
+      </div>
+      ${makeSparkline(r.sparkline_closes, r.prediction.predicted_close_n1, r.prediction.lower_90_pct_price, r.prediction.upper_90_pct_price, color)}
+      <div class="grid-2">
+        <div class="stat-box">
+          <div class="stat-label">Current → n+1 Forecast</div>
+          <div class="stat-val">${fmtPx(r.current_price, r.currency)} → <span style="color:${r.prediction.predicted_return_pct >= 0 ? 'var(--bull)' : 'var(--bear)'}">${fmtPx(r.prediction.predicted_close_n1, r.currency)}</span></div>
+          <div class="mini-meta">${retSign}${r.prediction.predicted_return_pct.toFixed(2)}% · ${r.prediction.prediction_horizon_label}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Retail vs News &amp; Velocity</div>
+          <div class="stat-val">Δ ${r.retail_news_divergence >= 0 ? "+" : ""}${r.retail_news_divergence.toFixed(2)}</div>
+          <div class="mini-meta">Vel: ${r.sentiment_velocity >= 0 ? "+" : ""}${r.sentiment_velocity.toFixed(2)} · Buzz Z: ${r.buzz_zscore >= 0 ? "+" : ""}${r.buzz_zscore.toFixed(2)}</div>
+        </div>
+      </div>
+      <div class="ladder">
+        <div class="ladder-row"><span style="color:var(--bear);">Resistance (R)</span><strong>${resStr}</strong></div>
+        <div class="ladder-row"><span style="color:var(--muted);">Pivot / RSI-14</span><span>${fmtPx(r.sr_levels.pivot, r.currency)} · RSI ${r.sr_levels.rsi_14.toFixed(1)}</span></div>
+        <div class="ladder-row"><span style="color:var(--bull);">Support (S)</span><strong>${supStr}</strong></div>
+        <div class="ladder-row"><span style="color:var(--accent);">Crowd Targets</span><span>${crowdStr}</span></div>
+      </div>
+      <div class="mini-meta">Top model drivers:<ul style="margin:4px 0 0 16px;padding:0;">${drivers}</ul></div>
+      ${r.sample_bullish_post ? `<div class="quote bull"><strong>Bull:</strong> ${r.sample_bullish_post}</div>` : ""}
+      ${r.sample_bearish_post ? `<div class="quote bear"><strong>Bear:</strong> ${r.sample_bearish_post}</div>` : ""}
+      ${r.sample_news_headline ? `<div class="quote"><strong>News:</strong> ${r.sample_news_headline}</div>` : ""}
+      <div>${cats}</div>
+    </div>`;
+  }).join("");
+}
+
+document.querySelectorAll("button.tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("button.tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeEx = btn.dataset.ex;
+    render();
+  });
+});
+document.getElementById("sortBy").addEventListener("change", e => {
+  sortKey = e.target.value;
+  render();
+});
+render();
+</script>
+</body>
+</html>

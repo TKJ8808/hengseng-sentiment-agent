@@ -1,0 +1,99 @@
+{
+  "generated_at_utc": "2026-12-24T10:54:15.247880+00:00",
+  "mode": "demo",
+  "lookback_days": 10,
+  "bar_interval": "1h",
+  "exchanges": {
+    "HKEX": [
+      "lihkg",
+      "aastocks"
+    ],
+    "KRX": [
+      "naver_finance",
+      "daum_finance"
+    ]
+  },
+  "actors_configured": {
+    "lihkg": {
+      "actor_id": "apify/playwright-scraper",
+      "description": "Scrapes LIHKG Finance forum threads and replies (JS-rendered SPA with x-li-* headers)",
+      "max_items_per_ticker": 60,
+      "max_items_per_channel": 80
+    },
+    "aastocks": {
+      "actor_id": "apify/playwright-scraper",
+      "description": "Scrapes AAStocks HK equity comment boards and sentiment tags (AJAX-rendered)",
+      "max_items_per_ticker": 60,
+      "max_items_per_channel": 80
+    },
+    "telegram": {
+      "actor_id": "tri_angle/telegram-scraper",
+      "description": "Optional bonus scraper for public Hong Kong and Korean finance Telegram channels",
+      "max_items_per_ticker": 60,
+      "max_items_per_channel": 80
+    },
+    "naver_finance": {
+      "actor_id": "apify/cheerio-scraper",
+      "description": "Scrapes Naver Finance Stock Discussion Boards (종목토론실, static EUC-KR HTML tables)",
+      "max_items_per_ticker": 80,
+      "max_items_per_channel": 80
+    },
+    "daum_finance": {
+      "actor_id": "apify/playwright-scraper",
+      "description": "Scrapes Daum Finance stock quote discussion tabs (#talks) and reaction counts",
+      "max_items_per_ticker": 60,
+      "max_items_per_channel": 80
+    }
+  },
+  "actor_runs_executed": [],
+  "news_provider": "synthetic_exa",
+  "extractor": "lexicon-multilingual-v1",
+  "walk_forward_metrics": [
+    {
+      "model_name": "Naive (Random Walk)",
+      "n_oos_samples": 775,
+      "mae": 1167.2632,
+      "rmse": 2149.4978,
+      "mape_pct": 1.0147,
+      "directional_accuracy_pct": 50.0,
+      "spearman_ic": 0.0,
+      "mean_abs_return_pct": 1.0147,
+      "strategy_hit_return_pct": 0.0
+    },
+    {
+      "model_name": "Technical Only (Ridge)",
+      "n_oos_samples": 775,
+      "mae": 1176.2946,
+      "rmse": 2169.5035,
+      "mape_pct": 1.0185,
+      "directional_accuracy_pct": 49.81,
+      "spearman_ic": -0.0452,
+      "mean_abs_return_pct": 1.0147,
+      "strategy_hit_return_pct": -0.0601
+    },
+    {
+      "model_name": "Tech + Sentiment (Ridge)",
+      "n_oos_samples": 775,
+      "mae": 1182.8618,
+      "rmse": 2177.9672,
+      "mape_pct": 1.0191,
+      "directional_accuracy_pct": 52.65,
+      "spearman_ic": 0.0595,
+      "mean_abs_return_pct": 1.0147,
+      "strategy_hit_return_pct": 0.0968
+    },
+    {
+      "model_name": "Tech + Sentiment (Ensemble)",
+      "n_oos_samples": 775,
+      "mae": 1179.5569,
+      "rmse": 2168.9295,
+      "mape_pct": 1.0193,
+      "directional_accuracy_pct": 51.88,
+      "spearman_ic": 0.0625,
+      "mean_abs_return_pct": 1.0147,
+      "strategy_hit_return_pct": 0.0803
+    }
+  ],
+  "best_model": "Technical Only (Ridge)",
+  "horizon_note": "Walk-forward CV evaluates next 1h bar returns (strict UTC embargo) to avoid small-sample overfitting from 10 daily bars; daily n+1 prices use conservative damped projection with sqrt(time)-scaled conformal residual 90% intervals."
+}

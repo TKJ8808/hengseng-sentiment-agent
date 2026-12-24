@@ -1,0 +1,852 @@
+[
+  {
+    "ticker": "0700.HK",
+    "local_code": "00700",
+    "asset_name": "Tencent Holdings",
+    "local_name": "騰訊控股",
+    "exchange": "HKEX",
+    "currency": "HKD",
+    "sector": "Internet / Gaming",
+    "current_price": 455.76,
+    "change_10d_pct": -1.92,
+    "social_mentions": 206,
+    "unique_posts": 664,
+    "spam_filtered_count": 2,
+    "news_count": 5,
+    "source_breakdown": {
+      "lihkg": 104,
+      "aastocks": 102
+    },
+    "weighted_sentiment": 0.177,
+    "raw_sentiment": 0.185,
+    "news_sentiment": 0.997,
+    "combined_sentiment": 0.407,
+    "sentiment_velocity": 0.298,
+    "retail_news_divergence": -0.821,
+    "buzz_zscore": 0.59,
+    "direction": "BULLISH",
+    "dominant_position": "LONG",
+    "position_breakdown": {
+      "LONG": 107,
+      "FLAT": 35,
+      "SHORT": 34,
+      "HOLD": 6
+    },
+    "bull_bear_ratio": 1.54,
+    "euphoria_panic_index": 62.4,
+    "sr_levels": {
+      "support_levels": [
+        437.43,
+        417.03
+      ],
+      "resistance_levels": [
+        479.52
+      ],
+      "pivot": 460.55,
+      "r1": 470.94,
+      "s1": 445.37,
+      "r2": 486.12,
+      "s2": 434.98,
+      "crowd_target_low": 444.64,
+      "crowd_target_high": 513.56,
+      "crowd_target_median": 478.1,
+      "atr_14": 8.26,
+      "rsi_14": 39.56
+    },
+    "prediction": {
+      "ticker": "0700.HK",
+      "exchange": "HKEX",
+      "current_price": 455.76,
+      "predicted_close_n1": 457.2,
+      "predicted_return_pct": 0.32,
+      "lower_90_pct_price": 434.26,
+      "upper_90_pct_price": 479.57,
+      "predicted_direction": "BULLISH",
+      "prediction_horizon_label": "2026-12-25 (Hong_Kong close)",
+      "model_used": "Tech + Sentiment (Ensemble)",
+      "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).",
+      "top_feature_drivers": [
+        "bull_bear_imbalance (+0.10% impact)",
+        "sent_news (+0.08% impact)",
+        "sent_social_w (+0.05% impact)"
+      ]
+    },
+    "sample_bullish_post": "今日 00700 成交大增，南水狂買，估值仍然平，長線揸實睇 513.6 突破！",
+    "sample_bearish_post": "Tencent Holdings (00700) 高位派貨跡象明顯，跌穿 455.2 就要止蝕，短期 bearish！",
+    "sample_news_headline": "Tencent Holdings raises guidance as core demand and margin expansion beat consensus",
+    "top_catalysts": [
+      "flows_technicals",
+      "earnings_guidance",
+      "macro_tariffs",
+      "margin_competition"
+    ],
+    "data_mode": "demo"
+  },
+  {
+    "ticker": "9988.HK",
+    "local_code": "09988",
+    "asset_name": "Alibaba Group",
+    "local_name": "阿里巴巴",
+    "exchange": "HKEX",
+    "currency": "HKD",
+    "sector": "E-Commerce / Cloud",
+    "current_price": 56.94,
+    "change_10d_pct": -5.59,
+    "social_mentions": 164,
+    "unique_posts": 521,
+    "spam_filtered_count": 2,
+    "news_count": 5,
+    "source_breakdown": {
+      "aastocks": 82,
+      "lihkg": 82
+    },
+    "weighted_sentiment": -0.092,
+    "raw_sentiment": -0.1,
+    "news_sentiment": -0.001,
+    "combined_sentiment": -0.067,
+    "sentiment_velocity": 0.155,
+    "retail_news_divergence": -0.091,
+    "buzz_zscore": -0.51,
+    "direction": "NEUTRAL",
+    "dominant_position": "LONG",
+    "position_breakdown": {
+      "FLAT": 36,
+      "LONG": 63,
+      "SHORT": 41,
+      "HOLD": 7
+    },
+    "bull_bear_ratio": 0.81,
+    "euphoria_panic_index": 42.3,
+    "sr_levels": {
+      "support_levels": [
+        56.38,
+        55.51,
+        54.08
+      ],
+      "resistance_levels": [
+        59.34,
+        61.08,
+        62.96
+      ],
+      "pivot": 57.62,
+      "r1": 59.05,
+      "s1": 55.51,
+      "r2": 61.16,
+      "s2": 54.08,
+      "crowd_target_low": 55.4,
+      "crowd_target_high": 64.56,
+      "crowd_target_median": 58.6,
+      "atr_14": 1.51,
+      "rsi_14": 38.31
+    },
+    "prediction": {
+      "ticker": "9988.HK",
+      "exchange": "HKEX",
+      "current_price": 56.94,
+      "predicted_close_n1": 56.85,
+      "predicted_return_pct": -0.16,
+      "lower_90_pct_price": 53.98,
+      "upper_90_pct_price": 59.64,
+      "predicted_direction": "NEUTRAL",
+      "prediction_horizon_label": "2026-12-25 (Hong_Kong close)",
+      "model_used": "Tech + Sentiment (Ensemble)",
+      "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).",
+      "top_feature_drivers": [
+        "sent_news (-0.07% impact)",
+        "volume_z (-0.03% impact)",
+        "exchange_is_krx (-0.03% impact)"
+      ]
+    },
+    "sample_bullish_post": "今日 09988 成交大增，南水狂買，估值仍然平，長線揸實睇 62.6 突破！",
+    "sample_bearish_post": "成日衝高回落，散戶追高即被套，09988 阻力 65.3 好難穿，避開先。",
+    "sample_news_headline": "Brokerages lift price target on Alibaba Group citing resilient cash flow and buybacks",
+    "top_catalysts": [
+      "flows_technicals",
+      "earnings_guidance",
+      "macro_tariffs",
+      "margin_competition"
+    ],
+    "data_mode": "demo"
+  },
+  {
+    "ticker": "3690.HK",
+    "local_code": "03690",
+    "asset_name": "Meituan",
+    "local_name": "美團",
+    "exchange": "HKEX",
+    "currency": "HKD",
+    "sector": "Local Services / Delivery",
+    "current_price": 170.26,
+    "change_10d_pct": 5.83,
+    "social_mentions": 150,
+    "unique_posts": 494,
+    "spam_filtered_count": 2,
+    "news_count": 5,
+    "source_breakdown": {
+      "lihkg": 77,
+      "aastocks": 73
+    },
+    "weighted_sentiment": 0.149,
+    "raw_sentiment": 0.144,
+    "news_sentiment": 0.399,
+    "combined_sentiment": 0.219,
+    "sentiment_velocity": 0.323,
+    "retail_news_divergence": -0.25,
+    "buzz_zscore": -0.72,
+    "direction": "BULLISH",
+    "dominant_position": "LONG",
+    "position_breakdown": {
+      "LONG": 74,
+      "SHORT": 35,
+      "FLAT": 20,
+      "HOLD": 7
+    },
+    "bull_bear_ratio": 1.4,
+    "euphoria_panic_index": 53.1,
+    "sr_levels": {
+      "support_levels": [
+        167.88,
+        164.51,
+        159.02
+      ],
+      "resistance_levels": [
+        175.32,
+        177.74,
+        180.42
+      ],
+      "pivot": 174.68,
+      "r1": 180.42,
+      "s1": 164.51,
+      "r2": 190.59,
+      "s2": 158.77,
+      "crowd_target_low": 163.79,
+      "crowd_target_high": 190.77,
+      "crowd_target_median": 173.1,
+      "atr_14": 4.5,
+      "rsi_14": 43.49
+    },
+    "prediction": {
+      "ticker": "3690.HK",
+      "exchange": "HKEX",
+      "current_price": 170.26,
+      "predicted_close_n1": 170.01,
+      "predicted_return_pct": -0.14,
+      "lower_90_pct_price": 161.44,
+      "upper_90_pct_price": 178.37,
+      "predicted_direction": "NEUTRAL",
+      "prediction_horizon_label": "2026-12-25 (Hong_Kong close)",
+      "model_used": "Tech + Sentiment (Ensemble)",
+      "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).",
+      "top_feature_drivers": [
+        "bull_bear_imbalance (-0.10% impact)",
+        "vol_6 (-0.10% impact)",
+        "sent_news (+0.07% impact)"
+      ]
+    },
+    "sample_bullish_post": "LIHKG巴打點睇 03690？AI變現加速，破頂有望，我已經入咗貨 target 198.3。",
+    "sample_bearish_post": "Caution on Meituan: margin pressure and weak macro weigh on 03690, watching support 161.4.",
+    "sample_news_headline": "Meituan trades sideways ahead of sector earnings and policy briefing",
+    "top_catalysts": [
+      "flows_technicals",
+      "earnings_guidance",
+      "ai_semis",
+      "buyback_dividend"
+    ],
+    "data_mode": "demo"
+  },
+  {
+    "ticker": "1810.HK",
+    "local_code": "01810",
+    "asset_name": "Xiaomi Corporation",
+    "local_name": "小米集團",
+    "exchange": "HKEX",
+    "currency": "HKD",
+    "sector": "Consumer Electronics / EV",
+    "current_price": 49.04,
+    "change_10d_pct": 11.48,
+    "social_mentions": 193,
+    "unique_posts": 620,
+    "spam_filtered_count": 2,
+    "news_count": 5,
+    "source_breakdown": {
+      "lihkg": 99,
+      "aastocks": 94
+    },
+    "weighted_sentiment": 0.313,
+    "raw_sentiment": 0.291,
+    "news_sentiment": 0.993,
+    "combined_sentiment": 0.503,
+    "sentiment_velocity": -0.091,
+    "retail_news_divergence": -0.68,
+    "buzz_zscore": 0.25,
+    "direction": "BULLISH",
+    "dominant_position": "LONG",
+    "position_breakdown": {
+      "SHORT": 29,
+      "LONG": 104,
+      "FLAT": 37,
+      "HOLD": 14
+    },
+    "bull_bear_ratio": 2.18,
+    "euphoria_panic_index": 67.2,
+    "sr_levels": {
+      "support_levels": [
+        46.64,
+        45.56,
+        44.13
+      ],
+      "resistance_levels": [
+        50.29,
+        51.53
+      ],
+      "pivot": 47.88,
+      "r1": 50.29,
+      "s1": 46.64,
+      "r2": 51.53,
+      "s2": 44.23,
+      "crowd_target_low": 42.33,
+      "crowd_target_high": 50.47,
+      "crowd_target_median": 46.0,
+      "atr_14": 0.96,
+      "rsi_14": 71.04
+    },
+    "prediction": {
+      "ticker": "1810.HK",
+      "exchange": "HKEX",
+      "current_price": 49.04,
+      "predicted_close_n1": 48.98,
+      "predicted_return_pct": -0.12,
+      "lower_90_pct_price": 46.51,
+      "upper_90_pct_price": 51.39,
+      "predicted_direction": "NEUTRAL",
+      "prediction_horizon_label": "2026-12-25 (Hong_Kong close)",
+      "model_used": "Tech + Sentiment (Ensemble)",
+      "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).",
+      "top_feature_drivers": [
+        "sent_news (+0.07% impact)",
+        "bull_bear_imbalance (-0.06% impact)",
+        "vol_6 (+0.06% impact)"
+      ]
+    },
+    "sample_bullish_post": "Xiaomi Corporation (01810) 突破阻力位，目標睇 50.9，已經加倉坐穩！利好消息不斷 #buy #bullish",
+    "sample_bearish_post": "Xiaomi Corporation (01810) 高位派貨跡象明顯，跌穿 43.8 就要止蝕，短期 bearish！",
+    "sample_news_headline": "Xiaomi Corporation announces strategic AI & product expansion ahead of next quarter",
+    "top_catalysts": [
+      "flows_technicals",
+      "earnings_guidance",
+      "ai_semis",
+      "buyback_dividend"
+    ],
+    "data_mode": "demo"
+  },
+  {
+    "ticker": "0005.HK",
+    "local_code": "00005",
+    "asset_name": "HSBC Holdings",
+    "local_name": "匯豐控股",
+    "exchange": "HKEX",
+    "currency": "HKD",
+    "sector": "Banking / Financials",
+    "current_price": 63.09,
+    "change_10d_pct": -4.88,
+    "social_mentions": 120,
+    "unique_posts": 362,
+    "spam_filtered_count": 2,
+    "news_count": 5,
+    "source_breakdown": {
+      "lihkg": 62,
+      "aastocks": 58
+    },
+    "weighted_sentiment": 0.05,
+    "raw_sentiment": 0.09,
+    "news_sentiment": 0.203,
+    "combined_sentiment": 0.093,
+    "sentiment_velocity": 0.492,
+    "retail_news_divergence": -0.153,
+    "buzz_zscore": -1.74,
+    "direction": "NEUTRAL",
+    "dominant_position": "LONG",
+    "position_breakdown": {
+      "LONG": 52,
+      "HOLD": 4,
+      "FLAT": 25,
+      "SHORT": 20
+    },
+    "bull_bear_ratio": 1.27,
+    "euphoria_panic_index": 42.1,
+    "sr_levels": {
+      "support_levels": [
+        62.62,
+        61.09,
+        60.16
+      ],
+      "resistance_levels": [
+        64.71,
+        66.7,
+        71.28
+      ],
+      "pivot": 62.72,
+      "r1": 64.81,
+      "s1": 61.0,
+      "r2": 66.53,
+      "s2": 58.91,
+      "crowd_target_low": 59.07,
+      "crowd_target_high": 69.03,
+      "crowd_target_median": 63.3,
+      "atr_14": 0.77,
+      "rsi_14": 51.46
+    },
+    "prediction": {
+      "ticker": "0005.HK",
+      "exchange": "HKEX",
+      "current_price": 63.09,
+      "predicted_close_n1": 63.24,
+      "predicted_return_pct": 0.24,
+      "lower_90_pct_price": 60.06,
+      "upper_90_pct_price": 66.34,
+      "predicted_direction": "NEUTRAL",
+      "prediction_horizon_label": "2026-12-25 (Hong_Kong close)",
+      "model_used": "Tech + Sentiment (Ensemble)",
+      "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).",
+      "top_feature_drivers": [
+        "bull_bear_imbalance (+0.09% impact)",
+        "atr_pct (-0.09% impact)",
+        "sent_social_w (+0.06% impact)"
+      ]
+    },
+    "sample_bullish_post": "匯豐控股 Q4 指引勁超預期，回購支撐強，守穩 59.1 可以繼續 bullish long!",
+    "sample_bearish_post": "成日衝高回落，散戶追高即被套，00005 阻力 66.4 好難穿，避開先。",
+    "sample_news_headline": "HSBC Holdings faces heightened competition and cautious analyst outlook for Q1",
+    "top_catalysts": [
+      "flows_technicals",
+      "earnings_guidance",
+      "macro_tariffs",
+      "margin_competition"
+    ],
+    "data_mode": "demo"
+  },
+  {
+    "ticker": "005930.KS",
+    "local_code": "005930",
+    "asset_name": "Samsung Electronics",
+    "local_name": "삼성전자",
+    "exchange": "KRX",
+    "currency": "KRW",
+    "sector": "Semiconductors / Electronics",
+    "current_price": 52872.0,
+    "change_10d_pct": -4.44,
+    "social_mentions": 242,
+    "unique_posts": 761,
+    "spam_filtered_count": 2,
+    "news_count": 4,
+    "source_breakdown": {
+      "naver_finance": 119,
+      "daum_finance": 123
+    },
+    "weighted_sentiment": -0.346,
+    "raw_sentiment": -0.333,
+    "news_sentiment": 0.0,
+    "combined_sentiment": -0.249,
+    "sentiment_velocity": 0.17,
+    "retail_news_divergence": -0.346,
+    "buzz_zscore": 1.34,
+    "direction": "BEARISH",
+    "dominant_position": "SHORT",
+    "position_breakdown": {
+      "SHORT": 107,
+      "HOLD": 26,
+      "FLAT": 12,
+      "LONG": 44
+    },
+    "bull_bear_ratio": 0.47,
+    "euphoria_panic_index": 40.7,
+    "sr_levels": {
+      "support_levels": [
+        51979.0,
+        50524.0,
+        47766.0
+      ],
+      "resistance_levels": [
+        53048.0,
+        54483.0,
+        55918.0
+      ],
+      "pivot": 52012.0,
+      "r1": 54600.0,
+      "s1": 50283.0,
+      "r2": 56329.0,
+      "s2": 47695.0,
+      "crowd_target_low": 49445.0,
+      "crowd_target_high": 57935.0,
+      "crowd_target_median": 52459.0,
+      "atr_14": 1260.0,
+      "rsi_14": 58.96
+    },
+    "prediction": {
+      "ticker": "005930.KS",
+      "exchange": "KRX",
+      "current_price": 52872.0,
+      "predicted_close_n1": 52873.0,
+      "predicted_return_pct": 0.0,
+      "lower_90_pct_price": 50211.0,
+      "upper_90_pct_price": 55468.0,
+      "predicted_direction": "NEUTRAL",
+      "prediction_horizon_label": "2026-12-25 (Seoul close)",
+      "model_used": "Tech + Sentiment (Ensemble)",
+      "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).",
+      "top_feature_drivers": [
+        "bull_bear_imbalance (-0.07% impact)",
+        "sent_social_w (-0.05% impact)",
+        "buzz_z (-0.03% impact)"
+      ]
+    },
+    "sample_bullish_post": "오늘 삼성전자 수급 미쳤다. 매도세 소화 끝나고 57,144 돌파 시도할 듯, 보유 중.",
+    "sample_bearish_post": "Bearish divergence on Samsung Electronics; trimming position below 56,000, downside risk to 50,164.",
+    "sample_news_headline": "Brokerages lift price target on Samsung Electronics citing resilient cash flow and buybacks",
+    "top_catalysts": [
+      "earnings_guidance",
+      "flows_technicals",
+      "macro_tariffs"
+    ],
+    "data_mode": "demo"
+  },
+  {
+    "ticker": "000660.KS",
+    "local_code": "000660",
+    "asset_name": "SK hynix",
+    "local_name": "SK하이닉스",
+    "exchange": "KRX",
+    "currency": "KRW",
+    "sector": "Semiconductors / HBM",
+    "current_price": 202903.0,
+    "change_10d_pct": -0.27,
+    "social_mentions": 250,
+    "unique_posts": 787,
+    "spam_filtered_count": 2,
+    "news_count": 4,
+    "source_breakdown": {
+      "naver_finance": 126,
+      "daum_finance": 124
+    },
+    "weighted_sentiment": 0.308,
+    "raw_sentiment": 0.297,
+    "news_sentiment": 0.75,
+    "combined_sentiment": 0.431,
+    "sentiment_velocity": 0.317,
+    "retail_news_divergence": -0.442,
+    "buzz_zscore": 1.54,
+    "direction": "BULLISH",
+    "dominant_position": "LONG",
+    "position_breakdown": {
+      "LONG": 104,
+      "FLAT": 15,
+      "HOLD": 45,
+      "SHORT": 52
+    },
+    "bull_bear_ratio": 2.12,
+    "euphoria_panic_index": 74.6,
+    "sr_levels": {
+      "support_levels": [
+        194810.0,
+        187985.0,
+        183524.0
+      ],
+      "resistance_levels": [
+        206546.0,
+        212436.0
+      ],
+      "pivot": 199772.0,
+      "r1": 207236.0,
+      "s1": 195438.0,
+      "r2": 211570.0,
+      "s2": 187974.0,
+      "crowd_target_low": 183772.0,
+      "crowd_target_high": 215626.0,
+      "crowd_target_median": 200440.0,
+      "atr_14": 4906.0,
+      "rsi_14": 62.16
+    },
+    "prediction": {
+      "ticker": "000660.KS",
+      "exchange": "KRX",
+      "current_price": 202903.0,
+      "predicted_close_n1": 203453.0,
+      "predicted_return_pct": 0.27,
+      "lower_90_pct_price": 193239.0,
+      "upper_90_pct_price": 213412.0,
+      "predicted_direction": "BULLISH",
+      "prediction_horizon_label": "2026-12-25 (Seoul close)",
+      "model_used": "Tech + Sentiment (Ensemble)",
+      "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).",
+      "top_feature_drivers": [
+        "bull_bear_imbalance (+0.07% impact)",
+        "sent_social_w (+0.04% impact)",
+        "vol_6 (+0.04% impact)"
+      ]
+    },
+    "sample_bullish_post": "SK하이닉스 실적 서프라이즈 기대감 폭발. 지지선 180,781 확인했고 목표가 202,172 봅니다. 저점 매수 진입.",
+    "sample_bearish_post": "실적 우려에 환율 악재까지 겹침. SK하이닉스 일단 관망 또는 비중 축소, 하단 193,912 열어둬야.",
+    "sample_news_headline": "Market monitors upcoming product cycle and capital return update from SK hynix",
+    "top_catalysts": [
+      "flows_technicals",
+      "earnings_guidance",
+      "macro_tariffs"
+    ],
+    "data_mode": "demo"
+  },
+  {
+    "ticker": "035420.KS",
+    "local_code": "035420",
+    "asset_name": "NAVER Corp",
+    "local_name": "네이버",
+    "exchange": "KRX",
+    "currency": "KRW",
+    "sector": "Internet / AI",
+    "current_price": 245913.0,
+    "change_10d_pct": 6.65,
+    "social_mentions": 171,
+    "unique_posts": 500,
+    "spam_filtered_count": 2,
+    "news_count": 4,
+    "source_breakdown": {
+      "naver_finance": 92,
+      "daum_finance": 79
+    },
+    "weighted_sentiment": 0.138,
+    "raw_sentiment": 0.137,
+    "news_sentiment": 0.999,
+    "combined_sentiment": 0.379,
+    "sentiment_velocity": 0.098,
+    "retail_news_divergence": -0.862,
+    "buzz_zscore": -0.67,
+    "direction": "BULLISH",
+    "dominant_position": "LONG",
+    "position_breakdown": {
+      "LONG": 64,
+      "SHORT": 48,
+      "HOLD": 27,
+      "FLAT": 12
+    },
+    "bull_bear_ratio": 1.51,
+    "euphoria_panic_index": 52.8,
+    "sr_levels": {
+      "support_levels": [
+        240296.0,
+        234863.0,
+        224759.0
+      ],
+      "resistance_levels": [
+        247934.0,
+        257248.0,
+        264983.0
+      ],
+      "pivot": 251129.0,
+      "r1": 256745.0,
+      "s1": 240296.0,
+      "r2": 267578.0,
+      "s2": 234680.0,
+      "crowd_target_low": 229047.0,
+      "crowd_target_high": 273916.0,
+      "crowd_target_median": 249148.0,
+      "atr_14": 5264.0,
+      "rsi_14": 37.69
+    },
+    "prediction": {
+      "ticker": "035420.KS",
+      "exchange": "KRX",
+      "current_price": 245913.0,
+      "predicted_close_n1": 247144.0,
+      "predicted_return_pct": 0.5,
+      "lower_90_pct_price": 234766.0,
+      "upper_90_pct_price": 259215.0,
+      "predicted_direction": "BULLISH",
+      "prediction_horizon_label": "2026-12-25 (Seoul close)",
+      "model_used": "Tech + Sentiment (Ensemble)",
+      "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).",
+      "top_feature_drivers": [
+        "bull_bear_imbalance (+0.09% impact)",
+        "sent_social_w (+0.06% impact)",
+        "sent_velocity (-0.04% impact)"
+      ]
+    },
+    "sample_bullish_post": "네이버 실적 서프라이즈 기대감 폭발. 지지선 227,749 확인했고 목표가 256,475 봅니다. 저점 매수 진입.",
+    "sample_bearish_post": "Bearish divergence on NAVER Corp; trimming position below 259,523, downside risk to 229,414.",
+    "sample_news_headline": "NAVER Corp raises guidance as core demand and margin expansion beat consensus",
+    "top_catalysts": [
+      "flows_technicals",
+      "earnings_guidance",
+      "macro_tariffs"
+    ],
+    "data_mode": "demo"
+  },
+  {
+    "ticker": "005380.KS",
+    "local_code": "005380",
+    "asset_name": "Hyundai Motor",
+    "local_name": "현대차",
+    "exchange": "KRX",
+    "currency": "KRW",
+    "sector": "Automotive / EV",
+    "current_price": 183646.0,
+    "change_10d_pct": -2.04,
+    "social_mentions": 161,
+    "unique_posts": 484,
+    "spam_filtered_count": 2,
+    "news_count": 4,
+    "source_breakdown": {
+      "naver_finance": 76,
+      "daum_finance": 85
+    },
+    "weighted_sentiment": -0.146,
+    "raw_sentiment": -0.148,
+    "news_sentiment": -0.251,
+    "combined_sentiment": -0.175,
+    "sentiment_velocity": -0.468,
+    "retail_news_divergence": 0.105,
+    "buzz_zscore": -0.8,
+    "direction": "BEARISH",
+    "dominant_position": "SHORT",
+    "position_breakdown": {
+      "SHORT": 66,
+      "FLAT": 5,
+      "LONG": 36,
+      "HOLD": 28
+    },
+    "bull_bear_ratio": 0.76,
+    "euphoria_panic_index": 37.9,
+    "sr_levels": {
+      "support_levels": [
+        183351.0,
+        178443.0,
+        171205.0
+      ],
+      "resistance_levels": [
+        183668.0,
+        189717.0,
+        192532.0
+      ],
+      "pivot": 183228.0,
+      "r1": 189449.0,
+      "s1": 177426.0,
+      "r2": 195251.0,
+      "s2": 171205.0,
+      "crowd_target_low": 176808.0,
+      "crowd_target_high": 207496.0,
+      "crowd_target_median": 191368.0,
+      "atr_14": 4114.0,
+      "rsi_14": 46.2
+    },
+    "prediction": {
+      "ticker": "005380.KS",
+      "exchange": "KRX",
+      "current_price": 183646.0,
+      "predicted_close_n1": 182553.0,
+      "predicted_return_pct": -0.6,
+      "lower_90_pct_price": 173309.0,
+      "upper_90_pct_price": 191567.0,
+      "predicted_direction": "BEARISH",
+      "prediction_horizon_label": "2026-12-25 (Seoul close)",
+      "model_used": "Tech + Sentiment (Ensemble)",
+      "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).",
+      "top_feature_drivers": [
+        "bull_bear_imbalance (-0.10% impact)",
+        "sent_social_w (-0.06% impact)",
+        "vol_6 (-0.05% impact)"
+      ]
+    },
+    "sample_bullish_post": "현대차(005380) 외국인 기관 쌍끌이 매수! 200,749 돌파 가즈아! 추가 매수 완료 롱 홀딩",
+    "sample_bearish_post": "Bearish divergence on Hyundai Motor; trimming position below 191,519, downside risk to 171,858.",
+    "sample_news_headline": "Hyundai Motor announces strategic AI & product expansion ahead of next quarter",
+    "top_catalysts": [
+      "flows_technicals",
+      "earnings_guidance",
+      "ai_semis",
+      "macro_tariffs"
+    ],
+    "data_mode": "demo"
+  },
+  {
+    "ticker": "373220.KS",
+    "local_code": "373220",
+    "asset_name": "LG Energy Solution",
+    "local_name": "LG에너지솔루션",
+    "exchange": "KRX",
+    "currency": "KRW",
+    "sector": "EV Batteries",
+    "current_price": 291941.0,
+    "change_10d_pct": -5.93,
+    "social_mentions": 225,
+    "unique_posts": 679,
+    "spam_filtered_count": 2,
+    "news_count": 4,
+    "source_breakdown": {
+      "daum_finance": 118,
+      "naver_finance": 107
+    },
+    "weighted_sentiment": -0.446,
+    "raw_sentiment": -0.433,
+    "news_sentiment": -0.995,
+    "combined_sentiment": -0.6,
+    "sentiment_velocity": 0.56,
+    "retail_news_divergence": 0.548,
+    "buzz_zscore": 0.71,
+    "direction": "BEARISH",
+    "dominant_position": "SHORT",
+    "position_breakdown": {
+      "SHORT": 104,
+      "LONG": 32,
+      "HOLD": 21,
+      "FLAT": 10
+    },
+    "bull_bear_ratio": 0.36,
+    "euphoria_panic_index": 31.9,
+    "sr_levels": {
+      "support_levels": [
+        283879.0,
+        268272.0
+      ],
+      "resistance_levels": [
+        298554.0,
+        314837.0,
+        329277.0
+      ],
+      "pivot": 301380.0,
+      "r1": 313215.0,
+      "s1": 280107.0,
+      "r2": 334488.0,
+      "s2": 268272.0,
+      "crowd_target_low": 283719.0,
+      "crowd_target_high": 334604.0,
+      "crowd_target_median": 307585.0,
+      "atr_14": 10481.0,
+      "rsi_14": 38.08
+    },
+    "prediction": {
+      "ticker": "373220.KS",
+      "exchange": "KRX",
+      "current_price": 291941.0,
+      "predicted_close_n1": 292497.0,
+      "predicted_return_pct": 0.19,
+      "lower_90_pct_price": 277802.0,
+      "upper_90_pct_price": 306827.0,
+      "predicted_direction": "NEUTRAL",
+      "prediction_horizon_label": "2026-12-25 (Seoul close)",
+      "model_used": "Tech + Sentiment (Ensemble)",
+      "confidence_note": "OOS Dir Acc: 49.8% | IC: -0.045 | Interval scaled from 1h residual quantiles (n=775 OOS bars).",
+      "top_feature_drivers": [
+        "vol_6 (-0.11% impact)",
+        "atr_pct (+0.10% impact)",
+        "bull_bear_imbalance (+0.09% impact)"
+      ]
+    },
+    "sample_bullish_post": "오늘 LG에너지솔루션 수급 미쳤다. 매도세 소화 끝나고 316,167 돌파 시도할 듯, 보유 중.",
+    "sample_bearish_post": "Bearish divergence on LG Energy Solution; trimming position below 308,653, downside risk to 273,416.",
+    "sample_news_headline": "Foreign outflows weigh on LG Energy Solution amid macro headwinds and tariff concerns",
+    "top_catalysts": [
+      "earnings_guidance",
+      "flows_technicals",
+      "macro_tariffs"
+    ],
+    "data_mode": "demo"
+  }
+]

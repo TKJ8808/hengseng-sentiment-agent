@@ -1,0 +1,142 @@
+project:
+  name: HengSeng & KRX Sentiment Price Prediction Agent
+  lookback_days: 10
+  bar_interval: 1h
+  daily_forecast_horizon: 1
+  min_sources_per_exchange: 2
+  random_seed: 42
+
+actors:
+  lihkg:
+    actor_id: apify/playwright-scraper
+    description: Scrapes LIHKG Finance forum threads and replies (JS-rendered SPA with x-li-* headers)
+    max_items_per_ticker: 60
+  aastocks:
+    actor_id: apify/playwright-scraper
+    description: Scrapes AAStocks HK equity comment boards and sentiment tags (AJAX-rendered)
+    max_items_per_ticker: 60
+  telegram:
+    actor_id: tri_angle/telegram-scraper
+    description: Optional bonus scraper for public Hong Kong and Korean finance Telegram channels
+    max_items_per_channel: 80
+  naver_finance:
+    actor_id: apify/cheerio-scraper
+    description: Scrapes Naver Finance Stock Discussion Boards (종목토론실, static EUC-KR HTML tables)
+    max_items_per_ticker: 80
+  daum_finance:
+    actor_id: apify/playwright-scraper
+    description: Scrapes Daum Finance stock quote discussion tabs (#talks) and reaction counts
+    max_items_per_ticker: 60
+
+exchanges:
+  HKEX:
+    display_name: Hong Kong Exchange (Hang Seng)
+    timezone: Asia/Hong_Kong
+    currency: HKD
+    # Continuous trading hours (Mon-Fri, excluding lunch break 12:00-13:00 HKT)
+    sessions:
+      - ["09:30", "12:00"]
+      - ["13:00", "16:00"]
+    primary_sources:
+      - lihkg
+      - aastocks
+    optional_sources:
+      - telegram
+    telegram_channels:
+      - "hkstocks_community"
+    assets:
+      - ticker: "0700.HK"
+        local_code: "00700"
+        name: "Tencent Holdings"
+        local_name: "騰訊控股"
+        sector: "Internet / Gaming"
+        cashtags: ["$0700", "$00700", "$TCEHY", "700.HK"]
+        keywords: ["Tencent", "0700", "00700", "騰訊", "企鵝", "WeChat", "微信", "王者榮耀"]
+        base_price_hint: 418.0
+      - ticker: "9988.HK"
+        local_code: "09988"
+        name: "Alibaba Group"
+        local_name: "阿里巴巴"
+        sector: "E-Commerce / Cloud"
+        cashtags: ["$9988", "$09988", "$BABA", "9988.HK"]
+        keywords: ["Alibaba", "9988", "09988", "阿里", "淘寶", "天貓", "AliCloud", "BABA"]
+        base_price_hint: 88.5
+      - ticker: "3690.HK"
+        local_code: "03690"
+        name: "Meituan"
+        local_name: "美團"
+        sector: "Local Services / Delivery"
+        cashtags: ["$3690", "$03690", "3690.HK"]
+        keywords: ["Meituan", "3690", "03690", "美團", "外賣", "KeeTa"]
+        base_price_hint: 156.0
+      - ticker: "1810.HK"
+        local_code: "01810"
+        name: "Xiaomi Corporation"
+        local_name: "小米集團"
+        sector: "Consumer Electronics / EV"
+        cashtags: ["$1810", "$01810", "1810.HK"]
+        keywords: ["Xiaomi", "1810", "01810", "小米", "SU7", "雷軍", "小米汽車"]
+        base_price_hint: 31.2
+      - ticker: "0005.HK"
+        local_code: "00005"
+        name: "HSBC Holdings"
+        local_name: "匯豐控股"
+        sector: "Banking / Financials"
+        cashtags: ["$0005", "$00005", "$HSBC", "0005.HK"]
+        keywords: ["HSBC", "0005", "00005", "匯豐", "大笨象", "派息", "回購"]
+        base_price_hint: 74.8
+
+  KRX:
+    display_name: Korea Exchange (KOSPI)
+    timezone: Asia/Seoul
+    currency: KRW
+    sessions:
+      - ["09:00", "15:30"]
+    primary_sources:
+      - naver_finance
+      - daum_finance
+    optional_sources:
+      - telegram
+    telegram_channels:
+      - "kospi_retail_alerts"
+    assets:
+      - ticker: "005930.KS"
+        local_code: "005930"
+        name: "Samsung Electronics"
+        local_name: "삼성전자"
+        sector: "Semiconductors / Electronics"
+        cashtags: ["$005930", "$SMSN", "005930.KS"]
+        keywords: ["Samsung", "005930", "삼성전자", "삼전", "HBM", "파운드리", "갤럭시"]
+        base_price_hint: 56500.0
+      - ticker: "000660.KS"
+        local_code: "000660"
+        name: "SK hynix"
+        local_name: "SK하이닉스"
+        sector: "Semiconductors / HBM"
+        cashtags: ["$000660", "000660.KS"]
+        keywords: ["SK hynix", "000660", "SK하이닉스", "하이닉스", "하닉", "HBM3E", "HBM4"]
+        base_price_hint: 178000.0
+      - ticker: "035420.KS"
+        local_code: "035420"
+        name: "NAVER Corp"
+        local_name: "네이버"
+        sector: "Internet / AI"
+        cashtags: ["$035420", "035420.KS"]
+        keywords: ["NAVER", "035420", "네이버", "하이퍼클로바", "라인야후", "검색광고"]
+        base_price_hint: 204000.0
+      - ticker: "005380.KS"
+        local_code: "005380"
+        name: "Hyundai Motor"
+        local_name: "현대차"
+        sector: "Automotive / EV"
+        cashtags: ["$005380", "005380.KS"]
+        keywords: ["Hyundai", "005380", "현대차", "현대자동차", "아이오닉", "하이브리드", "관세"]
+        base_price_hint: 215000.0
+      - ticker: "373220.KS"
+        local_code: "373220"
+        name: "LG Energy Solution"
+        local_name: "LG에너지솔루션"
+        sector: "EV Batteries"
+        cashtags: ["$373220", "373220.KS"]
+        keywords: ["LG Energy", "373220", "LG에너지솔루션", "엔솔", "엘엔솔", "2차전지", "배터리"]
+        base_price_hint: 368000.0
