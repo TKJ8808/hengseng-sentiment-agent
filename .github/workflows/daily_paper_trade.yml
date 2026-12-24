@@ -1,0 +1,31 @@
+name: Daily Paper-Trade Ledger
+
+on:
+  schedule:
+    # Mon-Fri at 09:30 UTC (after both KRX 15:30 KST and HKEX 16:00 HKT close)
+    - cron: "30 9 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install numpy pandas pydantic pyyaml scikit-learn matplotlib jinja2
+
+      - name: Run NLP golden-set benchmark & demo verification
+        env:
+          PYTHONPATH: src
+          MPLCONFIGDIR: /tmp/mpl
+        run: |
+          python -c "from pathlib import Path; from sentiment_agent.modeling.nlp_eval import run_nlp_benchmark; r = run_nlp_benchmark(Path('data/eval/golden_sample.jsonl')); print(r.model_dump_json(indent=2))"
+          python -m unittest discover -s tests -q
