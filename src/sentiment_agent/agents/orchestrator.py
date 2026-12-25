@@ -20,6 +20,7 @@ from sentiment_agent.agents.entropy import compute_entropy_profile
 from sentiment_agent.agents.extractor import SentimentExtractor
 from sentiment_agent.agents.knowledge_graph import build_knowledge_graph
 from sentiment_agent.agents.macro_events import build_macro_context
+from sentiment_agent.agents.risk_committee import build_trade_ticket
 from sentiment_agent.agents.smc import compute_smc_analysis
 from sentiment_agent.agents.technicals import compute_support_resistance
 from sentiment_agent.config import RuntimeSettings, UniverseConfig
@@ -362,6 +363,9 @@ def run_pipeline(
     )
     entropy_by_ticker: Dict[str, Dict[str, Any]] = {}
     debate_by_ticker: Dict[str, Dict[str, Any]] = {}
+    trade_tickets_by_ticker: Dict[str, Dict[str, Any]] = {}
+    sm_by_ticker = {x.ticker: x for x in smart_money}
+    conf_by_ticker = {b.ticker: b for b in quant_lab.conformal_bands}
     ticker_details: Dict[str, Dict[str, Any]] = {}
     all_sources_seen: set[str] = set()
     for ex_code, ex_cfg, asset in universe.all_assets():
@@ -520,8 +524,20 @@ def run_pipeline(
             global_regime=macro_ctx.regime,
         )
         debate_dict = debate_res.model_dump(mode="json")
+        ticket_res = build_trade_ticket(
+            summary=t_summary,
+            debate=debate_dict,
+            entropy=entropy_profile,
+            smart_money=sm_by_ticker.get(asset.ticker),
+            conformal_band=conf_by_ticker.get(asset.ticker),
+            global_regime=macro_ctx.regime,
+            cw_significant=strict_ablation.clark_west_sent_vs_tech.significant_p05,
+            dsr_significant=inst_audit.dsr_significant,
+        )
+        ticket_dict = ticket_res.model_dump(mode="json")
         entropy_by_ticker[asset.ticker] = entropy_profile
         debate_by_ticker[asset.ticker] = debate_dict
+        trade_tickets_by_ticker[asset.ticker] = ticket_dict
 
         ticker_details[asset.ticker] = {
             "ohlc": ohlc_series,
@@ -531,6 +547,7 @@ def run_pipeline(
             "oos_metrics": [m.model_dump() for m in wf.per_ticker_metrics.get(asset.ticker, [])],
             "entropy": entropy_profile,
             "debate": debate_dict,
+            "trade_ticket": ticket_dict,
         }
 
     translator.save()
@@ -587,6 +604,18 @@ def run_pipeline(
                 "preferred_stance": d["preferred_stance"],
             }
             for t, d in debate_by_ticker.items()
+        },
+        "trade_tickets_summary": {
+            t: {
+                "decision": tk["decision"],
+                "action": tk["action"],
+                "max_position_pct": tk["max_position_pct"],
+                "entry_price": tk["entry_price"],
+                "stop_loss_price": tk["stop_loss_price"],
+                "target_price": tk["target_price"],
+                "risk_reward_ratio": tk["risk_reward_ratio"],
+            }
+            for t, tk in trade_tickets_by_ticker.items()
         },
         "quant_lab": {
             "meta_enabled": quant_lab.meta_enabled,

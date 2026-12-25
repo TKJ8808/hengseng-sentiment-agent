@@ -435,9 +435,9 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
     display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: var(--radius-pill);
     font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;
   }
-  .BULLISH, .LONG, .HIGH_CONVICTION { background: var(--bull-bg); color: var(--bull-text); }
-  .BEARISH, .SHORT, .AVOID, .EXTREME_BULL_HERD, .EXTREME_BEAR_HERD { background: var(--bear-bg); color: var(--bear-text); }
-  .NEUTRAL, .HOLD, .FLAT, .UNKNOWN, .CAUTION, .CROWDED_CONSENSUS { background: var(--neu-bg); color: var(--neu-text); }
+  .BULLISH, .LONG, .HIGH_CONVICTION, .APPROVE { background: var(--bull-bg); color: var(--bull-text); }
+  .BEARISH, .SHORT, .AVOID, .REJECT, .EXTREME_BULL_HERD, .EXTREME_BEAR_HERD { background: var(--bear-bg); color: var(--bear-text); }
+  .NEUTRAL, .HOLD, .FLAT, .UNKNOWN, .CAUTION, .REDUCE, .REDUCE_PROBE, .ABSTAIN, .CROWDED_CONSENSUS { background: var(--neu-bg); color: var(--neu-text); }
   .MODERATE { background: var(--primary-soft); color: var(--primary); }
   .badge.BULLISH::before, .badge.LONG::before { content: "▲"; font-size: 0.72em; }
   .badge.BEARISH::before, .badge.SHORT::before { content: "▼"; font-size: 0.72em; }
@@ -562,6 +562,42 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
   .arg-wt-bar { width: 44px; height: 4px; border-radius: 99px; background: var(--border); overflow: hidden; }
   .arg-wt-bar > i { display: block; height: 100%; border-radius: 99px; }
 
+  /* 3-VOICE RISK COMMITTEE & FUND MANAGER TRADE TICKET */
+  .ticket-top {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: center;
+    background: var(--hover-bg); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 12px 16px; margin-bottom: 12px;
+  }
+  .ticket-levels {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  }
+  .ticket-lvl {
+    background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: var(--radius-xs);
+    padding: 7px 9px; text-align: center;
+  }
+  .ticket-lvl span { display: block; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .ticket-lvl strong { display: block; font-size: 12.5px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .ticket-rebuttals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .ticket-reb {
+    padding: 9px 11px; border-radius: var(--radius-sm); background: var(--card-bg);
+    border: 1px solid var(--border); font-size: 11.5px; line-height: 1.45; color: var(--text-secondary);
+  }
+  .ticket-reb.bull { border-left: 3px solid var(--bull); }
+  .ticket-reb.bear { border-left: 3px solid var(--bear); }
+  .ticket-reb-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .guardian-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .guardian-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .guardian-card.agg { border-top: 2.5px solid var(--primary); }
+  .guardian-card.neu { border-top: 2.5px solid var(--neu); }
+  .guardian-card.con { border-top: 2.5px solid var(--bear); }
+  .guardian-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .guardian-name { font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--text); }
+  .guardian-why { font-size: 11.2px; color: var(--text-secondary); line-height: 1.42; }
+  .ticket-notes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
   /* INTERACTIVE KNOWLEDGE GRAPH */
   .kg-wrap { position: relative; background: var(--hover-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
   .kg-svg { display: block; width: 100%; height: auto; }
@@ -614,7 +650,9 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
   @media (max-width: 1160px) {
     .app { grid-template-columns: 1fr; }
     aside.sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
-    .hero-grid, .mid-grid, .grid-2, .debate-grid { grid-template-columns: 1fr; }
+    .hero-grid, .mid-grid, .grid-2, .debate-grid, .ticket-top, .ticket-rebuttals { grid-template-columns: 1fr; }
+    .guardian-grid { grid-template-columns: 1fr; }
+    .ticket-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .arbiter-bar { grid-template-columns: auto minmax(0, 1fr); }
     .entropy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .kpi-row { grid-template-columns: repeat(2, 1fr); }
@@ -956,6 +994,16 @@ _HTML_TEMPLATE = Template(r"""<!DOCTYPE html>
             <div style="display:flex;gap:6px;align-items:center;" id="debateBadges"></div>
           </div>
           <div id="debateBody"></div>
+        </div>
+        <div class="card" id="ticketCard">
+          <div class="card-head" style="margin-bottom:10px;">
+            <div>
+              <h3 class="card-title" id="ticketTitle">Fund Manager Trade Ticket &amp; 3-Voice Risk Committee</h3>
+              <div class="card-sub">TradingAgents-inspired 2-round cross-examination, Aggressive / Neutral / Conservative risk votes &amp; deterministic execution rails</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;" id="ticketBadges"></div>
+          </div>
+          <div id="ticketBody"></div>
         </div>
         <div class="card" id="smcCard">
           <div class="card-head" style="margin-bottom:10px;">
@@ -2164,6 +2212,69 @@ function renderDebateCard(row) {
     </div>`;
 }
 
+function renderTradeTicket(row) {
+  const tk = (DETAILS[row.ticker] || {}).trade_ticket || null;
+  document.getElementById("ticketTitle").textContent = `${row.ticker} — Fund Manager Trade Ticket & 3-Voice Risk Committee`;
+  if (!tk) {
+    document.getElementById("ticketBadges").innerHTML = "";
+    document.getElementById("ticketBody").innerHTML = `<div class="card-sub">No Risk Committee trade ticket generated for this ticker.</div>`;
+    return;
+  }
+  const decCls = tk.decision === "APPROVE" ? "APPROVE" : (tk.decision === "REDUCE" ? "REDUCE" : "REJECT");
+  const actCls = tk.action === "LONG" ? "LONG" : (tk.action === "SHORT" ? "SHORT" : "FLAT");
+  document.getElementById("ticketBadges").innerHTML =
+    `<span class="badge ${decCls}">${esc(tk.decision)}</span>` +
+    `<span class="badge ${actCls}">${esc(tk.action)}</span>` +
+    `<span class="badge-tier3 tab-num">Max ${Number(tk.max_position_pct || 0).toFixed(2)}%</span>`;
+
+  const rrTxt = Number(tk.risk_reward_ratio || 0) > 0 ? `${Number(tk.risk_reward_ratio).toFixed(2)}:1` : "—";
+  const gClsMap = { AGGRESSIVE: "agg", NEUTRAL: "neu", CONSERVATIVE: "con" };
+  const gLblMap = { AGGRESSIVE: "Aggressive Guardian", NEUTRAL: "Neutral Guardian", CONSERVATIVE: "Conservative Guardian" };
+  const voteColor = v => v === "LONG" ? "var(--bull-text)" : (v === "SHORT" ? "var(--bear-text)" : (v === "REDUCE_PROBE" ? "var(--neu-text)" : "var(--muted)"));
+
+  const guardiansHtml = (tk.guardian_votes || []).map(g => `
+    <div class="guardian-card ${gClsMap[g.guardian] || 'neu'}">
+      <div class="guardian-head">
+        <span class="guardian-name">${esc(gLblMap[g.guardian] || g.guardian)}</span>
+        <span class="badge ${esc(g.vote)}" style="font-size:9.5px;padding:2px 7px;">${esc(String(g.vote).replace(/_/g, " "))}</span>
+      </div>
+      <div class="card-sub tab-num" style="margin:0;font-size:10.5px;">Suggested Size: <strong style="color:${voteColor(g.vote)};">${Number(g.suggested_size_pct || 0).toFixed(2)}%</strong></div>
+      <div class="guardian-why">${esc(g.rationale || "")}</div>
+    </div>`).join("");
+
+  const notesHtml = (tk.footnotes || []).map(fn => `<span class="badge-tier3" style="font-size:9.5px;">${esc(fn)}</span>`).join("");
+
+  document.getElementById("ticketBody").innerHTML = `
+    <div class="ticket-top">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
+          <span class="badge ${decCls}" style="font-size:11px;">FM: ${esc(tk.decision)}</span>
+          <span class="badge ${actCls}">${esc(tk.action)}</span>
+          <span class="card-sub tab-num" style="margin:0;font-weight:700;">Allocation Cap: ${Number(tk.max_position_pct || 0).toFixed(2)}%</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.45;">${esc(tk.fm_rationale || "")}</div>
+      </div>
+      <div class="ticket-levels">
+        <div class="ticket-lvl"><span>Entry</span><strong>${fmtPx(tk.entry_price, row.currency)}</strong></div>
+        <div class="ticket-lvl"><span>Stop</span><strong style="color:var(--bear-text);">${fmtPx(tk.stop_loss_price, row.currency)}</strong></div>
+        <div class="ticket-lvl"><span>Target</span><strong style="color:var(--bull-text);">${fmtPx(tk.target_price, row.currency)}</strong></div>
+        <div class="ticket-lvl"><span>R:R</span><strong>${rrTxt}</strong></div>
+      </div>
+    </div>
+    <div class="ticket-rebuttals">
+      <div class="ticket-reb bull">
+        <div class="ticket-reb-lbl" style="color:var(--bull-text);">Round 2 · Bull → Bear Rebuttal</div>
+        <div>${esc(tk.rebuttal_bull_to_bear || "")}</div>
+      </div>
+      <div class="ticket-reb bear">
+        <div class="ticket-reb-lbl" style="color:var(--bear-text);">Round 2 · Bear → Bull Rebuttal</div>
+        <div>${esc(tk.rebuttal_bear_to_bull || "")}</div>
+      </div>
+    </div>
+    <div class="guardian-grid">${guardiansHtml}</div>
+    ${notesHtml ? `<div class="ticket-notes">${notesHtml}</div>` : ""}`;
+}
+
 function renderDeepDive(rows) {
   const row = rows.find(r => r.ticker === state.selectedTicker) || rows[0];
   if (!row) {
@@ -2190,6 +2301,7 @@ function renderDeepDive(rows) {
 
   renderEntropyCard(row);
   renderDebateCard(row);
+  renderTradeTicket(row);
 
   // Smart Money Concepts (SMC) Deep-Dive Card
   const smc = row.smc || null;

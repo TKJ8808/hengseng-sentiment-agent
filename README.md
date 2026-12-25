@@ -1,10 +1,10 @@
 # HengSeng & KRX Sentiment Price Prediction Agent
 
 [![CI](https://github.com/TKJ8808/hengseng-sentiment-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/TKJ8808/hengseng-sentiment-agent/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-55%20passing-10b981)
+![Tests](https://img.shields.io/badge/tests-57%20passing-10b981)
 ![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-5750f1)
 
-A Python-based multi-source equity sentiment & `n+1` price prediction pipeline covering **5 HKEX (Hang Seng)** and **5 KRX (KOSPI)** blue-chip stocks — built with strict UTC causal alignment, multilingual extraction (Cantonese/ZH, KO, EN), Smart Money Structure (SMC), Macro/Geopolitics & Events, Crowd Entropy/Herding, Economic Knowledge Graph contagion, Adversarial Bull vs. Bear Debate, Quant Lab (Meta-Labeling, Split Conformal 90% bounds, Brier Calibration, Event-Study CAR, Live KRX Smart-Money flows), and Institutional Execution Audit (DSR, Beta-Neutral Alpha, `N_eff`).
+A Python-based multi-source equity sentiment & `n+1` price prediction pipeline covering **5 HKEX (Hang Seng)** and **5 KRX (KOSPI)** blue-chip stocks — built with strict UTC causal alignment, multilingual extraction (Cantonese/ZH, KO, EN), Smart Money Structure (SMC), Macro/Geopolitics & Events, Crowd Entropy/Herding, Economic Knowledge Graph contagion, Adversarial Bull vs. Bear Debate, **TradingAgents-inspired 3-Voice Risk Committee & Fund Manager Trade Ticket** (2-round cross-examination, Entry/Stop/Target/R:R, numbered footnotes), Quant Lab (Meta-Labeling, Split Conformal 90% bounds, Brier Calibration, Event-Study CAR, Live KRX Smart-Money flows), and Institutional Execution Audit (DSR, Beta-Neutral Alpha, `N_eff`).
 
 > **Key Docs:** [Research Memo (`docs/RESEARCH_MEMO.md`)](docs/RESEARCH_MEMO.md) · [UI Research (`docs/UI_ENHANCEMENT_RESEARCH.md`)](docs/UI_ENHANCEMENT_RESEARCH.md) · [Interactive Report (`reports/report.html`)](reports/report.html) · [License (`LICENSE`)](LICENSE)
 >

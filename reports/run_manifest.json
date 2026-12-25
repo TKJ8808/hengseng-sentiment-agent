@@ -34,7 +34,7 @@
     },
     "naver_finance": {
       "actor_id": "apify/cheerio-scraper",
-      "description": "Scrapes Naver Finance Stock Discussion Boards (\uc885\ubaa9\ud1a0\ub860\uc2e4, static EUC-KR HTML tables)",
+      "description": "Scrapes Naver Finance Stock Discussion Boards (종목토론실, static EUC-KR HTML tables)",
       "max_items_per_ticker": 80,
       "max_items_per_channel": 80
     },
@@ -1043,5 +1043,97 @@
     "lexicon_v2_acc_pct": 78.8,
     "lexicon_v1_kappa": 0.04,
     "lexicon_v2_kappa": 0.657
+  },
+  "trade_tickets_summary": {
+    "0700.HK": {
+      "decision": "REDUCE",
+      "action": "SHORT",
+      "max_position_pct": 1.08,
+      "entry_price": 359.0,
+      "stop_loss_price": 364.38,
+      "target_price": 344.64,
+      "risk_reward_ratio": 2.67
+    },
+    "9988.HK": {
+      "decision": "REDUCE",
+      "action": "SHORT",
+      "max_position_pct": 1.12,
+      "entry_price": 83.75,
+      "stop_loss_price": 86.21,
+      "target_price": 80.4,
+      "risk_reward_ratio": 1.36
+    },
+    "3690.HK": {
+      "decision": "REDUCE",
+      "action": "LONG",
+      "max_position_pct": 0.58,
+      "entry_price": 71.35,
+      "stop_loss_price": 67.81,
+      "target_price": 72.42,
+      "risk_reward_ratio": 0.3
+    },
+    "1810.HK": {
+      "decision": "REDUCE",
+      "action": "LONG",
+      "max_position_pct": 0.58,
+      "entry_price": 25.28,
+      "stop_loss_price": 24.36,
+      "target_price": 26.29,
+      "risk_reward_ratio": 1.1
+    },
+    "0005.HK": {
+      "decision": "REDUCE",
+      "action": "SHORT",
+      "max_position_pct": 1.08,
+      "entry_price": 123.4,
+      "stop_loss_price": 125.25,
+      "target_price": 120.0,
+      "risk_reward_ratio": 1.84
+    },
+    "005930.KS": {
+      "decision": "REJECT",
+      "action": "FLAT",
+      "max_position_pct": 0.0,
+      "entry_price": 183700.0,
+      "stop_loss_price": 178640.0,
+      "target_price": 187580.0,
+      "risk_reward_ratio": 0.77
+    },
+    "000660.KS": {
+      "decision": "REJECT",
+      "action": "FLAT",
+      "max_position_pct": 0.0,
+      "entry_price": 1178000.0,
+      "stop_loss_price": 1216333.0,
+      "target_price": 1130880.0,
+      "risk_reward_ratio": 1.23
+    },
+    "035420.KS": {
+      "decision": "REJECT",
+      "action": "FLAT",
+      "max_position_pct": 0.0,
+      "entry_price": 158500.0,
+      "stop_loss_price": 155040.0,
+      "target_price": 164840.0,
+      "risk_reward_ratio": 0.0
+    },
+    "005380.KS": {
+      "decision": "REJECT",
+      "action": "FLAT",
+      "max_position_pct": 0.0,
+      "entry_price": 326500.0,
+      "stop_loss_price": 308556.0,
+      "target_price": 339560.0,
+      "risk_reward_ratio": 0.0
+    },
+    "373220.KS": {
+      "decision": "REJECT",
+      "action": "FLAT",
+      "max_position_pct": 0.0,
+      "entry_price": 338500.0,
+      "stop_loss_price": 344167.0,
+      "target_price": 330000.0,
+      "risk_reward_ratio": 1.5
+    }
   }
 }
