@@ -158,3 +158,5 @@ python -m unittest discover -s tests -v
 - **Short Window Variance:** A 10-day social window contains limited regime diversity; walk-forward directional accuracy and IC should be interpreted with caution before live capital deployment.
 - **Dynamic Forum Selectors:** LIHKG, AAStocks, and Daum Finance periodically update CSS classes or anti-bot protections; selectors in `hkex_sources.py` / `krx_sources.py` are isolated cleanly for fast updates.
 - **Not Financial Advice:** Built strictly as an AI-agent engineering and quantitative research prototype.
+
+<!-- crafted-by: Tarun Kumar Jain | @TKJ8808 -->
