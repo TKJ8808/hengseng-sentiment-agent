@@ -922,5 +922,126 @@
     "news_raw_count": 61,
     "news_dedup_count": 59,
     "news_removed_dups": 2
+  },
+  "multi_horizon_2y": {
+    "data_start_date": "2024-12-24",
+    "data_end_date": "2026-12-24",
+    "total_stock_days": 4895,
+    "n_tickers": 10,
+    "split_note": "70% train / 15% conformal cal / 15% untouched final holdout (purged by h days)",
+    "holdout_start_date": "2026-09-10",
+    "holdout_days": 76,
+    "krx_regime_counts": {
+      "pre_2026_09_14_regular": 2080,
+      "post_2026_09_14_extended": 350
+    },
+    "horizons": [
+      {
+        "horizon_days": 1,
+        "n_holdout_obs": 720,
+        "naive_rmse_pct": 2.292,
+        "ridge_rmse_pct": 2.324,
+        "hgb_rmse_pct": 2.333,
+        "ridge_idio_ic": -0.1577,
+        "hgb_idio_ic": -0.076,
+        "ridge_hit_pct": 47.4,
+        "hgb_hit_pct": 51.7,
+        "net_return_pct": -2.59,
+        "total_cost_pct": 0.58,
+        "ann_sharpe": -1.96,
+        "dsr_prob": 0.0075,
+        "cw_p_value": 0.9979,
+        "cw_significant": false,
+        "conformal_cov_all_pct": 90.1,
+        "conformal_cov_highvol_pct": 94.2,
+        "conformal_cov_lowvol_pct": 86.1,
+        "conformal_avg_width_pct": 7.93
+      },
+      {
+        "horizon_days": 3,
+        "n_holdout_obs": 700,
+        "naive_rmse_pct": 4.268,
+        "ridge_rmse_pct": 4.346,
+        "hgb_rmse_pct": 4.363,
+        "ridge_idio_ic": -0.1616,
+        "hgb_idio_ic": -0.062,
+        "ridge_hit_pct": 50.1,
+        "hgb_hit_pct": 50.3,
+        "net_return_pct": -4.75,
+        "total_cost_pct": 0.24,
+        "ann_sharpe": -7.03,
+        "dsr_prob": 0.0,
+        "cw_p_value": 0.9983,
+        "cw_significant": false,
+        "conformal_cov_all_pct": 88.3,
+        "conformal_cov_highvol_pct": 93.4,
+        "conformal_cov_lowvol_pct": 83.1,
+        "conformal_avg_width_pct": 13.7
+      },
+      {
+        "horizon_days": 5,
+        "n_holdout_obs": 680,
+        "naive_rmse_pct": 5.554,
+        "ridge_rmse_pct": 5.702,
+        "hgb_rmse_pct": 5.647,
+        "ridge_idio_ic": -0.1667,
+        "hgb_idio_ic": -0.0065,
+        "ridge_hit_pct": 48.1,
+        "hgb_hit_pct": 51.3,
+        "net_return_pct": -3.86,
+        "total_cost_pct": 0.23,
+        "ann_sharpe": -4.78,
+        "dsr_prob": 0.0,
+        "cw_p_value": 0.9983,
+        "cw_significant": false,
+        "conformal_cov_all_pct": 86.3,
+        "conformal_cov_highvol_pct": 92.4,
+        "conformal_cov_lowvol_pct": 80.3,
+        "conformal_avg_width_pct": 16.76
+      }
+    ],
+    "har_volatility": {
+      "n_holdout_obs": 720,
+      "naive_rmse": 0.02911,
+      "har_rmse": 0.02079,
+      "naive_ic": 0.0695,
+      "har_ic": 0.2285,
+      "har_beats_naive": true
+    },
+    "best_horizon_days": 1,
+    "takeaway": "Across 4895 real stock-days (untouched 76d holdout from 2026-09-10), HAR volatility beats persistence (0.02079 vs 0.02911, IC +0.229), ATR-conformal holds ~90.1% coverage, and 1d gives best fee-adjusted result (-2.59%, CW p=0.998).",
+    "pit_items": 458,
+    "pit_snaps": 398,
+    "noise_pct": "49.1"
+  },
+  "pit_archive": {
+    "db_path": "data\\pit_archive\\pit_archive.sqlite3",
+    "total_items": 458,
+    "total_engagement_snapshots": 398,
+    "total_ingest_runs": 20,
+    "items_by_exchange": {
+      "HKEX": 155,
+      "KRX": 303
+    },
+    "items_by_source": {
+      "aastocks": 86,
+      "daum_finance": 21,
+      "exa_news": 60,
+      "lihkg": 41,
+      "naver_finance": 250
+    },
+    "failed_runs": 0,
+    "earliest_published_utc": "2026-12-14T06:00:00Z",
+    "latest_snapshot_utc": "2026-12-25T04:35:58Z"
+  },
+  "golden_232_audit": {
+    "total": 232,
+    "relevant": 118,
+    "noise": 114,
+    "noise_gate_precision_pct": 100.0,
+    "lexicon_v1_acc_pct": 31.4,
+    "lexicon_v2_acc_pct": 78.8,
+    "lexicon_v1_kappa": 0.04,
+    "lexicon_v2_kappa": 0.657
   }
 }

@@ -1,4 +1,4 @@
-name: Daily Paper-Trade Ledger
+name: Daily PIT Snapshot & Paper-Trade Ledger
 
 on:
   schedule:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  snapshot-check:
+  daily-audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,10 +22,10 @@ jobs:
       - name: Install dependencies
         run: pip install numpy pandas pydantic pyyaml scikit-learn matplotlib jinja2
 
-      - name: Run NLP golden-set benchmark & demo verification
+      - name: Run Golden-232 NLP audit, 2y Multi-Horizon validation & full tests
         env:
           PYTHONPATH: src
           MPLCONFIGDIR: /tmp/mpl
         run: |
-          python -c "from pathlib import Path; from sentiment_agent.modeling.nlp_eval import run_nlp_benchmark; r = run_nlp_benchmark(Path('data/eval/golden_sample.jsonl')); print(r.model_dump_json(indent=2))"
+          python -c "import json; from pathlib import Path; from sentiment_agent.modeling.nlp_eval import run_nlp_benchmark; rows=[json.loads(l) for l in Path('data/eval/golden_232.jsonl').read_text(encoding='utf-8').splitlines() if l.strip() and json.loads(l).get('is_relevant')]; tmp=Path('/tmp/g_rel.jsonl'); tmp.write_text('\n'.join(json.dumps(r,ensure_ascii=False) for r in rows), encoding='utf-8'); print(run_nlp_benchmark(tmp).model_dump_json(indent=2))"
           python -m unittest discover -s tests -q

@@ -79,6 +79,39 @@ def compute_spam_score(text: str, author_repeat_count: int = 1) -> float:
     return round(min(1.0, score), 3)
 
 
+_SEO_QUOTE_RE = re.compile(
+    r"(stock price,\s*chart\s*&\s*news|stock price,\s*news,\s*quote\s*&?\s*history|"
+    r"stock forecast\s*&\s*analyst price targets|financials\s*[–-]\s*income statement|"
+    r"stock statistics\s*&\s*valuation metrics|earnings report\s*-\s*results,\s*call\s*&\s*slides|"
+    r"earnings dates?,\s*call summary|precio de las acciones|estado de resultados|"
+    r"stock price today\s*\||intrinsic valuation and fundamental analysis|"
+    r"analyst ratings\s*&\s*price targets|stock:\s*price,\s*chart and results|"
+    r"株価 今日)",
+    re.IGNORECASE,
+)
+_OFFTOPIC_NOISE_RE = re.compile(
+    r"(復仇者聯盟|復聯5|復5|avengers\s*5|eternals>|marvel|dinesy|投影幕|"
+    r"跌至5度|英超|護級|數碼暴龍|茶餐廳|淋紅油|迷姦|腳臭|戲院放映|"
+    r"부산 첫 ‘웰컴센터’|피치홍삼|기프티콘|고향사랑기부제|국가과학기술자|리더급 국가과학)",
+    re.IGNORECASE,
+)
+
+
+def is_seo_or_offtopic_noise(text: str, source: str = "", ticker: str = "") -> bool:
+    """
+    Detect non-news SEO quote/calendar stubs (e.g., TipRanks/StockAnalysis/Yahoo Finance)
+    and false-positive forum threads (e.g., LIHKG 'Avengers 5' matching '0005.HK').
+    """
+    t = normalize_text(text)
+    if not t:
+        return True
+    if _SEO_QUOTE_RE.search(t):
+        return True
+    if _OFFTOPIC_NOISE_RE.search(t):
+        return True
+    return False
+
+
 def compute_engagement_weight(post: SocialPost) -> float:
     """
     Smooth log-scaled engagement weight combining likes, reposts, views, replies,

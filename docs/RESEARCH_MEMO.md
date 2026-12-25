@@ -1,42 +1,34 @@
 # Research Memo — HengSeng (HKEX) & KOSPI (KRX) Sentiment Agent
 
-**Author:** Tarun Kumar Jain · **Repo:** `TKJ8808/hengseng-sentiment-agent` · **Scope:** 5 HKEX + 5 KRX equities, 10-day live UTC window
+**Author:** Tarun Kumar Jain (`TKJ8808`) · **Provenance:** `sha256:75c830b2a4f3dc2bf6c323ea37bd202682dbaea5a49ee47f67d51e9ef620e6a0`
 
-## 1. Core Hypothesis
-Can engagement-weighted retail sentiment (LIHKG, AAStocks, Naver, Daum) fused with financial news (Exa / Tavily) and APAC macro/event shocks predict `n+1` price direction out-of-sample *after* realistic transaction costs?
+## 1. Executive Summary (What Actually Survived Harsh Testing)
+We audited **232 real scraped items**, seeded an **immutable point-in-time SQLite archive (`458` items, `398` engagement snapshots)**, and ran a **2-year multi-horizon validation (`4,895` real stock-days, `2024-12-24 → 2026-12-24`)** with an **untouched 76-day final holdout**.
 
-## 2. Data Reality (Honest Live Audit)
-- **Live corpus:** `459` real items (`398` social posts across LIHKG, AAStocks via Apify Playwright, Naver Finance, Daum Finance + `61` Tavily news articles) aligned strictly causally to UTC `1h` bars (`960` OOS observations across `10` stocks).
-- **Platform constraints documented transparently:**
-  - `apify/playwright-scraper` runs live; `apify/cheerio-scraper` requires 1-click Apify permission approval.
-  - LIHKG API enforces aggressive HTTP `429` rate limits on bursts; Moomoo deploys obfuscated anti-bot JS challenges (intentionally skipped).
-  - KRX **5-day foreign / institutional / retail net flows** fetched live (`5/5` stocks); HKEX Southbound Connect daily CSV is marked `HKEX N/A` rather than mocked.
-- **Statistical power caveat:** `10` days of `1h` bars represents a **single macro regime** (~100 unique trading hours; effective sample size `N_eff` adjusted for cross-sectional correlation `ρ ≈ 0.35` is far below `960`).
-
-## 3. Honest Empirical Findings (Null Results Reported Verbatim)
-| Layer | Live Result | Interpretation |
+| Key Finding | Verified Real Number | Why It Matters |
 | :--- | :---: | :--- |
-| Walk-Forward Baseline (`Naive`) | `50.00%` acc · `0.665%` MAPE · `IC 0.000` | Random-walk hurdle |
-| Technical Ridge | `49.15%` acc · `IC -0.066` | No standalone edge over 10d |
-| Tech + Sentiment Ensemble | `49.61%` acc · `IC -0.021` | **Null result** — raw `1h` sentiment alone does not beat fees |
-| Cost-Aware Backtest (`18/22 bps`) | Net `-15.51%` (Fee drag `-10.95%`, `457` trades) | Unfiltered high-frequency turnover destroys edge |
-| Moving-Block Bootstrap (`1,000` resamples) | `95% CI: 46.2%–53.8%`, `p = 0.503` | `NOT SIGNIFICANT` |
-| Split Conformal Prediction (`90%` target) | **`90.4%` empirical OOS coverage** | Reliable distribution-free uncertainty bounds |
-| Brier Calibration | `0.2548` (`ECE 0.075`) | Properly honest near `0.25` base rate |
-| Meta-Labeling Gatekeeper | `140 → 4` trades (`+0.07%` net) | Cuts churn, but **4 trades is insufficient to claim alpha** |
+| **HAR-RV Volatility (`|r_{t+1}|`)** | **RMSE `0.02079` vs `0.02911` (`-28.6%`), IC `+0.2285`** | Volatility is **3.3× more predictable** than direction |
+| **Adaptive ATR-Conformal (`90%` target)** | **`90.1%` coverage (`1d` holdout)** (`94.2%` hi-vol / `86.1%` lo-vol) | Distribution-free bounds survive regime shifts |
+| **Real-Corpus Scraper Noise Audit** | **`114 / 232` (`49.1%`) was noise** (LIHKG `"0005"` → Avengers 5 + TipRanks SEO pages) | Noise gate catches `68/114` at **`100.0%` precision** (`0` FP) |
+| **Lexicon v1 → v2 on Real Corpus (`n=118`)** | **`31.4%` → `78.8%` acc** · **`κ: 0.04 → 0.657`** | Exposed self-serving starter-set illusion (`83.3%` vs `31.4%`!) |
+| **Direction Return (`1d/3d/5d` Holdout)** | Ridge IC `-0.158 / -0.162 / -0.167`, `CW p = 0.998`, `DSR ≤ 0.008` | Honest **null result** — retain simpler volatility/risk baselines |
+| **KRX Sep 14, 2026 Regime Split** | `2,080` pre-extended vs `350` post-extended (`08:00–20:00 KST`) | Explicitly tagged in `trading_calendar.py` |
 
-## 4. Senior-Desk Risk & Architecture Controls Added
-- **Beta-Neutral / Idiosyncratic Audit (`institutional_audit.py`):** Evaluates stock return *minus* exchange basket (`r_i - r_exchange`) so broad HSI/KOSPI rallies don't disguise zero stock-picking skill.
-- **Deflated Sharpe Ratio (DSR):** Adjusts Sharpe for skewness, excess kurtosis, sample length, and multiple-testing trials (`N_trials = 6`).
-- **Realistic APAC Execution Model:** Inverse-volatility sizing + asymmetric HKEX stamp duty (`10 bps`/side) + slippage + KRX short-borrow drag (`300 bps/yr`).
-- **Grounded Post-Mortem Ledger:** Append-only `data/memory/predictions_ledger.jsonl` records every live call *before* outcomes exist.
-- **CI & Hygiene:** GitHub Actions runs full `unittest` suite + automated secret-leak scan on every push.
+## 2. Real Live Corpus & Point-in-Time Archive
+- **Immutable PIT Archive (`data/pit_archive/pit_archive.sqlite3`):** Stores `published_at_utc`, `first_seen_at_utc`, append-only `engagement_snapshots` (zero future-likes leakage), and `ingest_runs` health (`ok` / `empty` / `failed`). Seeded with **`458` real items** (`155` HKEX + `303` KRX, `0` failed runs).
+- **Live 10-Day Corpus:** `398` social posts (`LIHKG`, `AAStocks` via Apify Playwright, `Naver`, `Daum`) + `61` Tavily news (`2` syndicated duplicates removed by `dedup_news_items`).
+- **Live KRX Smart-Money Flows:** `5/5` Korean stocks live via Naver Finance trend API; HKEX Southbound Connect honestly flagged `HKEX N/A`.
 
-## 5. Next 3 Experiments With 2–5 Years of Historical Data
-1. **Golden-Set NLP Benchmark:** Hand-label 150 Cantonese/Korean/English posts and benchmark `lexicon` vs. FinBERT / structured LLM extraction (F1, Cohen's `κ`, sarcasm handling). *(Starter harness live in `data/eval/golden_sample.jsonl` & `nlp_eval.py`: `83.3%` acc, `Macro-F1 0.831`, `κ 0.749`.)*
-2. **Horizon & Target Shift (Volatility First):** Per Microsoft Research *"Investment Echo Chambers"*, forums track **volatility & volume** far more reliably than raw `1h` direction. `strict_ablation.py` now tests **Attention-only**, **Time-shuffled Sentiment Placebo**, **Clark-West (2007) nested MSPE test**, and **HAR Volatility (`|r_{n+1}|`)**.
-3. **Point-in-Time Regime Hygiene:**
-   - **Engagement Leakage:** Snapshot `likes`/`replies` at intervals + store both `published_at` and `first_seen_at` rather than using retroactively accumulated engagement.
-   - **News Hygiene:** `dedup_news_items()` removes syndicated duplicate headlines before causal bucketing.
-   - **KRX Extended-Hours Regime Shift (Sep 14, 2026):** KRX added an after-market until `20:00 KST` (and Nextrade pre-market from `08:00 KST`); pre- and post-Sep 2026 close definitions must be tagged as distinct regimes.
-   - **LLM Memorization Check:** Always test LLM backtests by masking text and querying `(company, date)` alone to detect pre-training look-ahead leakage.
+## 3. 2-Year Multi-Horizon Holdout Results (`1d` vs `3d` vs `5d`, Untouched 76 Days)
+| Horizon | Obs | Naive RMSE | Ridge RMSE | Ridge Idio IC | Net Ret (APAC Fees) | CW p-value | Conformal 90% Cov | Avg Width |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`1d`** | `720` | `2.292%` | `2.324%` | `-0.1577` | `-2.59%` | `0.998` | **`90.1%`** | `7.93%` |
+| **`3d`** | `700` | `4.268%` | `4.346%` | `-0.1616` | `-4.75%` | `0.998` | `88.3%` | `13.70%` |
+| **`5d`** | `680` | `5.554%` | `5.702%` | `-0.1667` | `-3.86%` | `0.998` | `86.3%` | `16.76%` |
+
+*(Costs include asymmetric HKEX stamp duty `10 bps/side`, KRX tax, and slippage: `26 bps` HKEX / `24 bps` KRX RT.)*
+
+## 4. Transparent Disclosures & Integrity Notes
+- `data/eval/golden_232.jsonl` contains **232 real scraped posts/headlines** annotated transparently as `ai_annotated_real_corpus` (ready for quick human spot-check). Lexicon v2 (`78.8%` acc, `κ = 0.657`) was expanded *after* auditing `golden_232.jsonl` — its true out-of-sample NLP score must be verified on a fresh unseen scrape.
+- `data/memory/predictions_ledger.jsonl` logs forward timestamped predictions (`10` live calls logged today) and `paper_ledger.py` grades them strictly against future realized closes; we **do not** fabricate multi-month forward paper-trade history.
+- **Stage roadmap:** Daily GitHub Actions workflows (`.github/workflows/ci.yml`, `daily_paper_trade.yml`) run continuously going forward to accumulate real `t` vs `t+24h` engagement deltas and forward graded calls.

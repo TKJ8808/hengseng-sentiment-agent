@@ -1,7 +1,7 @@
 # HengSeng & KRX Sentiment Price Prediction Agent
 
 [![CI](https://github.com/TKJ8808/hengseng-sentiment-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/TKJ8808/hengseng-sentiment-agent/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-44%20passing-10b981)
+![Tests](https://img.shields.io/badge/tests-55%20passing-10b981)
 ![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-5750f1)
 
 A Python-based multi-source equity sentiment & `n+1` price prediction pipeline covering **5 HKEX (Hang Seng)** and **5 KRX (KOSPI)** blue-chip stocks — built with strict UTC causal alignment, multilingual extraction (Cantonese/ZH, KO, EN), Smart Money Structure (SMC), Macro/Geopolitics & Events, Crowd Entropy/Herding, Economic Knowledge Graph contagion, Adversarial Bull vs. Bear Debate, Quant Lab (Meta-Labeling, Split Conformal 90% bounds, Brier Calibration, Event-Study CAR, Live KRX Smart-Money flows), and Institutional Execution Audit (DSR, Beta-Neutral Alpha, `N_eff`).
